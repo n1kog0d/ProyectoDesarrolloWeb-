@@ -3,8 +3,8 @@
 // Datos persistentes en localStorage; sesión en sessionStorage.
 // ============================================================
 
-const RUTA_USERS   = "../Json/users.json";
-const RUTA_JSON    = "../Json/datos.json";
+const RUTA_USERS   = "../api/usuarios";
+const RUTA_JSON    = "../api/usuarios";
 const CLAVE_SESION = "usuarioActivo";
 const CLAVE_LOCAL  = "usuariosLocales";
 const CLAVE_PARCHES = "parchesPerfil";
