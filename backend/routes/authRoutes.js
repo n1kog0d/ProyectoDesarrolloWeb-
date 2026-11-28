@@ -1,8 +1,22 @@
-const express = require('express');
+const express = require("express");
 const router = express.Router();
-const { registro, login } = require('../controllers/authController');
 
-router.post('/register', registro);
-router.post('/login', login);
+const {
+  registro,
+  login,
+  obtenerPerfil,
+  actualizarPerfil,
+  guardarPlaylists
+} = require("../controllers/authController");
+
+const { protect } = require("../middleware/authMiddleware");
+
+router.post("/register", registro);
+router.post("/login", login);
+
+// Rutas protegidas (requieren token JWT)
+router.get("/perfil", protect, obtenerPerfil);
+router.put("/perfil", protect, actualizarPerfil);
+router.put("/playlists", protect, guardarPlaylists);
 
 module.exports = router;
