@@ -1,13 +1,15 @@
 // ============================================================
-// funciones.js — Hourtz
-// Datos persistentes en localStorage; sesión en sessionStorage.
+// funciones.js — Hourtz (versión con backend Node/Express/MongoDB)
+// Autenticación vía API REST + JWT. Catálogo local en Json/datos.json.
 // ============================================================
 
-const RUTA_USERS   = "../api/usuarios";
-const RUTA_JSON    = "../api/usuarios";
+// ------------------------------------------------------------
+// 0. CONFIGURACIÓN
+// ------------------------------------------------------------
+const API_URL      = "http://localhost:5000/api/auth"; // cambia por tu dominio en producción
+const RUTA_JSON    = "../Json/datos.json";             // catálogo de canciones (NO usuarios)
 const CLAVE_SESION = "usuarioActivo";
-const CLAVE_LOCAL  = "usuariosLocales";
-const CLAVE_PARCHES = "parchesPerfil";
+const CLAVE_TOKEN  = "token";
 const CLAVE_AUTOSAVE = "autosave";
 
 // ============================================================
@@ -44,139 +46,19 @@ function parsearJSONSeguro(valor, fallback) {
   }
 }
 
-// ============================================================
-// 2. MIGRACIÓN: sessionStorage antiguo -> localStorage
-// ============================================================
-
-function migrarAlmacenamiento() {
-  try {
-    // Usuarios locales
-    const localesLS = parsearJSONSeguro(localStorage.getItem(CLAVE_LOCAL), []);
-    const localesSS = parsearJSONSeguro(sessionStorage.getItem(CLAVE_LOCAL), []);
-
-    const mapaUsuarios = new Map();
-
-    if (Array.isArray(localesLS)) {
-      localesLS.forEach(u => {
-        if (u && u.id != null) mapaUsuarios.set(String(u.id), u);
-      });
-    }
-
-    if (Array.isArray(localesSS)) {
-      localesSS.forEach(u => {
-        if (u && u.id != null) mapaUsuarios.set(String(u.id), u);
-      });
-    }
-
-    if (mapaUsuarios.size > 0) {
-      localStorage.setItem(CLAVE_LOCAL, JSON.stringify([...mapaUsuarios.values()]));
-    }
-
-    if (localesSS && localesSS.length) {
-      sessionStorage.removeItem(CLAVE_LOCAL);
-    }
-
-    // Parches de perfil
-    const parchesLS = parsearJSONSeguro(localStorage.getItem(CLAVE_PARCHES), {});
-    const parchesSS = parsearJSONSeguro(sessionStorage.getItem(CLAVE_PARCHES), {});
-
-    const parchesFinales = {
-      ...(typeof parchesLS === "object" && !Array.isArray(parchesLS) ? parchesLS : {}),
-      ...(typeof parchesSS === "object" && !Array.isArray(parchesSS) ? parchesSS : {})
-    };
-
-    if (Object.keys(parchesFinales).length > 0) {
-      localStorage.setItem(CLAVE_PARCHES, JSON.stringify(parchesFinales));
-    }
-
-    if (parchesSS && Object.keys(parchesSS).length > 0) {
-      sessionStorage.removeItem(CLAVE_PARCHES);
-    }
-  } catch (e) {
-    console.warn("[Almacenamiento] No se pudo migrar sessionStorage:", e);
-  }
-}
-
-migrarAlmacenamiento();
-
-// ============================================================
-// 3. USUARIOS: JSON + localStorage
-// ============================================================
-
-async function cargarUsuariosJSON() {
-  try {
-    const res = await fetch(RUTA_USERS);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-    const data = await res.json();
-
-    if (Array.isArray(data)) return data;
-    if (data && Array.isArray(data.usuarios)) return data.usuarios;
-
-    return [];
-  } catch (e) {
-    console.error("Error leyendo users.json:", e);
-    return [];
-  }
-}
-
-// Alias por compatibilidad con código anterior
-async function cargarDatosAuth() {
-  return cargarUsuariosJSON();
-}
-
-function obtenerUsuariosLocales() {
-  const datos = parsearJSONSeguro(localStorage.getItem(CLAVE_LOCAL), []);
-  return Array.isArray(datos) ? datos : [];
-}
-
-function guardarUsuariosLocales(usuarios) {
-  localStorage.setItem(CLAVE_LOCAL, JSON.stringify(Array.isArray(usuarios) ? usuarios : []));
-}
-
-function obtenerParches() {
-  const datos = parsearJSONSeguro(localStorage.getItem(CLAVE_PARCHES), {});
-  return (typeof datos === "object" && !Array.isArray(datos)) ? datos : {};
-}
-
-function guardarParches(parches) {
-  localStorage.setItem(CLAVE_PARCHES, JSON.stringify(
-    (typeof parches === "object" && !Array.isArray(parches)) ? parches : {}
-  ));
-}
-
-// Une usuarios del JSON (con sus parches) + usuarios registrados localmente
-async function obtenerTodosLosUsuarios() {
-  const json = await cargarUsuariosJSON();
-  const locales = obtenerUsuariosLocales();
-  const parches = obtenerParches();
-
-  const jsonConParches = json.map(usuario => {
-    const parche = parches[String(usuario.id)];
-    return parche ? { ...usuario, ...parche } : usuario;
-  });
-
-  return [...jsonConParches, ...locales];
-}
-
-function generarIdUnico(usuarios) {
-  let id = Date.now();
-
-  while (usuarios.some(u => String(u.id) === String(id))) {
-    id++;
-  }
-
-  return id;
+// Normaliza la respuesta del backend: MongoDB usa _id, el frontend usa id
+function normalizarUsuarioBackend(usuario) {
+  if (!usuario) return usuario;
+  return { ...usuario, id: usuario._id || usuario.id };
 }
 
 // ============================================================
-// 4. SESIÓN
+// 2. SESIÓN
 // ============================================================
 
 function obtenerSesion() {
   const raw = sessionStorage.getItem(CLAVE_SESION);
   if (!raw) return null;
-
   try {
     return JSON.parse(raw);
   } catch {
@@ -184,9 +66,9 @@ function obtenerSesion() {
   }
 }
 
-function guardarSesion(usuario) {
+function guardarSesion(usuario, token) {
   const sesion = {
-    id: usuario.id,
+    id: usuario._id || usuario.id,
     nombre: usuario.nombre || usuario.usuario || "Usuario",
     usuario: usuario.usuario || "",
     email: usuario.email || "",
@@ -197,6 +79,10 @@ function guardarSesion(usuario) {
   sessionStorage.setItem(CLAVE_SESION, JSON.stringify(sesion));
   sessionStorage.setItem(CLAVE_AUTOSAVE, sesion.nombre);
 
+  if (token) {
+    sessionStorage.setItem(CLAVE_TOKEN, token);
+  }
+
   return sesion;
 }
 
@@ -204,89 +90,80 @@ function cerrarSesion(event) {
   if (event) event.preventDefault();
 
   sessionStorage.removeItem(CLAVE_SESION);
+  sessionStorage.removeItem(CLAVE_TOKEN);
   sessionStorage.removeItem(CLAVE_AUTOSAVE);
 
   window.location.href = "index_notLogged.html";
 }
 
 // ============================================================
-// 5. OBTENER USUARIO COMPLETO (para perfil / navbar / playlists)
+// 3. OBTENER USUARIO COMPLETO (perfil / navbar / playlists)
 // ============================================================
 
 async function obtenerUsuarioCompleto() {
-  const sesion = obtenerSesion();
-  if (!sesion) return null;
+  const token = sessionStorage.getItem(CLAVE_TOKEN);
+  if (!token) return null;
 
-  const idSesion = String(sesion.id);
+  try {
+    const res = await fetch(`${API_URL}/perfil`, {
+      method: "GET",
+      headers: { "Authorization": `Bearer ${token}` }
+    });
 
-  // Si es un usuario registrado en el navegador, localStorage es la fuente principal.
-  const locales = obtenerUsuariosLocales();
-  const local = locales.find(u => String(u.id) === idSesion);
+    if (res.status === 401) {
+      // Token vencido o inválido → limpiar sesión
+      sessionStorage.removeItem(CLAVE_SESION);
+      sessionStorage.removeItem(CLAVE_TOKEN);
+      return null;
+    }
 
-  if (local) {
-    return { ...local };
+    if (!res.ok) return null;
+
+    const data = await res.json();
+    return normalizarUsuarioBackend(data);
+
+  } catch (error) {
+    console.error("Error al obtener perfil:", error);
+    return null;
   }
-
-  // Si es un usuario semilla de users.json, se le aplican parches guardados.
-  const json = await cargarUsuariosJSON();
-  const base = json.find(u => String(u.id) === idSesion) || sesion;
-
-  const parches = obtenerParches();
-  const parche = parches[idSesion] || {};
-
-  return { ...base, ...parche };
 }
 
 // ============================================================
-// 6. GUARDAR CAMBIOS DE PERFIL
+// 4. GUARDAR CAMBIOS DE PERFIL
 // ============================================================
 
 async function guardarPerfilUsuario(cambios = {}) {
-  const sesion = obtenerSesion();
-  if (!sesion) {
+  const token = sessionStorage.getItem(CLAVE_TOKEN);
+  if (!token) {
     return { ok: false, mensaje: "Debes iniciar sesión para editar tu perfil." };
   }
 
-  const idSesion = String(sesion.id);
   const limpios = {};
 
   if (typeof cambios.nombre === "string") {
     const nombre = cambios.nombre.trim();
-
     if (nombre.length < 3) {
       return { ok: false, mensaje: "El nombre debe tener al menos 3 caracteres." };
     }
-
     limpios.nombre = nombre;
   }
 
   if (typeof cambios.usuario === "string") {
     const usuario = cambios.usuario.trim();
-
     if (!usuario) {
       return { ok: false, mensaje: "El nombre de usuario no puede estar vacío." };
     }
-
-    const todos = await obtenerTodosLosUsuarios();
-    const repetido = todos.some(u =>
-      String(u.id) !== idSesion &&
-      String(u.usuario || "").toLowerCase() === usuario.toLowerCase()
-    );
-
-    if (repetido) {
-      return { ok: false, mensaje: "Ese nombre de usuario ya está en uso." };
+    if (usuario.length < 3) {
+      return { ok: false, mensaje: "El nombre de usuario debe tener al menos 3 caracteres." };
     }
-
     limpios.usuario = usuario;
   }
 
   if (typeof cambios.sobreMi === "string") {
     const sobreMi = cambios.sobreMi.trim();
-
     if (sobreMi.length < 10) {
       return { ok: false, mensaje: 'La sección "Sobre mí" debe tener al menos 10 caracteres.' };
     }
-
     limpios.sobreMi = sobreMi;
   }
 
@@ -298,76 +175,65 @@ async function guardarPerfilUsuario(cambios = {}) {
     return { ok: false, mensaje: "No hay cambios para guardar." };
   }
 
-  const locales = obtenerUsuariosLocales();
-  const indiceLocal = locales.findIndex(u => String(u.id) === idSesion);
+  try {
+    const res = await fetch(`${API_URL}/perfil`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+      },
+      body: JSON.stringify(limpios)
+    });
 
-  if (indiceLocal >= 0) {
-    // Usuario registrado en este navegador
-    locales[indiceLocal] = { ...locales[indiceLocal], ...limpios };
-    guardarUsuariosLocales(locales);
+    const data = await res.json().catch(() => ({}));
 
-    // Eliminar parche viejo para que no pise los datos locales
-    const parches = obtenerParches();
-    if (parches[idSesion]) {
-      delete parches[idSesion];
-      guardarParches(parches);
+    if (!res.ok) {
+      return { ok: false, mensaje: data.mensaje || "No se pudieron guardar los cambios." };
     }
-  } else {
-    // Usuario de users.json: se guarda un parche encima
-    const parches = obtenerParches();
-    parches[idSesion] = { ...(parches[idSesion] || {}), ...limpios };
-    guardarParches(parches);
+
+    const usuarioActualizado = normalizarUsuarioBackend(data);
+
+    // Refrescar sesión local con los datos actualizados
+    const sesion = obtenerSesion() || {};
+    guardarSesion({ ...sesion, ...usuarioActualizado }, token);
+    actualizarNavbar();
+
+    return { ok: true, usuario: usuarioActualizado };
+
+  } catch (error) {
+    console.error("Error guardando perfil:", error);
+    return { ok: false, mensaje: "No se pudo conectar con el servidor." };
   }
-
-  // Actualizar sesión y navbar
-  if (limpios.nombre) {
-    sesion.nombre = limpios.nombre;
-    sessionStorage.setItem(CLAVE_AUTOSAVE, limpios.nombre);
-  }
-
-  if (limpios.usuario) sesion.usuario = limpios.usuario;
-  if (limpios.email) sesion.email = limpios.email;
-  if (limpios.avatar) sesion.avatar = limpios.avatar;
-
-  sessionStorage.setItem(CLAVE_SESION, JSON.stringify(sesion));
-  actualizarNavbar();
-
-  const usuario = await obtenerUsuarioCompleto();
-  return { ok: true, usuario };
 }
 
 // ============================================================
-// 7. PLAYLISTS
+// 5. PLAYLISTS
 // ============================================================
 
 async function guardarPlaylistsUsuario(playlists) {
-  const sesion = obtenerSesion();
-  if (!sesion || !Array.isArray(playlists)) return false;
+  const token = sessionStorage.getItem(CLAVE_TOKEN);
+  if (!token || !Array.isArray(playlists)) return false;
 
-  const idSesion = String(sesion.id);
-  const locales = obtenerUsuariosLocales();
-  const indiceLocal = locales.findIndex(u => String(u.id) === idSesion);
+  try {
+    const res = await fetch(`${API_URL}/playlists`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`
+      },
+      body: JSON.stringify({ playlists })
+    });
 
-  if (indiceLocal >= 0) {
-    locales[indiceLocal] = { ...locales[indiceLocal], playlists };
-    guardarUsuariosLocales(locales);
+    return res.ok;
 
-    const parches = obtenerParches();
-    if (parches[idSesion]) {
-      delete parches[idSesion];
-      guardarParches(parches);
-    }
-  } else {
-    const parches = obtenerParches();
-    parches[idSesion] = { ...(parches[idSesion] || {}), playlists };
-    guardarParches(parches);
+  } catch (error) {
+    console.error("Error guardando playlists:", error);
+    return false;
   }
-
-  return true;
 }
 
 // ============================================================
-// 8. REGISTRO
+// 6. LISTENER DE CONFIRMACIÓN DE CONTRASEÑA (registro)
 // ============================================================
 
 const contraseña = document.getElementById("contraseña");
@@ -388,7 +254,7 @@ if (Confcontraseña && contraseña) {
 }
 
 // ============================================================
-// 9. LOGIN
+// 7. LOGIN
 // ============================================================
 
 async function mostrarAlertalogin(event) {
@@ -412,35 +278,39 @@ async function mostrarAlertalogin(event) {
     return;
   }
 
-  const usuarios = await obtenerTodosLosUsuarios();
+  try {
+    const res = await fetch(`${API_URL}/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ identificador, password })
+    });
 
-  const usuario = usuarios.find(u =>
-    (u.email && normalizarEmail(u.email) === identificador) ||
-    (u.usuario && u.usuario.toLowerCase() === identificador)
-  );
+    const data = await res.json().catch(() => ({}));
 
-  if (!usuario) {
-    alert("No existe una cuenta con ese correo o usuario.");
-    return;
+    if (!res.ok) {
+      alert(data.mensaje || "Credenciales inválidas.");
+      return;
+    }
+
+    // Guardar sesión + token (el backend devuelve _id, nombre, usuario, email, rol, token)
+    guardarSesion(data, data.token);
+    actualizarNavbar();
+
+    const toastHTML = document.getElementById("alertaExitologin");
+    if (toastHTML) new bootstrap.Toast(toastHTML).show();
+
+    setTimeout(() => {
+      window.location.href = "Index_logged.html";
+    }, 1200);
+
+  } catch (error) {
+    console.error("Error de login:", error);
+    alert("No se pudo conectar con el servidor.");
   }
-
-  if (usuario.password !== password) {
-    alert("Contraseña incorrecta.");
-    return;
-  }
-
-  guardarSesion(usuario);
-
-  const toastHTML = document.getElementById("alertaExitologin");
-  if (toastHTML) new bootstrap.Toast(toastHTML).show();
-
-  setTimeout(() => {
-    window.location.href = "Index_logged.html";
-  }, 1200);
 }
 
 // ============================================================
-// 10. REGISTRO
+// 8. REGISTRO
 // ============================================================
 
 async function mostrarAlertaregister(event) {
@@ -483,60 +353,39 @@ async function mostrarAlertaregister(event) {
     return;
   }
 
-  const todos = await obtenerTodosLosUsuarios();
+  try {
+    const res = await fetch(`${API_URL}/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nombre, usuario, email, password: pass, telefono })
+    });
 
-  const correoRepetido = todos.some(u =>
-    normalizarEmail(u.email) === email
-  );
+    const data = await res.json().catch(() => ({}));
 
-  if (correoRepetido) {
-    alert("Ese correo ya está registrado. Inicia sesión o usa otro correo.");
-    return;
+    if (!res.ok) {
+      alert(data.mensaje || "No se pudo completar el registro.");
+      return;
+    }
+
+    // Registro exitoso → login automático con el token que devuelve el backend
+    guardarSesion(data, data.token);
+    actualizarNavbar();
+
+    const toastHTML = document.getElementById("alertaExitoregister");
+    if (toastHTML) new bootstrap.Toast(toastHTML).show();
+
+    setTimeout(() => {
+      window.location.href = "Index_logged.html";
+    }, 1200);
+
+  } catch (error) {
+    console.error("Error de registro:", error);
+    alert("No se pudo conectar con el servidor.");
   }
-
-  const usuarioRepetido = todos.some(u =>
-    String(u.usuario || "").toLowerCase() === usuario.toLowerCase()
-  );
-
-  if (usuarioRepetido) {
-    alert("Ese nombre de usuario ya está en uso. Elige otro.");
-    return;
-  }
-
-  const nuevoUsuario = {
-    id: generarIdUnico(todos),
-    nombre: nombre,
-    usuario: usuario,
-    email: email,
-    telefono: telefono,
-    password: pass,
-    rol: "user",
-    avatar: "../img/usuario-sin-foto.jpg",
-    seguidores: 0,
-    seguidos: 0,
-    sobreMi: "",
-    generos: [],
-    artistas_favoritos: [],
-    mas_escuchadas: [],
-    playlists: []
-  };
-
-  const locales = obtenerUsuariosLocales();
-  locales.push(nuevoUsuario);
-  guardarUsuariosLocales(locales);
-
-  guardarSesion(nuevoUsuario);
-
-  const toastHTML = document.getElementById("alertaExitoregister");
-  if (toastHTML) new bootstrap.Toast(toastHTML).show();
-
-  setTimeout(() => {
-    window.location.href = "Index_logged.html";
-  }, 1200);
 }
 
 // ============================================================
-// 11. REPRODUCTOR DE AUDIO
+// 9. REPRODUCTOR DE AUDIO
 // ============================================================
 
 let currentAudio = null;
@@ -618,7 +467,7 @@ async function manejarReproduccion(button) {
 }
 
 // ============================================================
-// 12. AUTOCOMPLETADO DEL REGISTRO
+// 10. AUTOCOMPLETADO DEL REGISTRO
 // ============================================================
 
 let user = document.getElementById("user");
@@ -634,7 +483,7 @@ if (user != null) {
 }
 
 // ============================================================
-// 13. NAVBAR DINÁMICA
+// 11. NAVBAR DINÁMICA
 // ============================================================
 
 function actualizarNavbar() {
@@ -665,7 +514,7 @@ function actualizarNavbar() {
 }
 
 // ============================================================
-// 14. PINTAR PERFIL
+// 12. PINTAR PERFIL
 // ============================================================
 
 let usuarioActual = null;
@@ -745,7 +594,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 // ============================================================
-// 15. BUSCADOR DE LA NAVBAR
+// 13. BUSCADOR DE LA NAVBAR
 // ============================================================
 
 let datosCatalogo = [];
@@ -840,10 +689,7 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 // ============================================================
-// 16. PARCHE PARA perfilApp()
-// La página perfil.html define perfilApp() en un script inline
-// que guardaba en sessionStorage. Como funciones.js se carga
-// después, envolvemos esa función para que use la capa central.
+// 14. PARCHE PARA perfilApp() (Alpine)
 // ============================================================
 
 if (typeof window.perfilApp === "function" && !window.__perfilAppParcheado) {
@@ -852,11 +698,9 @@ if (typeof window.perfilApp === "function" && !window.__perfilAppParcheado) {
   window.perfilApp = function () {
     const data = perfilAppOriginal();
 
-    // Añadir el campo usuario al formulario
     if (!data.form) data.form = {};
     if (typeof data.form.usuario !== "string") data.form.usuario = "";
 
-    // Rellenar también el @usuario al abrir el modal
     const rellenarOriginal = data.rellenarFormulario;
 
     data.rellenarFormulario = function () {
@@ -869,7 +713,6 @@ if (typeof window.perfilApp === "function" && !window.__perfilAppParcheado) {
       }
     };
 
-    // Reemplazar guardarCambios por la versión persistente
     data.guardarCambios = async function () {
       this.errorForm = "";
       this.exitoForm = "";
@@ -920,7 +763,7 @@ if (typeof window.perfilApp === "function" && !window.__perfilAppParcheado) {
 }
 
 // ============================================================
-// 17. INICIALIZACIÓN
+// 15. INICIALIZACIÓN
 // ============================================================
 
 document.addEventListener("DOMContentLoaded", actualizarNavbar);
