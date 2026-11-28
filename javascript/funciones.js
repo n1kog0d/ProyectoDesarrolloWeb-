@@ -6,7 +6,7 @@
 // ------------------------------------------------------------
 // 0. CONFIGURACIÓN
 // ------------------------------------------------------------
-const API_URL      = "http://localhost:5000/api/auth"; // cambia por tu dominio en producción
+const API_URL      = "http://184.197.72.83/api/auth"; // cambia por tu dominio en producción
 const RUTA_JSON    = "../Json/datos.json";             // catálogo de canciones (NO usuarios)
 const CLAVE_SESION = "usuarioActivo";
 const CLAVE_TOKEN  = "token";

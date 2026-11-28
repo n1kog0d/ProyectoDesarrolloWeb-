@@ -1,15 +1,16 @@
 const User = require('../models/User');
 const jwt = require('jsonwebtoken');
 
+// Generar un Token JWT
 const generarToken = (id) => {
   return jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: '30d' });
 };
 
 // POST /api/auth/register
 exports.registro = async (req, res) => {
-  const { nombre, usuario, email, password } = req.body;
+  const { nombre, usuario, email, password, telefono } = req.body;
+
   try {
-    // Validaciones de duplicados (similar a tu lógica actual en funciones.js)
     if (await User.findOne({ email })) {
       return res.status(400).json({ mensaje: 'El correo ya está registrado.' });
     }
@@ -17,35 +18,6 @@ exports.registro = async (req, res) => {
       return res.status(400).json({ mensaje: 'El nombre de usuario ya está en uso.' });
     }
 
-    const nuevoUsuario = await User.create({ nombre, usuario, email, password });
-
-    res.status(201).json({
-      _id: nuevoUsuario._id,
-      nombre: nuevoUsuario.nombre,
-      usuario: nuevoUsuario.usuario,
-      email: nuevoUsuario.email,
-      rol: nuevoUsuario.rol,
-      token: generarToken(nuevoUsuario._id)
-    });
-  } catch (error) {
-    res.status(500).json({ mensaje: 'Error en el servidor', error: error.message });
-  }
-};
-
-// POST /api/auth/login
-exports.registro = async (req, res) => {
-  // ✅ CAMBIO 1: añadir "telefono" al destructuring
-  const { nombre, usuario, email, password, telefono } = req.body;
-
-  try {
-    if (await User.findOne({ email })) {
-      return res.status(400).json({ mensaje: "El correo ya está registrado." });
-    }
-    if (await User.findOne({ usuario })) {
-      return res.status(400).json({ mensaje: "El nombre de usuario ya está en uso." });
-    }
-
-    // ✅ CAMBIO 2: incluir "telefono" en el User.create
     const nuevoUsuario = await User.create({
       nombre,
       usuario,
@@ -63,6 +35,84 @@ exports.registro = async (req, res) => {
       token: generarToken(nuevoUsuario._id)
     });
   } catch (error) {
-    res.status(500).json({ mensaje: "Error en el servidor", error: error.message });
+    res.status(500).json({ mensaje: 'Error en el servidor', error: error.message });
+  }
+};
+
+// POST /api/auth/login
+exports.login = async (req, res) => {
+  const { identificador, password } = req.body;
+  const idLower = String(identificador || '').trim().toLowerCase();
+
+  try {
+    const usuario = await User.findOne({
+      $or: [{ email: idLower }, { usuario: idLower }]
+    });
+
+    if (!usuario || !(await usuario.compararPassword(password))) {
+      return res.status(401).json({ mensaje: 'Credenciales inválidas.' });
+    }
+
+    res.json({
+      _id: usuario._id,
+      nombre: usuario.nombre,
+      usuario: usuario.usuario,
+      email: usuario.email,
+      rol: usuario.rol,
+      token: generarToken(usuario._id)
+    });
+  } catch (error) {
+    res.status(500).json({ mensaje: 'Error en el servidor', error: error.message });
+  }
+};
+
+// GET /api/auth/perfil
+exports.obtenerPerfil = async (req, res) => {
+  try {
+    const usuario = await User.findById(req.user.id).select('-password');
+    if (!usuario) return res.status(404).json({ mensaje: 'Usuario no encontrado' });
+    res.json(usuario);
+  } catch (error) {
+    res.status(500).json({ mensaje: 'Error al obtener perfil', error: error.message });
+  }
+};
+
+// PUT /api/auth/perfil
+exports.actualizarPerfil = async (req, res) => {
+  const camposPermitidos = [
+    'nombre', 'telefono', 'sobreMi', 'avatar',
+    'generos', 'artistas_favoritos', 'mas_escuchadas'
+  ];
+  const cambios = {};
+  camposPermitidos.forEach(c => {
+    if (req.body[c] !== undefined) cambios[c] = req.body[c];
+  });
+
+  try {
+    const usuario = await User.findByIdAndUpdate(req.user.id, cambios, {
+      new: true,
+      runValidators: true
+    }).select('-password');
+
+    if (!usuario) return res.status(404).json({ mensaje: 'Usuario no encontrado' });
+    res.json(usuario);
+  } catch (error) {
+    res.status(500).json({ mensaje: 'Error al actualizar perfil', error: error.message });
+  }
+};
+
+// PUT /api/auth/playlists
+exports.guardarPlaylists = async (req, res) => {
+  try {
+    const usuario = await User.findByIdAndUpdate(
+      req.user.id,
+      { playlists: req.body.playlists || [] },
+      { new: true }
+    ).select('-password');
+
+    if (!usuario) return res.status(404).json({ mensaje: 'Usuario no encontrado' });
+    res.json(usuario);
+  } catch (error) {
+    res.status(500).json({ mensaje: 'Error al guardar playlists', error: error.message });
   }
 };
