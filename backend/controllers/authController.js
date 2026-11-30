@@ -19,11 +19,7 @@ exports.registro = async (req, res) => {
     }
 
     const nuevoUsuario = await User.create({
-      nombre,
-      usuario,
-      email,
-      password,
-      telefono
+      nombre, usuario, email, password, telefono
     });
 
     res.status(201).json({
@@ -90,11 +86,8 @@ exports.actualizarPerfil = async (req, res) => {
 
   try {
     const usuario = await User.findByIdAndUpdate(req.user.id, cambios, {
-      new: true,
-      runValidators: true
+      new: true, runValidators: true
     }).select('-password');
-
-    if (!usuario) return res.status(404).json({ mensaje: 'Usuario no encontrado' });
     res.json(usuario);
   } catch (error) {
     res.status(500).json({ mensaje: 'Error al actualizar perfil', error: error.message });
@@ -109,15 +102,13 @@ exports.guardarPlaylists = async (req, res) => {
       { playlists: req.body.playlists || [] },
       { new: true }
     ).select('-password');
-
-    if (!usuario) return res.status(404).json({ mensaje: 'Usuario no encontrado' });
     res.json(usuario);
   } catch (error) {
     res.status(500).json({ mensaje: 'Error al guardar playlists', error: error.message });
   }
 };
 
-// GET /api/auth/usuarios
+// GET /api/auth/usuarios (Buscar usuarios para seguir)
 exports.buscarUsuarios = async (req, res) => {
   const { q } = req.query;
   if (!q) return res.json([]);
@@ -129,7 +120,7 @@ exports.buscarUsuarios = async (req, res) => {
       ],
       _id: { $ne: req.user.id } // No buscarse a sí mismo
     }).select('nombre usuario avatar seguidores').limit(5);
-
+    
     res.json(usuarios);
   } catch (error) {
     res.status(500).json({ mensaje: 'Error al buscar usuarios' });
@@ -152,11 +143,9 @@ exports.seguirUsuario = async (req, res) => {
     const yaLoSigue = usuarioActual.seguidos.includes(idASeguir);
 
     if (yaLoSigue) {
-      // Dejar de seguir
       usuarioActual.seguidos.pull(idASeguir);
       usuarioDestino.seguidores.pull(idActual);
     } else {
-      // Seguir
       usuarioActual.seguidos.push(idASeguir);
       usuarioDestino.seguidores.push(idActual);
     }
@@ -166,8 +155,6 @@ exports.seguirUsuario = async (req, res) => {
 
     res.json({ siguiendo: !yaLoSigue });
   } catch (error) {
-    res.status(500).json({ mensaje: 'Error al seguir' });
+    res.status(500).json({ mensaje: 'Error al seguir', error: error.message });
   }
 };
-
-
