@@ -769,3 +769,32 @@ if (typeof window.perfilApp === "function" && !window.__perfilAppParcheado) {
 // ============================================================
 
 document.addEventListener("DOMContentLoaded", actualizarNavbar);
+
+// Escuchar movimiento global del ratón
+document.addEventListener('mousemove', (e) => {
+    const dot = document.querySelector('.quantum-cursor-dot');
+    const aura = document.querySelector('.quantum-cursor-aura');
+    if (dot && aura) {
+        dot.style.left = `${e.clientX}px`;
+        dot.style.top = `${e.clientY}px`;
+        aura.style.left = `${e.clientX}px`;
+        aura.style.top = `${e.clientY}px`;
+    }
+});
+
+// Detectar cuando el ratón pasa por encima de algo clickeable
+document.addEventListener('mouseover', (e) => {
+    const aura = document.querySelector('.quantum-cursor-aura');
+    if (!aura) return;
+    if (e.target.closest('a, button, input, .carousel-card, .cyber-card, .quantum-card')) {
+        aura.classList.add('hovering');
+    }
+});
+
+document.addEventListener('mouseout', (e) => {
+    const aura = document.querySelector('.quantum-cursor-aura');
+    if (!aura) return;
+    if (e.target.closest('a, button, input, .carousel-card, .cyber-card, .quantum-card')) {
+        aura.classList.remove('hovering');
+    }
+});

@@ -227,24 +227,14 @@ body {
 
 /* --- CURSOR PERSONALIZADO (CENTRADO PERFECTO) --- */
 .quantum-cursor-dot {
-    position: fixed;
-    width: 8px; height: 8px;
-    background: var(--accent);
-    border-radius: 50%;
-    pointer-events: none;
-    z-index: 99999;
-    transform: translate(-50%, -50%); /* Centrado */
+    position: fixed; width: 8px; height: 8px; background: #fff; border-radius: 50%;
+    pointer-events: none; z-index: 99999; transform: translate(-50%, -50%);
 }
 
 .quantum-cursor-aura {
-    position: fixed;
-    width: 40px; height: 40px;
-    border: 1px solid rgba(255,255,255,0.3);
-    border-radius: 50%;
-    pointer-events: none;
-    z-index: 99998;
-    transform: translate(-50%, -50%); /* Centrado */
-    transition: width 0.2s, height 0.2s, border-color 0.2s;
+    position: fixed; width: 40px; height: 40px; border: 1px solid rgba(0, 240, 255, 0.5);
+    border-radius: 50%; pointer-events: none; z-index: 99998;
+    transform: translate(-50%, -50%); transition: width 0.2s, height 0.2s, background 0.2s;
     mix-blend-mode: exclusion;
 }
 
@@ -984,9 +974,9 @@ body.the-world * { animation-play-state: paused !important; }
 }
 
 .quantum-cursor-aura.hovering {
-    width: 60px !important;
-    height: 60px !important;
-    background: rgba(0, 240, 255, 0.1) !important;
-    border-color: var(--cyan) !important;
-    backdrop-filter: blur(2px);
+    width: 60px; height: 60px; background: rgba(0, 240, 255, 0.1); border-color: var(--cyan);
+}
+
+html, body, *, *::before, *::after {
+    cursor: none !important;
 }

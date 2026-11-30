@@ -8,7 +8,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="../css/estilos.css">
 </head>
-<body x-data="playlistApp()" x-init="init()" class="d-flex flex-column min-vh-100">
+<body x-data="playlistApp()" x-init="init()" class="d-flex flex-column min-vh-100" style="background-color: #050505;">
 
     <div class="quantum-cursor-dot"></div>
     <div class="quantum-cursor-aura"></div>
@@ -25,7 +25,7 @@
         </div>
     </nav>
 
-    <main class="container py-5 flex-grow-1">
+    <main class="container py-5 flex-grow-1 position-relative z-2">
         <div class="d-flex justify-content-between align-items-center mb-4">
             <h2 class="fw-bold font-monospace text-cyan">MIS PLAYLISTS</h2>
             <button class="quantum-btn" @click="abrirModalNueva()">+ NUEVA PLAYLIST</button>
@@ -36,10 +36,10 @@
                 <div class="col-md-6 col-lg-4">
                     <div class="quantum-card p-4 h-100 d-flex flex-column">
                         <h4 class="fw-bold text-cyan mb-2" x-text="pl.nombre"></h4>
-                        <p class="text-secondary small font-monospace mb-4" x-text="`${pl.canciones?.length || 0} canciones`"></p>
-                        <div class="mt-auto d-flex gap-2">
-                            <button class="quantum-btn flex-grow-1" @click="reproducirPlaylist(pl)">▶ REPRODUCIR</button>
-                            <button class="btn btn-outline-danger" @click="eliminarPlaylist(pl.id)">🗑</button>
+                        <p class="text-secondary small font-monospace mb-3" x-text="`${pl.canciones?.length || 0} canciones`"></p>
+                        <div class="mt-auto d-flex flex-column gap-2">
+                            <button class="quantum-btn w-100" @click="abrirDetalle(pl)">VER PLAYLIST</button>
+                            <button class="btn btn-outline-danger w-100" @click="eliminarPlaylist(pl.id)">ELIMINAR PLAYLIST</button>
                         </div>
                     </div>
                 </div>
@@ -71,52 +71,119 @@
         </div>
     </div>
 
+    <!-- MODAL DETALLE PLAYLIST -->
+    <div class="modal fade" id="modalDetalle" tabindex="-1">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content quantum-card p-4" style="background: #0a0a0a; border: 1px solid var(--cyan);">
+                <div class="modal-header border-0">
+                    <h5 class="modal-title text-cyan font-monospace" x-text="plActual?.nombre"></h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body row">
+                    <!-- Lista de canciones actuales -->
+                    <div class="col-md-6 border-end border-secondary">
+                        <h6 class="text-white mb-3">Canciones en esta playlist</h6>
+                        <div class="list-group list-group-flush" style="max-height: 300px; overflow-y: auto;">
+                            <template x-for="(c, idx) in plActual?.canciones" :key="idx">
+                                <div class="list-group-item bg-transparent text-light border-secondary d-flex justify-content-between align-items-center">
+                                    <div><span x-text="c.titulo"></span> <small class="text-secondary" x-text="`- ${c.artista}`"></small></div>
+                                    <button class="btn btn-sm btn-outline-danger" @click="quitarCancion(idx)">Quitar</button>
+                                </div>
+                            </template>
+                            <div x-show="!plActual?.canciones?.length" class="text-secondary small">No hay canciones aún.</div>
+                        </div>
+                    </div>
+                    <!-- Buscador para agregar -->
+                    <div class="col-md-6">
+                        <h6 class="text-white mb-3">Agregar canción</h6>
+                        <input type="text" class="form-control quantum-input mb-2" placeholder="Buscar..." x-model="busquedaCat">
+                        <div class="list-group list-group-flush" style="max-height: 250px; overflow-y: auto;">
+                            <template x-for="c in catalogoFiltrado" :key="c.id">
+                                <div class="list-group-item bg-transparent text-light border-secondary d-flex justify-content-between align-items-center">
+                                    <div><span x-text="c.titulo"></span></div>
+                                    <button class="btn btn-sm btn-outline-success" @click="agregarCancion(c)">+ Agregar</button>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <footer class="quantum-footer">
-        <p class="mb-1">© 2026 Hourtz — Desarrollado por Rafael Garrido, Alberto Arriagada y Nicolás Zambrano.</p>
-        <p class="mb-0">Proyecto de Desarrollo Web · <a href="https://github.com/n1kog0d/ProyectoDesarrolloWeb-" target="_blank">Repositorio GitHub</a></p>
+        <p class="mb-1">© 2026 Hourtz.</p>
     </footer>
 
     <script>
         function playlistApp() {
             return {
                 playlists: [],
+                catalogo: [],
                 nuevaPl: { nombre: '' },
+                plActual: null,
+                busquedaCat: '',
+                
+                get catalogoFiltrado() {
+                    const t = this.busquedaCat.toLowerCase();
+                    if (!t) return this.catalogo.slice(0, 10);
+                    return this.catalogo.filter(c => c.titulo.toLowerCase().includes(t) || c.artista.toLowerCase().includes(t)).slice(0, 15);
+                },
+
                 async init() {
                     const user = await obtenerUsuarioCompleto();
                     this.playlists = user?.playlists || [];
-
-                    // Al final de tu función init()
-document.querySelectorAll('a, button, input, textarea, select').forEach(el => {
-    el.addEventListener('mouseenter', () => {
-        document.querySelector('.quantum-cursor-aura').classList.add('hovering');
-    });
-    el.addEventListener('mouseleave', () => {
-        document.querySelector('.quantum-cursor-aura').classList.remove('hovering');
-    });
-});
+                    try {
+                        const res = await fetch('../Json/datos.json');
+                        const data = await res.json();
+                        this.catalogo = data.canciones || [];
+                    } catch(e) {}
                 },
-                abrirModalNueva() {
-                    new bootstrap.Modal(document.getElementById('modalNueva')).show();
-                },
+                abrirModalNueva() { new bootstrap.Modal(document.getElementById('modalNueva')).show(); },
+                
                 async crearPlaylist() {
                     if (!this.nuevaPl.nombre.trim()) return;
                     const user = await obtenerUsuarioCompleto();
-                    const nuevas = [...(user.playlists || []), { id: Date.now(), nombre: this.nuevaPl.nombre, canciones: [] }];
+                    const nuevas = [...(user.playlists || []), { id: Date.now().toString(), nombre: this.nuevaPl.nombre, canciones: [] }];
                     await guardarPlaylistsUsuario(nuevas);
                     this.playlists = nuevas;
                     bootstrap.Modal.getInstance(document.getElementById('modalNueva')).hide();
                     this.nuevaPl.nombre = '';
                 },
-                reproducirPlaylist(pl) {
-                    // Lógica para reproducir (usar la cola del reproductor global)
-                    alert(`Reproduciendo: ${pl.nombre}`);
-                },
+                
                 async eliminarPlaylist(id) {
                     if (!confirm('¿Eliminar playlist?')) return;
                     const user = await obtenerUsuarioCompleto();
                     const nuevas = (user.playlists || []).filter(p => p.id !== id);
                     await guardarPlaylistsUsuario(nuevas);
                     this.playlists = nuevas;
+                },
+
+                abrirDetalle(pl) {
+                    this.plActual = JSON.parse(JSON.stringify(pl)); // Copia para no modificar hasta guardar
+                    new bootstrap.Modal(document.getElementById('modalDetalle')).show();
+                },
+
+                async agregarCancion(cancion) {
+                    if (!this.plActual.canciones) this.plActual.canciones = [];
+                    if (this.plActual.canciones.find(c => c.id === cancion.id)) return alert("Ya está en la playlist");
+                    this.plActual.canciones.push({ id: cancion.id, titulo: cancion.titulo, artista: cancion.artista });
+                    await this.guardarCambiosPl();
+                },
+
+                async quitarCancion(idx) {
+                    this.plActual.canciones.splice(idx, 1);
+                    await this.guardarCambiosPl();
+                },
+
+                async guardarCambiosPl() {
+                    const user = await obtenerUsuarioCompleto();
+                    const idx = user.playlists.findIndex(p => p.id === this.plActual.id);
+                    if (idx !== -1) {
+                        user.playlists[idx] = this.plActual;
+                        await guardarPlaylistsUsuario(user.playlists);
+                        this.playlists = user.playlists; // Actualizar UI principal
+                    }
                 }
             };
         }

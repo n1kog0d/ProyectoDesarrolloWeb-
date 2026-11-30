@@ -378,6 +378,22 @@
                                 <button class="btn btn-sm btn-outline-info" @click="reproducirCancion(c, true); busquedaNav = ''">▶</button>
                             </div>
                         </template>
+                         <!-- USUARIOS -->
+                        <div class="p-2 border-top border-secondary mt-1" x-init="$watch('busquedaNav', value => { if(value.length > 2) buscarUsuarios(value); })">
+                            <small class="text-secondary font-monospace">USUARIOS ENCONTRADOS</small>
+                            <template x-for="u in usuariosEncontrados" :key="u._id">
+                                <div class="d-flex justify-content-between align-items-center mt-2">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <img :src="u.avatar" class="rounded-circle" style="width: 30px; height: 30px;">
+                                        <span class="text-white small" x-text="u.nombre"></span>
+                                    </div>
+                                    <button class="btn btn-sm btn-outline-info" @click="seguir(u._id)">
+                                        <span x-text="u.seguidores.includes(usuario?.id) ? 'Siguiendo' : 'Seguir'"></span>
+                                    </button>
+                                </div>
+                            </template>
+                        </div>
+                    </div>
                     </div>
                 </form>
                 
@@ -652,13 +668,7 @@
         </div>
     </div>
 
-    <!-- REPRODUCTOR OFFCANVAS PRO -->
-    <div class="offcanvas offcanvas-end quantum-offcanvas text-light" tabindex="-1" id="reproductorLateral" style="z-index: 1055;">
-        <div class="offcanvas-header">
-            <h5 class="offcanvas-title fw-bold font-monospace text-cyan">SYS.PLAYER_V.2</h5>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
-        </div>
-        <div class="offcanvas-body">
+            <div class="offcanvas-body">
             <div class="visualizer-container">
                 <canvas id="audioVisualizer" class="visualizer-canvas-full"></canvas>
                 <img :src="cancionActual ? cancionActual.imagen : '../img/LogoHourtz.png'" class="offcanvas-cover" :class="{ 'playing': reproduciendo }">
@@ -666,6 +676,8 @@
             <div class="player-controls-pro">
                 <h5 class="fw-bold mb-1 text-center text-truncate" x-text="cancionActual ? cancionActual.titulo : 'Selecciona una pista'"></h5>
                 <p class="text-secondary text-center font-monospace small mb-4" x-text="cancionActual ? cancionActual.artista : '—'"></p>
+                
+                <!-- Barra de Progreso -->
                 <div class="progress-container">
                     <input type="range" class="pro-range" min="0" max="100" :value="progreso" @input="cambiarTiempo($event.target.value)" :style="`--progress: ${progreso}%`">
                     <div class="time-labels">
@@ -673,6 +685,8 @@
                         <span x-text="formatearTiempo(duracion)"></span>
                     </div>
                 </div>
+
+                <!-- Controles -->
                 <div class="action-buttons">
                     <button class="btn-action" @click="anterior()">
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16"><path d="M.5 3.5A.5.5 0 0 1 1 4v8a.5.5 0 0 1-1 0V4a.5.5 0 0 1 .5-.5zm15 0A.5.5 0 0 1 16 4v8a.5.5 0 0 1-1 0V4a.5.5 0 0 1 .5-.5zm-7.5 0A.5.5 0 0 1 8.5 4v8a.5.5 0 0 1-.5.5 4.5 4.5 0 0 1-4.5-4.5V4.5A.5.5 0 0 1 8 4z"/></svg>
@@ -685,9 +699,38 @@
                         <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16"><path d="M15.5 3.5A.5.5 0 0 0 15 4v8a.5.5 0 0 0 1 0V4a.5.5 0 0 0-.5-.5zm-15 0A.5.5 0 0 0 0 4v8a.5.5 0 0 0 1 0V4a.5.5 0 0 0-.5-.5zm7.5 0a.5.5 0 0 0-.5.5v8a.5.5 0 0 0 .5.5 4.5 4.5 0 0 0 4.5-4.5V4.5a.5.5 0 0 0-.5-.5h-4z"/></svg>
                     </button>
                 </div>
+
+                <!-- VOLUMEN -->
+                <div class="d-flex align-items-center gap-2 mb-4 px-2">
+                    <button class="btn-action text-white" @click="volumen = volumen > 0 ? 0 : 50; cambiarVolumen()">
+                        <svg x-show="volumen > 0" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16"><path d="M11.536 14.01A8.47 8.47 0 0 0 14.026 8a8.47 8.47 0 0 0-2.49-6.01l-.708.707A7.48 7.48 0 0 1 13.025 8c0 2.071-.84 3.946-2.197 5.303l.708.707z"/><path d="M10.121 12.596A6.48 6.48 0 0 0 12.025 8a6.48 6.48 0 0 0-1.904-4.596l-.707.707A5.48 5.48 0 0 1 11.025 8a5.48 5.48 0 0 1-1.61 3.89l.706.706z"/><path d="M8.707 11.182A4.49 4.49 0 0 0 10.025 8a4.49 4.49 0 0 0-1.318-3.182L8 5.525A3.5 3.5 0 0 1 9.025 8 3.5 3.5 0 0 1 8 10.475l.707.707zM6.717 3.55A.5.5 0 0 1 7 4v8a.5.5 0 0 1-.812.39L3.825 10.5H1.5A.5.5 0 0 1 1 10V6a.5.5 0 0 1 .5-.5h2.325l2.363-1.89a.5.5 0 0 1 .529-.06z"/></svg>
+                        <svg x-show="volumen === 0" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16"><path d="M6.717 3.55A.5.5 0 0 1 7 4v8a.5.5 0 0 1-.812.39L3.825 10.5H1.5A.5.5 0 0 1 1 10V6a.5.5 0 0 1 .5-.5h2.325l2.363-1.89a.5.5 0 0 1 .529-.06zM10.146 4.146a.5.5 0 0 1 .708 0L12 5.293l1.146-1.147a.5.5 0 0 1 .708.708L12.707 6l1.147 1.146a.5.5 0 0 1-.708.708L12 6.707l-1.146 1.147a.5.5 0 0 1-.708-.708L11.293 6l-1.147-1.146a.5.5 0 0 1 0-.708z"/></svg>
+                    </button>
+                    <input type="range" class="pro-range" min="0" max="100" x-model="volumen" @input="cambiarVolumen()" :style="`--progress: ${volumen}%`">
+                </div>
+
+                <!-- COLA -->
+                <div class="queue-section mt-2">
+                    <div class="queue-header d-flex justify-content-between text-secondary font-monospace mb-2" style="font-size: 0.8rem;">
+                        <span>COLA DE REPRODUCCIÓN</span>
+                        <span x-text="`${cola.length} PISTAS`"></span>
+                    </div>
+                    <div class="queue-list" style="max-height: 200px; overflow-y: auto;">
+                        <template x-for="(c, idx) in cola" :key="`${c.id}-${idx}`">
+                            <div class="queue-item d-flex align-items-center gap-2 mb-2 p-1" :class="{ 'bg-secondary bg-opacity-25': indiceActual === idx }" @click="seleccionarDeCola(idx, false)" style="cursor:pointer; border-bottom: 1px solid #222;">
+                                <img :src="c.imagen" class="rounded" style="width: 35px; height: 35px; object-fit:cover;">
+                                <div class="flex-grow-1 overflow-hidden">
+                                    <div class="text-white text-truncate" style="font-size: 0.85rem;" x-text="c.titulo"></div>
+                                    <div class="text-secondary text-truncate" style="font-size: 0.7rem;" x-text="c.artista"></div>
+                                </div>
+                                <button class="btn btn-sm text-danger" @click.stop="cola.splice(idx, 1)">✕</button>
+                            </div>
+                        </template>
+                        <div x-show="cola.length === 0" class="text-secondary text-center small py-3">Cola vacía</div>
+                    </div>
+                </div>
             </div>
         </div>
-    </div>
 
     <!-- DOOM EASTER EGG -->
     <div class="position-fixed bottom-0 end-0 m-2" style="width: 40px; height: 40px; opacity: 0.01; z-index: 1060;" @click="procesarClicSecreto()"></div>
@@ -704,6 +747,31 @@
 
     <!-- SCRIPTS -->
     <script>
+                        usuariosEncontrados: [],
+                async buscarUsuarios(q) {
+                    const token = sessionStorage.getItem('token');
+                    if(!token) return;
+                    try {
+                        const res = await fetch(`/api/auth/usuarios?q=${q}`, {
+                            headers: { "Authorization": `Bearer ${token}` }
+                        });
+                        if (res.ok) {
+                            this.usuariosEncontrados = await res.json();
+                        }
+                    } catch(e) {}
+                },
+                async seguir(id) {
+                    const token = sessionStorage.getItem('token');
+                    const res = await fetch(`http://184.197.72.83/api/auth/seguir/${id}`, {
+                        method: 'POST',
+                        headers: { "Authorization": `Bearer ${token}` }
+                    });
+                    if (res.ok) {
+                        alert('Cambio de seguimiento guardado');
+                        this.buscarUsuarios(this.busquedaNav); // Refrescar
+                    }
+                },
+
         function homeApp() {
             return {
                 mouse: { x: -100, y: -100 },
@@ -1080,9 +1148,14 @@ document.querySelectorAll('a, button, input, textarea, select').forEach(el => {
                         this.audio.currentTime = (val / 100) * this.duracion; 
                 },
                 
-                cambiarVolumen() { 
-                    if (this.audio) 
-                        this.audio.volume = this.volumen / 100; 
+                                cambiarVolumen() { 
+                    if (this.audio) this.audio.volume = this.volumen / 100; 
+                },
+                agregarACola(cancion) {
+                    if (!this.cola.find(c => c.id === cancion.id)) {
+                        this.cola.push(cancion);
+                        alert('Añadido a la cola');
+                    }
                 },
                 
                 toggleMute() { 
