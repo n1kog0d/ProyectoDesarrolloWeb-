@@ -15,38 +15,31 @@
 **Hourtz** es una aplicación web frontend interactiva orientada al descubrimiento y reproducción de música en línea. Permite a los usuarios explorar un catálogo de géneros y canciones, escuchar pistas de audio directamente en el navegador, armar una cola de reproducción interactiva en un reproductor lateral deslizante, gestionar playlists personalizadas y editar su perfil de usuario.
 En esta segunda etapa, el proyecto separa los datos estáticos en archivos JSON (`datos.json` y `users.json`), los carga asincrónicamente mediante `fetch()` e incorpora **Alpine.js** para gestionar de forma reactiva el estado de la interfaz, los listados dinámicos, el filtrado en tiempo real, la visualización condicional y la validación de formularios sin recargar la página.
 
-## 4. Tecnologías Utilizadas y Forma de Incorporar Alpine.js
-* **HTML5:** Estructura semántica de las vistas y directivas declarativas de Alpine.js.
-* **CSS3 y Bootstrap 5.3.8:** Diseño visual con variables CSS personalizadas (`:root`), sistema de grillas responsivo, modales (`Modal`), alertas (`Toast`) y panel lateral deslizante (`Offcanvas`).
-* **JavaScript (ES6+):** Consumo de datos mediante `fetch()`, API `Audio` de HTML5, y capa central de sesión/persistencia local en `javascript/funciones.js`.
-* **Alpine.js 3.14.1:** Incorporado mediante CDN en las páginas HTML con el atributo `defer`:
+La aplicación está construida bajo una arquitectura Cliente-Servidor:
+*   **Frontend:** HTML, CSS, JavaScript (Vanilla y Alpine.js). Servido mediante **Nginx**.
+*   **Backend:** Node.js con Express. Administrado por **PM2**.
+*   **Base de Datos:** MongoDB (local en la instancia EC2).
+*   **Autenticación:** JSON Web Tokens (JWT) y encriptación de contraseñas con Bcrypt.
   ```html
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
   ```
   Se utiliza definiendo funciones de componente (`catalogoApp()`, `homeApp()`, `perfilApp()`) vinculadas con `x-data` y `x-init="init()"` en la etiqueta `<body>`.
 
-## 5. Estructura General de Carpetas
-'''json
+### Estructura de carpetas
+```text
 ProyectoDesarrolloWeb-/
-├── audios/                 # Pistas de audio (.mp3) utilizadas por el catálogo y el reproductor
-├── css/
-│   └── estilos.css         # Hoja de estilos principal y variables de paleta de colores (:root)
-├── html/
-│   ├── index_notLogged.html # Página de bienvenida pública (sin sesión iniciada)
-│   ├── Index_logged.html    # Panel principal interactivo estilo Spotify + Reproductor lateral (Alpine.js)
-│   ├── catalogo.html        # Catálogo interactivo de géneros musicales con filtro en vivo (Alpine.js)
-│   ├── perfil.html          # Vista de perfil de usuario y formulario modal reactivo (Alpine.js)
-│   ├── playlist.html        # Gestión de playlists del usuario (crear, ver, agregar/quitar canciones)
-│   ├── login.html           # Formulario de inicio de sesión simulado
-│   └── register.html        # Formulario de registro de nuevas cuentas locales
-├── img/                    # Portadas de canciones, artistas, avatares e íconos (.jpg, .png, .webp)
-├── javascript/
-│   └── funciones.js        # Lógica compartida de sesión, almacenamiento local y utilidades
-├── Json/
-│   ├── datos.json          # Catálogo estático de canciones y géneros musicales
-│   └── users.json          # Usuarios de prueba predefinidos con sus preferencias y playlists
-└── README.md               # Documentación del proyecto
-'''
+├── backend/                 # Servidor Express
+│   ├── controllers/         # Lógica de rutas (authController.js)
+│   ├── middleware/          # Verificación de JWT (authMiddleware.js)
+│   ├── models/              # Esquema de MongoDB (User.js)
+│   ├── routes/              # Definición de endpoints (authRoutes.js)
+│   ├── server.js            # Punto de entrada de Express
+│   └── .env                 # Variables de entorno (No incluido en el repo)
+├── css/                     # Estilos globales
+├── html/                    # Vistas (index, catalogo, login, etc.)
+├── javascript/              # Lógica frontend (funciones.js)
+└── Json/                    # Archivos estáticos (datos.json)
+```
 
 ## 6. Funcionalidades Agregadas en la Tarea 2
 1. **Catálogo Reactivo con Alpine.js (`catalogo.html`):** Carga asincrónica de los 12 géneros musicales desde `Json/datos.json` con `fetch()`, renderizado dinámico con `x-for` y `:key`, filtrado instantáneo con `x-model="busqueda"`, reproducción de audio reactiva y manejo visual de estados de carga (`cargando`), error (`error`) y búsqueda sin resultados.
@@ -84,7 +77,6 @@ Los datos de prueba principales se encuentran en `Json/datos.json`, estructurado
     }
   ]
 }
-```
 Adicionalmente, `Json/users.json` almacena usuarios de prueba para demostrar la carga de perfiles y playlists preexistentes.
 
 ## 9. Instrucciones de Prueba
