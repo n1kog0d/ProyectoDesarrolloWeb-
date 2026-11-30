@@ -762,6 +762,8 @@ if (typeof window.perfilApp === "function" && !window.__perfilAppParcheado) {
   window.__perfilAppParcheado = true;
 }
 
+
+
 // ============================================================
 // 15. INICIALIZACIÓN
 // ============================================================

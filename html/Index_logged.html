@@ -1,95 +1,394 @@
 <!DOCTYPE html>
+<!-- ========================================================================= -->
+<!-- HOURTZ - THE ULTIMATE WEB 1.0 EXPERIENCE (RESPONSIVE EDITION)             -->
+<!-- ========================================================================= -->
 <html lang="es">
 
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="../img/LogoHourtz.png">
-    <title>Hourtz — Inicio</title>
+    <title>Hourtz — Web 1.0 Matrix</title>
+    
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="../css/estilos.css">
+    
     <style>
+        /* ===================================================================== */
+        /* 1. RESETEO Y FORZADO DE CURSOR                                        */
+        /* ===================================================================== */
         [x-cloak] { display: none !important; }
+        *, *::before, *::after { cursor: none !important; }
+
+        /* Evitar scroll horizontal */
+        body, html { overflow-x: hidden; }
+
+        /* ===================================================================== */
+        /* 2. FONDO DE ESTRELLAS (GEOCITIES STYLE)                               */
+        /* ===================================================================== */
+        .starry-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: #000;
+            z-index: -2;
+            pointer-events: none;
+        }
+        
+        .star {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            animation: twinkle 1.5s infinite alternate;
+        }
+        
+        @keyframes twinkle {
+            0% { opacity: 0.2; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* ===================================================================== */
+        /* 3. NYAN CAT (FONDO)                                                   */
+        /* ===================================================================== */
+        .nyan-bg {
+            position: fixed;
+            top: 15%;
+            left: -300px;
+            z-index: -1;
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            opacity: 0.6;
+        }
+
+        .nyan-trail {
+            width: 200px;
+            height: 30px;
+            background: linear-gradient(to right, transparent, #ff0000 10%, #ff9900 20%, #ffff00 30%, #33ff00 40%, #00ffff 50%, #0000ff 60%, #9900ff 70%, #ff00ff 80%, transparent 90%);
+            filter: blur(4px);
+            opacity: 0.8;
+        }
+
+        .nyan-cat-img {
+            width: 80px;
+            image-rendering: pixelated;
+        }
+
+        /* ===================================================================== */
+        /* 4. CAJAS RETRO Y TERMINAL                                             */
+        /* ===================================================================== */
+        .retro-box {
+            background: #000; border: 2px solid #555; padding: 10px;
+            box-shadow: inset -2px -2px 0px #222, inset 2px 2px 0px #888;
+            font-family: 'Courier New', monospace; color: #0f0;
+            word-wrap: break-word; /* Evita que el texto largo rompa el diseño */
+        }
+
+        .retro-box-dark {
+            background: #111; border: 2px solid #333; padding: 10px;
+            font-family: 'Courier New', monospace; color: #ccc;
+            word-wrap: break-word;
+        }
+
+        .hit-counter {
+            background: #000; color: #0f0; font-family: 'Courier New', monospace;
+            border: 2px solid #555; padding: 5px 10px; font-size: 1.2rem; 
+            letter-spacing: 3px; text-shadow: 0 0 5px #0f0;
+        }
+
+        /* ===================================================================== */
+        /* 5. WEBRING Y BOTONES 88x31                                            */
+        /* ===================================================================== */
+        .webring-btn {
+            display: inline-block; background: #333; color: #fff; font-size: 0.7rem;
+            padding: 2px 5px; border: 1px solid #777; text-decoration: none; margin-right: 5px;
+            transition: all 0.2s;
+        }
+        .webring-btn:hover { background: #555; color: #0f0; }
+
+        .button-88x31 {
+            display: inline-flex; flex-direction: column; justify-content: center;
+            align-items: center; width: 88px; height: 31px; border: 1px solid #000;
+            background: #111; color: #fff; font-family: 'Arial', sans-serif;
+            font-size: 8px; font-weight: bold; text-align: center;
+            line-height: 1.1; margin: 2px; text-transform: uppercase;
+        }
+
+        /* ===================================================================== */
+        /* 6. VENTANA WINDOWS 95                                                 */
+        /* ===================================================================== */
+        .win95-window {
+            background: #c0c0c0; border: 2px solid; border-color: #dfdfdf #000 #000 #dfdfdf;
+            box-shadow: inset -1px -1px #808080, inset 1px 1px #fff; font-family: 'Tahoma', sans-serif;
+        }
+        .win95-header {
+            background: #000080; color: #fff; padding: 3px 5px; font-size: 0.8rem;
+            font-weight: bold; display: flex; justify-content: space-between; align-items: center;
+        }
+        .win95-close { 
+            background: #c0c0c0; border: 1px solid #000; width: 16px; height: 14px; 
+            display: flex; align-items: center; justify-content: center; font-size: 10px; color: black; 
+        }
+        .win95-chat { 
+            height: 150px; overflow-y: auto; background: #fff; color: #000; 
+            padding: 5px; font-size: 0.8rem; border: 1px solid #808080;
+        }
+
+        /* ===================================================================== */
+        /* 7. ESTILOS DE 4CHAN (YOTSUBA)                                         */
+        /* ===================================================================== */
+        .yotsuba-board {
+            background: #FFFFEE; color: #800000; font-family: 'Arial', Helvetica, sans-serif;
+            font-size: 13px; border: 1px solid #D9D9D9; padding: 10px;
+        }
+        .yotsuba-title {
+            color: #AF0A0F; font-family: 'Tahoma', sans-serif; font-size: 28px;
+            font-weight: bold; text-align: center; letter-spacing: -1px; margin-bottom: 10px;
+        }
+        .yotsuba-post {
+            background: #F0E0D6; border: 1px solid #D9BFB7; padding: 5px; margin-bottom: 10px;
+        }
+        .yotsuba-info { color: #117743; font-weight: bold; font-size: 12px; }
+        .yotsuba-greentext { color: #789922; }
+        .yotsuba-quote { color: #DD0000; }
+        .yotsuba-img { float: left; margin-right: 10px; border: 1px solid #D9BFB7; max-width: 100px; height: auto; }
+
+        /* ===================================================================== */
+        /* 8. POP-UP RETRO Y BSOD                                                */
+        /* ===================================================================== */
+        .retro-popup {
+            position: fixed; top: 20%; left: 50%; transform: translateX(-50%);
+            background: #c0c0c0; border: 2px solid; border-color: #dfdfdf #000 #000 #dfdfdf;
+            z-index: 99999; width: 90%; max-width: 400px; font-family: 'Tahoma', sans-serif;
+            box-shadow: 5px 5px 15px rgba(0,0,0,0.5);
+        }
+
+        .bsod-overlay {
+            position: fixed; inset: 0; background: #0000AA; color: #fff;
+            font-family: 'Lucida Console', monospace; z-index: 999999;
+            padding: 20px; font-size: 1rem; display: flex; flex-direction: column;
+        }
+
+        /* ===================================================================== */
+        /* 9. ICONOS FLOTANTES                                                   */
+        /* ===================================================================== */
+        #dvd-logo {
+            position: fixed; top: 100px; left: 100px; width: 100px; height: auto; 
+            z-index: 1; opacity: 0.2; pointer-events: none; mix-blend-mode: screen;
+        }
+
+        .clippy-box {
+            position: fixed; bottom: 20px; right: 20px; z-index: 9000;
+            display: flex; align-items: flex-end; gap: 10px;
+        }
+        .clippy-img { width: 80px; }
+        .clippy-bubble {
+            background: #FFFFCC; border: 2px solid #000; border-radius: 10px;
+            padding: 10px; font-family: 'Comic Sans MS', cursive; font-size: 0.8rem;
+            color: #000; max-width: 200px; box-shadow: 2px 2px 10px rgba(0,0,0,0.3);
+            position: relative;
+        }
+        .clippy-close {
+            position: absolute; top: 2px; right: 5px; font-weight: bold; cursor: pointer; font-family: sans-serif;
+        }
+
+        /* ===================================================================== */
+        /* 10. ESTILOS VARIOS (MYSPACE, WINAMP, ETC)                             */
+        /* ===================================================================== */
+        .myspace-top8 { background: #fff; border: 2px solid #000; padding: 10px; }
+        .myspace-top8 img { width: 50px; height: 50px; object-fit: cover; border: 1px solid #ccc; margin: 2px; }
+
+        .winamp-player {
+            background: #222; border: 2px solid #555; color: #0f0; font-family: monospace;
+            padding: 10px; display: flex; flex-direction: column; gap: 5px;
+            box-shadow: inset -1px -1px #000, inset 1px 1px #888;
+        }
+        .winamp-progress-bg {
+            border: 1px solid #444; height: 20px; position: relative; background: #000; width: 100%;
+        }
+        .winamp-progress-fill {
+            height: 100%; background: #0f0; transition: width 0.2s linear;
+        }
+
+        .poll-box { background: #f0f0f0; border: 2px solid #333; color: #000; padding: 10px; }
+        
+        .phpbb-forum {
+            background: #fff; border: 1px solid #999; color: #333; font-family: 'Verdana', sans-serif;
+        }
+        .phpbb-header { background: #006699; color: #fff; padding: 5px 10px; font-weight: bold; }
+        .phpbb-row { border-bottom: 1px solid #ddd; padding: 5px 10px; display: flex; justify-content: space-between; flex-wrap: wrap; }
+        .phpbb-row:nth-child(even) { background: #f5f5f5; }
+
+        /* Cómic de Loss (CSS) */
+        .loss-comic { display: flex; gap: 2px; }
+        .loss-panel { width: 30px; height: 30px; border: 1px solid #000; background: #fff; position: relative; }
+        .loss-panel::after { content: ''; position: absolute; }
+        .loss-1::after { content: '|'; top: 5px; left: 10px; font-weight: bold; }
+        .loss-2::after { content: '| |'; top: 5px; left: 5px; font-weight: bold; }
+        .loss-3::after { content: '|'; top: 5px; left: 10px; font-weight: bold; }
+        .loss-4::after { content: '. |'; top: 10px; left: 5px; font-weight: bold; }
+
+        /* Blink Animation */
+        .blink { animation: blink-anim 1s step-end infinite; }
+        @keyframes blink-anim { 50% { opacity: 0; } }
+
+        /* ===================================================================== */
+        /* 11. CARRUSEL Y REPRODUCTOR                                           */
+        /* ===================================================================== */
+        .horizontal-carousel { display: flex; overflow-x: auto; gap: 1.5rem; padding: 1rem 0.5rem 2rem 0.5rem; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; scrollbar-width: none; user-select: none; }
+        .horizontal-carousel::-webkit-scrollbar { display: none; }
+        .horizontal-carousel.active { cursor: grabbing !important; }
+        .carousel-item-custom { flex: 0 0 auto; width: 220px; transition: transform 0.3s ease; }
+        .carousel-item-custom:hover { transform: translateY(-5px); }
+        .carousel-card { background: var(--panel-glass); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 12px; height: 100%; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+        .carousel-card:hover { border-color: var(--cyan); box-shadow: 0 10px 20px rgba(0,240,255,0.1); }
+        .carousel-img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; margin-bottom: 10px; pointer-events: none; }
+        .carousel-title { font-size: 0.95rem; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .carousel-artist { font-size: 0.8rem; color: #889; font-family: monospace; }
+        .carousel-play-btn { position: absolute; bottom: 70px; right: 20px; width: 45px; height: 45px; border-radius: 50%; background: var(--cyan); color: #000; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 15px rgba(0,240,255,0.4); opacity: 0; transform: translateY(10px); transition: all 0.3s ease; border: none; }
+        .carousel-card:hover .carousel-play-btn { opacity: 1; transform: translateY(0); }
+        body.offcanvas-open .quantum-mini-player { display: none !important; }
+
+        /* Marquee */
+        .marquee-container { width: 100%; overflow: hidden; background: #000; color: #0f0; border-bottom: 1px solid #333; border-top: 1px solid #333; white-space: nowrap; font-family: 'Courier New', monospace; font-size: 0.9rem; padding: 3px 0; }
+        .marquee-content { display: inline-block; animation: marquee 20s linear infinite; }
+        @keyframes marquee { 0% { transform: translateX(100vw); } 100% { transform: translateX(-100%); } }
+
+        /* ===================================================================== */
+        /* 12. MEDIA QUERIES (RESPONSIVE)                                        */
+        /* ===================================================================== */
+        @media (max-width: 991px) {
+            /* Ocultar cursores personalizados en tablets/celulares */
+            .quantum-cursor-dot, .quantum-cursor-aura { display: none !important; }
+            *, *::before, *::after { cursor: auto !important; }
+
+            /* Ajustes de Navbar */
+            .navbar-collapse {
+                background: rgba(10, 10, 10, 0.95);
+                border: 1px solid var(--cyan);
+                border-radius: 8px;
+                padding: 15px;
+                margin-top: 10px;
+            }
+            .quantum-input { border-bottom: 1px solid #555; }
+
+            /* Ajustes del reproductor lateral */
+            .offcanvas.quantum-offcanvas { width: 100% !important; }
+
+            /* Ajustes del mini-reproductor */
+            .quantum-mini-player { 
+                right: 15px; 
+                bottom: 15px; 
+                width: calc(100% - 30px); 
+            }
+
+            /* Ocultar Clippy para que no tape la pantalla en móvil */
+            .clippy-box { display: none !important; }
+        }
+
+        @media (max-width: 575px) {
+            /* Ajustes para teléfonos muy pequeños */
+            .quantum-title { font-size: 2.5rem !important; }
+            .hit-counter { font-size: 0.9rem; padding: 3px 6px; }
+            .yotsuba-img { max-width: 70px; }
+            .loss-panel { width: 20px; height: 20px; }
+        }
     </style>
 </head>
 
-<body x-data="homeApp()" x-init="init()">
+<body x-data="homeApp()" x-init="init()" :class="{ 'the-world': isTimeStopped }" class="d-flex flex-column min-vh-100">
 
-    <!-- NAVBAR -->
-    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+    <!-- FONDO ESTRELLADO Y NYAN CAT -->
+    <div class="starry-bg" id="starryBg"></div>
+    
+    <div class="nyan-bg" id="nyanBg">
+        <div class="nyan-trail"></div>
+        <img src="https://media.tenor.com/_9gB6f7Kj3AAAAAj/nyan-cat.gif" alt="Nyan Cat" class="nyan-cat-img">
+    </div>
+
+    <div class="quantum-cursor-dot" :style="`left: ${mouse.x}px; top: ${mouse.y}px;`"></div>
+    <div class="quantum-cursor-aura" :style="`left: ${mouse.x}px; top: ${mouse.y}px;`"></div>
+    <canvas id="spaceCanvas" style="position:fixed; inset:0; z-index:-1; pointer-events:none;"></canvas>
+
+    <!-- Iconos Flotantes -->
+    <img id="dvd-logo" src="https://upload.wikimedia.org/wikipedia/commons/9/9b/DVD_logo.svg" alt="DVD">
+    
+    <!-- CLIPPY ACTUALIZADO CON BOTÓN DE CIERRE -->
+    <div class="clippy-box" x-show="clippyVisible" x-transition>
+        <img src="https://upload.wikimedia.org/wikipedia/commons/5/5a/Clippy.svg" alt="Clippy" class="clippy-img">
+        <div class="clippy-bubble">
+            <span class="clippy-close" @click="clippyVisible = false">✖</span>
+            ¡Hola! Parece que estás intentando escuchar música. ¿Quieres que te ayude? 😉
+        </div>
+    </div>
+
+    <!-- Marquesina -->
+    <div class="marquee-container">
+        <div class="marquee-content">
+            ★彡 WELCOME TO HOURTZ WEB 1.0 ★彡 NO STEAL MY CODE ★彡 BEST VIEWED IN NETSCAPE NAVIGATOR 4.0 ★彡 DO NOT CLICK THE ZA WARUDO BUTTON ★彡 4CHAN IS NOT A HACKER ★彡 SIGN MY GUESTBOOK ★彡 ALL YOUR BASE ARE BELONG TO US ★彡
+        </div>
+    </div>
+
+    <!-- Pop-up Retro -->
+    <div x-show="popupVisible" x-cloak class="retro-popup">
+        <div class="win95-header">
+            <span>⚠️ System Message</span>
+            <div class="win95-close" @click="popupVisible = false">X</div>
+        </div>
+        <div class="p-3 text-center">
+            <h5 class="text-danger fw-bold mb-2 blink">CONGRATULATIONS!</h5>
+            <p class="mb-2 text-dark">You are the <b>1,000,000th</b> visitor!</p>
+            <p class="mb-3 text-dark small">Click below to claim your free iPod Nano!</p>
+            <button class="btn btn-primary btn-sm" @click="popupVisible = false">CLAIM PRIZE NOW</button>
+            <button class="btn btn-secondary btn-sm" @click="popupVisible = false">No, thanks</button>
+        </div>
+    </div>
+
+    <!-- BSOD -->
+    <div x-show="bsodVisible" x-cloak class="bsod-overlay" @click="bsodVisible = false">
+        <p class="mb-4">A fatal exception 0E has occurred at 0028:C0011E36 in VXD VMM(01) + 00010E36. The current application will be terminated.</p>
+        <p class="mb-4">* Press any key to terminate the current application.</p>
+        <p class="mb-4">* Press CTRL+ALT+DEL again to restart your computer. You will lose any unsaved information in all applications.</p>
+        <p class="text-center mt-5">Press any key to continue _</p>
+    </div>
+
+    <!-- ZA WARUDO -->
+    <div class="zawarudo-overlay" x-show="isTimeStopped" x-transition.opacity>
+        <h1 class="zawarudo-glitch">ZA WARUDO</h1>
+        <h2 class="toki-text">TOKI WO TOMARE</h2>
+    </div>
+
+    <!-- NAVBAR RESPONSIVE -->
+    <nav class="navbar navbar-expand-lg navbar-dark quantum-navbar sticky-top position-relative z-3">
         <div class="container-fluid">
-            <a class="navbar-brand" href="Index_logged.html">Hz</a>
-
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <a class="navbar-brand fw-bolder text-white" href="#" @click.prevent="triggerZaWarudo()" style="font-size: 2rem; letter-spacing: -2px;">Hz</a>
+            
+            <!-- BOTÓN HAMBURGUESA -->
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
                 <span class="navbar-toggler-icon"></span>
             </button>
 
             <div class="collapse navbar-collapse" id="navbarNav">
-                <form class="d-flex mt-3 mt-lg-0 ms-lg-3 position-relative flex-grow-1" style="max-width: 450px;" role="search" @submit.prevent @click.outside="busquedaNav = ''">
-                    <input class="form-control me-2" type="search"
-                           placeholder="Buscar canción o artista"
-                           autocomplete="off"
-                           x-model="busquedaNav"
-                           @keydown.escape="busquedaNav = ''">
-
-                    <div class="list-group position-absolute w-100 shadow"
-                         style="top: 100%; z-index: 1050; max-height: 320px; overflow-y: auto;"
-                         x-show="busquedaNav.trim().length > 0">
-
-                        <div class="list-group-item bg-dark text-secondary small"
-                             x-show="resultadosNav.length === 0">
-                            Sin resultados para "<span x-text="busquedaNav"></span>"
-                        </div>
-
+                <form class="d-flex mt-3 mt-lg-0 ms-lg-3 position-relative flex-grow-1 w-100" style="max-width: 450px;" @submit.prevent>
+                    <input class="form-control me-2 quantum-input" type="search" placeholder="> Buscar canción..." x-model="busquedaNav" @keydown.escape="busquedaNav = ''">
+                    <div class="list-group position-absolute w-100 shadow" style="top: 100%; z-index: 1050; background: #08080a; border: 1px solid var(--cyan);" x-show="busquedaNav.trim().length > 0">
                         <template x-for="c in resultadosNav" :key="c.id">
-                            <div class="list-group-item bg-dark text-light border-secondary d-flex align-items-center gap-2">
-                                <img :src="c.imagen" alt="" class="rounded" style="width: 36px; height: 36px; object-fit: cover;">
-                                <div class="flex-grow-1 overflow-hidden">
-                                    <div class="fw-bold small text-truncate" x-text="c.titulo"></div>
-                                    <small class="text-secondary d-block text-truncate" x-text="`${c.artista} · ${c.genero}`"></small>
-                                </div>
-                                <button type="button"
-                                        class="btn btn-sm btn-primary py-1 px-2"
-                                        @click="reproducirCancion(c, true); busquedaNav = ''"
-                                        title="Reproducir ahora">
-                                    ▶
-                                </button>
-                                <button type="button"
-                                        class="btn btn-sm btn-outline-info py-1 px-2"
-                                        @click="agregarACola(c); busquedaNav = ''"
-                                        title="Agregar a la lista de reproducción">
-                                    + Cola
-                                </button>
+                            <div class="list-group-item bg-transparent text-light border-bottom border-secondary d-flex align-items-center gap-2">
+                                <img :src="c.imagen" class="rounded" style="width: 36px; height: 36px;">
+                                <div class="flex-grow-1"><div class="fw-bold small text-cyan" x-text="c.titulo"></div></div>
+                                <button class="btn btn-sm btn-outline-info" @click="reproducirCancion(c, true); busquedaNav = ''">▶</button>
                             </div>
                         </template>
                     </div>
                 </form>
-
-                <ul class="navbar-nav ms-auto align-items-lg-center">
-                    <li class="nav-item">
-                        <a class="nav-link" href="playlist.html">Playlist</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="catalogo.html">Catálogo</a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link" href="perfil.html" id="userName">Perfil</a>
-                    </li>
-                    <li class="nav-item" id="navItemLogin">
-                        <a class="nav-link" href="login.html">Iniciar sesión</a>
-                    </li>
-                    <li class="nav-item" id="navItemRegister">
-                        <a class="nav-link" href="register.html">Registrarse</a>
-                    </li>
-                    <li class="nav-item d-none" id="navItemLogout">
-                        <a class="nav-link" href="#" onclick="cerrarSesion(event)">Cerrar sesión</a>
-                    </li>
+                
+                <ul class="navbar-nav ms-auto fw-bold text-uppercase gap-2 gap-lg-3 font-monospace align-items-lg-center mt-3 mt-lg-0">
+                    <li class="nav-item"><a class="nav-link" href="playlist.html">Playlist</a></li>
+                    <li class="nav-item"><a class="nav-link" href="catalogo.html">Catálogo</a></li>
+                    <li class="nav-item"><a class="nav-link nav-active" href="perfil.html">Perfil</a></li>
+                    <li class="nav-item"><a class="nav-link text-danger" href="#" onclick="cerrarSesion(event)">Salir</a></li>
                     <li class="nav-item ms-lg-3 mt-2 mt-lg-0">
-                        <button class="btn btn-primary btn-sm d-flex align-items-center gap-2"
-                                type="button"
-                                data-bs-toggle="offcanvas"
-                                data-bs-target="#reproductorLateral">
-                            <span>🎵 Reproductor</span>
+                        <button class="quantum-btn btn-sm w-100" type="button" data-bs-toggle="offcanvas" data-bs-target="#reproductorLateral">
+                            🎵 REPRODUCTOR
                         </button>
                     </li>
                 </ul>
@@ -98,587 +397,771 @@
     </nav>
 
     <!-- CONTENIDO PRINCIPAL -->
-    <main class="container py-4">
-               <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
-            <div>
-                <h2 class="fw-bold mb-0" x-text="saludo()"></h2>
-                <p class="text-secondary mb-0">Esto es lo que está sonando hoy en Hourtz</p>
-            </div>
-            <button class="btn btn-sm btn-outline-info mt-2 mt-md-0" @click="mostrarAyuda = !mostrarAyuda">
-                <span x-text="mostrarAyuda ? 'Ocultar ayuda' : '❓ Cómo usar el reproductor'"></span>
-            </button>
-        </div>
-
-        <!-- Sección de ayuda con x-show -->
-        <div x-show="mostrarAyuda" class="alert alert-info bg-dark text-light border-info mb-4">
-            <strong>💡 Guía rápida de Hourtz:</strong> Usa el botón <strong>▶</strong> para reproducir una canción o playlist al instante, o presiona <strong>+ Cola</strong> en las tarjetas o en el buscador superior para armar tu propia lista en el <strong>🎵 Reproductor</strong> lateral.
-        </div>
+    <main class="container py-4 py-lg-5 flex-grow-1 position-relative z-2">
         
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-3">
+            <div>
+                <span class="quantum-badge mb-2">SYS.AUTHENTICATED // ACCESS_GRANTED</span>
+                <h1 class="quantum-title" x-text="saludo()"></h1>
+                <p class="text-secondary font-monospace mb-0">> Bienvenido, <span class="text-cyan" x-text="usuario?.nombre || 'Operador'"></span>.</p>
+            </div>
+            <div class="text-md-end">
+                <div class="hit-counter d-inline-block">VISITOR #000,133,7</div>
+                <small class="text-secondary font-monospace d-block mt-1">SYS.UPTIME: 99.9%</small>
+            </div>
+        </div>
 
-        <!-- Noticias y Nuevos Lanzamientos -->
-        <section class="mb-5">
-            <h4 class="fw-bold mb-3" style="color: var(--primary);">🔥 Noticias y Nuevos Lanzamientos</h4>
-            <div class="row g-3">
-                <div class="col-12 col-lg-7">
-                    <div class="p-4 rounded-4 h-100 d-flex flex-column justify-content-between"
-                         style="background: linear-gradient(135deg, var(--nav-bg), rgba(77, 49, 216, 0.4)); border: 1px solid var(--borde-claro);">
-                        <div>
-                            <span class="badge bg-info text-dark mb-2">NUEVO SINGLE</span>
-                            <h3 class="fw-bold">Senda Bellakona — Sinaka</h3>
-                            <p class="text-light opacity-75">
-                                El nuevo éxito del género urbano ya está disponible en Hourtz. Escúchalo ahora y agrégalo a tus playlists favoritas.
-                            </p>
-                        </div>
-                        <div class="mt-3">
-                            <button class="btn btn-primary" @click="reproducirPorId(2, true)">
-                                ▶ Escuchar ahora
-                            </button>
+        <div class="text-center mb-4 mb-lg-5">
+            <img src="https://media.tenor.com/6Wf6Gz7Gq3AAAAAj/under-construction.gif" alt="Under Construction" style="height: 30px; filter: sepia(1) hue-rotate(180deg);" class="img-fluid">
+        </div>
+
+        <div class="row g-4">
+            
+            <!-- COLUMNA IZQUIERDA -->
+            <div class="col-12 col-lg-3">
+                <section class="mb-4">
+                    <h4 class="fw-bold font-monospace text-cyan mb-3 fs-6">TUS PLAYLISTS</h4>
+                    <div class="d-flex flex-column gap-2">
+                        <template x-for="pl in playlists" :key="pl.id">
+                            <div class="retro-box d-flex align-items-center gap-2" style="cursor:pointer;" @click="reproducirPlaylist(pl)">
+                                <div class="rounded d-flex align-items-center justify-content-center flex-shrink-0" :style="`width: 30px; height: 30px; background: ${colorPlaylist(pl.nombre)};`">
+                                    <span class="fw-bold text-dark" style="font-size:12px;" x-text="(pl.nombre || '?').charAt(0)"></span>
+                                </div>
+                                <div class="overflow-hidden">
+                                    <div class="text-truncate" style="font-size: 0.85rem;" x-text="pl.nombre"></div>
+                                    <small class="text-secondary" style="font-size: 0.7rem;" x-text="`${totalCanciones(pl)} pistas`"></small>
+                                </div>
+                            </div>
+                        </template>
+                        <div x-show="playlists.length === 0" class="retro-box text-center text-secondary">
+                            <small>No playlists</small>
                         </div>
                     </div>
-                </div>
+                </section>
 
-                <div class="col-12 col-lg-5 d-flex flex-column gap-3">
-                    <div class="p-3 rounded-4 d-flex align-items-center gap-3"
-                         style="background-color: var(--panel-bg-suave); border: 1px solid var(--borde-claro);">
-                        <img src="../img/queen.jpg" alt="Queen" class="rounded-3" style="width: 70px; height: 70px; object-fit: cover;">
-                        <div>
-                            <span class="badge bg-secondary mb-1">REMASTERIZADO</span>
-                            <h6 class="fw-bold mb-1">Especial de Queen en alta calidad</h6>
-                            <small class="text-secondary">Bohemian Rhapsody y Don't Stop Me Now vuelven al top semanal.</small>
+                <section class="mb-4">
+                    <h4 class="fw-bold font-monospace text-cyan mb-2 fs-6">MYSPACE TOP 8</h4>
+                    <div class="myspace-top8">
+                        <div class="d-flex flex-wrap">
+                            <img src="https://upload.wikimedia.org/wikipedia/en/9/9a/Trollface_non-free.png" alt="Friend 1" title="xX_DarkLord_Xx">
+                            <img src="https://upload.wikimedia.org/wikipedia/en/5/56/Doge.png" alt="Friend 2" title="Doge_Shibe">
+                            <img src="https://upload.wikimedia.org/wikipedia/en/6/64/Pepe_the_Frog.png" alt="Friend 3" title="Pepe_Official">
+                            <img src="https://upload.wikimedia.org/wikipedia/en/1/1a/This_is_fine_meme.png" alt="Friend 4" title="ThisIsFine">
+                            <img src="https://media.tenor.com/_9gB6f7Kj3AAAAAj/nyan-cat.gif" alt="Friend 5" title="NyanCat">
+                            <img src="https://upload.wikimedia.org/wikipedia/en/e/e4/Badger_Badger.jpg" alt="Friend 6" title="Badger">
+                            <img src="https://upload.wikimedia.org/wikipedia/en/4/4d/O_Rly.jpg" alt="Friend 7" title="O_Rly">
+                            <img src="https://upload.wikimedia.org/wikipedia/en/1/1e/Loss_comic.png" alt="Friend 8" title="Loss">
                         </div>
                     </div>
+                </section>
 
-                    <div class="p-3 rounded-4 d-flex align-items-center gap-3"
-                         style="background-color: var(--panel-bg-suave); border: 1px solid var(--borde-claro);">
-                        <img src="../img/ElHuasoYLaLavandera.jpg" alt="Folklore" class="rounded-3" style="width: 70px; height: 70px; object-fit: cover;">
-                        <div>
-                            <span class="badge bg-secondary mb-1">TENDENCIA CHILE</span>
-                            <h6 class="fw-bold mb-1">Entremares lidera el Folklore</h6>
-                            <small class="text-secondary">"Llorando Ausencia" suma miles de reproducciones este mes.</small>
-                        </div>
+                <section class="mb-4">
+                    <h4 class="fw-bold font-monospace text-cyan mb-2 fs-6">HOURLY WEBRING</h4>
+                    <div class="retro-box text-center">
+                        <p class="mb-2" style="font-size:0.7rem;">This site is part of the<br><b>Hourtz Webring</b></p>
+                        <a href="#" class="webring-btn"><< Prev</a>
+                        <a href="#" class="webring-btn">Random</a>
+                        <a href="#" class="webring-btn">Next >></a>
                     </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Recomendaciones -->
-        <section class="mb-5">
-            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-                <h4 class="fw-bold mb-0" style="color: var(--primary);">🎧 Recomendaciones para ti</h4>
-                <a href="catalogo.html" class="text-secondary text-decoration-none small">Ver catálogo completo →</a>
-            </div>
-
-            <div x-show="cargando" class="text-center py-4">
-                <div class="spinner-border text-primary" role="status"></div>
+                </section>
+                
+                <section class="mb-4">
+                    <div class="d-flex flex-wrap gap-2 justify-content-center justify-content-lg-start">
+                        <div class="button-88x31" style="border-color: #f0f; color: #f0f; background: #000;">BEST VIEWED<br>ON NETSCAPE</div>
+                        <div class="button-88x31" style="border-color: #ff0; color: #ff0; background: #000;">POWERED BY<br>JAVASCRIPT</div>
+                        <div class="button-88x31" style="border-color: #0ff; color: #0ff; background: #000;">HTML 3.2<br>VALID</div>
+                    </div>
+                </section>
             </div>
 
-            <div class="row g-3" x-show="!cargando">
-                <template x-for="cancion in catalogo" :key="cancion.id">
-                    <div class="col-6 col-md-4 col-lg-2">
-                        <div class="card card-recomendacion h-100 p-2 text-light">
-                            <img :src="cancion.imagen" :alt="cancion.titulo"
-                                 class="card-img-top rounded-3"
-                                 style="height: 140px; object-fit: cover;">
-                            <div class="card-body px-1 py-2 d-flex flex-column">
-                                <h6 class="card-title fw-bold mb-1 text-truncate" x-text="cancion.titulo"></h6>
-                                <small class="text-secondary mb-2 text-truncate" x-text="cancion.artista"></small>
-
-                                <div class="mt-auto d-flex gap-1">
-                                    <button class="btn btn-sm btn-primary flex-grow-1"
-                                            @click="reproducirCancion(cancion, true)"
-                                            x-text="(cancionActual?.id === cancion.id && reproduciendo) ? '⏸' : '▶'">
-                                    </button>
-                                    <button class="btn btn-sm btn-outline-info"
-                                            @click="agregarACola(cancion)"
-                                            title="Agregar a la cola de reproducción">
-                                        + Cola
+            <!-- COLUMNA CENTRAL -->
+            <div class="col-12 col-lg-6">
+                <section class="mb-5">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="fw-bold font-monospace text-cyan mb-0 fs-5">FRECUENCIAS RECOMENDADAS</h4>
+                        <a href="catalogo.html" class="text-secondary font-monospace small text-decoration-none">VER TODO →</a>
+                    </div>
+                    <div class="horizontal-carousel" id="dragCarousel" x-show="!cargando">
+                        <template x-for="cancion in catalogo.slice(0, 10)" :key="cancion.id">
+                            <div class="carousel-item-custom">
+                                <div class="carousel-card">
+                                    <img :src="cancion.imagen" :alt="cancion.titulo" class="carousel-img">
+                                    <h6 class="carousel-title" x-text="cancion.titulo"></h6>
+                                    <small class="carousel-artist" x-text="cancion.artista"></small>
+                                    <button class="carousel-play-btn" @click="reproducirCancion(cancion, true)">
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393z"/></svg>
                                     </button>
                                 </div>
                             </div>
+                        </template>
+                    </div>
+                </section>
+
+                <section class="mb-5">
+                    <h4 class="fw-bold font-monospace text-cyan mb-2 fs-6">/b/ - RANDOM ARCHIVE</h4>
+                    <div class="yotsuba-board">
+                        <div class="yotsuba-title">/b/ - Random</div>
+                        <div class="yotsuba-post">
+                            <div class="yotsuba-info">Anonymous 11/29/26(Sun)03:14:15 No. 12345678</div>
+                            <div class="mt-2">
+                                <img src="https://upload.wikimedia.org/wikipedia/commons/4/4e/Trollface.svg" alt="Trollface" class="yotsuba-img" style="background: #fff;">
+                                <div class="yotsuba-greentext">
+                                    >be me<br>
+                                    >coding a music app for school<br>
+                                    >accidentally adds Nyan Cat and Doom<br>
+                                    >teacher asks why there's a 4chan board<br>
+                                    >just web 1.0 things.jpg
+                                </div>
+                            </div>
+                            <div class="clearfix"></div>
+                        </div>
+                        <div class="yotsuba-post">
+                            <div class="yotsuba-info">Anonymous 11/29/26(Sun)03:15:00 No. 12345679</div>
+                            <div class="mt-2">
+                                <span class="yotsuba-quote">>>12345678</span><br>
+                                Based and redpilled. Check the ZA WARUDO button.
+                            </div>
                         </div>
                     </div>
-                </template>
-            </div>
-        </section>
+                </section>
 
-        <!-- Tus Playlists -->
-        <section class="mb-5">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <h4 class="fw-bold mb-0" style="color: var(--primary);">📂 Tus Playlists</h4>
-                <a href="playlist.html" class="text-secondary text-decoration-none small">Administrar playlists →</a>
-            </div>
-
-            <div x-show="playlists.length === 0" class="p-3 rounded-3 text-secondary" style="background: var(--panel-bg-suave);">
-                Aún no tienes playlists creadas. <a href="playlist.html" class="text-info">Crea tu primera playlist aquí</a>.
-            </div>
-
-            <div class="row g-3" x-show="playlists.length > 0">
-                <template x-for="pl in playlists" :key="pl.id">
-                    <div class="col-12 col-sm-6 col-lg-3">
-                        <div class="p-3 rounded-3 d-flex align-items-center gap-3 card-recomendacion">
-                            <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
-                                 :style="`width: 48px; height: 48px; background: ${colorPlaylist(pl.nombre)}; color: #000; font-weight: bold;`"
-                                 x-text="(pl.nombre || '?').charAt(0).toUpperCase()">
-                            </div>
-                            <div class="overflow-hidden flex-grow-1">
-                                <h6 class="fw-bold text-light mb-0 text-truncate" x-text="pl.nombre"></h6>
-                                <small class="text-secondary" x-text="`${totalCanciones(pl)} canciones`"></small>
-                            </div>
-                            <button class="btn btn-sm btn-primary"
-                                    @click="reproducirPlaylist(pl)"
-                                    title="Reproducir esta playlist">
-                                ▶
-                            </button>
+                <section class="mb-5">
+                    <h4 class="fw-bold font-monospace text-cyan mb-2 fs-6">FORO DE LA COMUNIDAD</h4>
+                    <div class="phpbb-forum">
+                        <div class="phpbb-header">Hourtz Community Forum</div>
+                        <div class="phpbb-row">
+                            <span>📌 Reglas del foro</span>
+                            <span>12 Temas</span>
+                        </div>
+                        <div class="phpbb-row">
+                            <span>🎵 Recomendaciones</span>
+                            <span>89 Temas</span>
+                        </div>
+                        <div class="phpbb-row">
+                            <span>💻 Soporte técnico</span>
+                            <span>34 Temas</span>
+                        </div>
+                        <div class="phpbb-row">
+                            <span>💬 Off-topic</span>
+                            <span>999+ Temas</span>
                         </div>
                     </div>
-                </template>
+                </section>
+
+                <section class="mb-4">
+                    <h4 class="fw-bold font-monospace text-cyan mb-2 fs-6">NEVER GONNA GIVE YOU UP</h4>
+                    <div class="retro-box-dark text-center" style="font-size: 0.8rem;">
+                        <p class="mb-1">We're no strangers to love</p>
+                        <p class="mb-1">You know the rules and so do I</p>
+                        <p class="mb-1">A full commitment's what I'm thinking of</p>
+                        <p class="mb-0">You wouldn't get this from any other guy</p>
+                    </div>
+                </section>
             </div>
-        </section>
+
+            <!-- COLUMNA DERECHA -->
+            <div class="col-12 col-lg-3">
+                <section class="mb-4">
+                    <h4 class="fw-bold font-monospace text-cyan mb-3 fs-6">NOW PLAYING</h4>
+                    <div class="retro-box text-center">
+                        <p class="mb-1 text-warning" style="font-size:0.8rem;">Currently listening to:</p>
+                        <p class="mb-0 text-white fw-bold" x-text="cancionActual ? cancionActual.titulo : 'Nada por ahora'"></p>
+                        <small class="text-secondary" x-text="cancionActual ? cancionActual.artista : '- - -'"></small>
+                    </div>
+                </section>
+
+                <section class="mb-4">
+                    <h4 class="fw-bold font-monospace text-cyan mb-2 fs-6">WINAMP PLAYER</h4>
+                    <div class="winamp-player" @click="togglePlay()" style="cursor: pointer;">
+                        <div class="d-flex justify-content-between">
+                            <span class="text-truncate" style="max-width: 150px;" x-text="cancionActual ? cancionActual.titulo : 'SYS_AUDIO.mp3'"></span>
+                            <span x-show="reproduciendo" class="blink">▶</span>
+                            <span x-show="!reproduciendo">■</span>
+                        </div>
+                        <div class="winamp-progress-bg">
+                            <div class="winamp-progress-fill" :style="`width: ${progreso}%;`"></div>
+                        </div>
+                        <div class="d-flex justify-content-between text-secondary" style="font-size: 0.7rem;">
+                            <span x-text="formatearTiempo(tiempoActual)"></span>
+                            <span x-text="formatearTiempo(duracion)"></span>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="mb-4">
+                    <h4 class="fw-bold font-monospace text-cyan mb-2 fs-6">POLL</h4>
+                    <div class="poll-box">
+                        <p class="mb-2 fw-bold" style="font-size: 0.9rem;">¿Cuál es el mejor navegador?</p>
+                        <div class="form-check mb-1">
+                            <input class="form-check-input" type="radio" name="browser" id="b1">
+                            <label class="form-check-label" for="b1" style="font-size: 0.8rem;">Netscape Navigator</label>
+                        </div>
+                        <div class="form-check mb-1">
+                            <input class="form-check-input" type="radio" name="browser" id="b2">
+                            <label class="form-check-label" for="b2" style="font-size: 0.8rem;">Internet Explorer 6</label>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="radio" name="browser" id="b3">
+                            <label class="form-check-label" for="b3" style="font-size: 0.8rem;">Google Chrome</label>
+                        </div>
+                        <button class="btn btn-sm btn-secondary w-100" style="font-size: 0.7rem;">VOTAR</button>
+                    </div>
+                </section>
+
+                <section class="mb-4">
+                    <h4 class="fw-bold font-monospace text-cyan mb-2 fs-6">GUESTBOOK</h4>
+                    <div class="retro-box">
+                        <div class="mb-2 border-bottom border-secondary pb-2">
+                            <b class="text-warning">MetalFan99:</b> <br>
+                            <small>Esta página es la mejor que he visto. Sigue así!</small>
+                        </div>
+                        <div class="mb-2 border-bottom border-secondary pb-2">
+                            <b class="text-warning">Neo_Chile:</b> <br>
+                            <small>Me encanta el nuevo reproductor. Muy futurista.</small>
+                        </div>
+                        <textarea class="w-100 bg-dark text-white border-secondary" rows="2" placeholder="Sign my guestbook..." style="font-size:0.7rem;"></textarea>
+                        <button class="btn btn-sm btn-outline-success w-100 mt-1" style="font-size:0.7rem;" @click="alert('Gracias por firmar!')">SUBMIT</button>
+                    </div>
+                </section>
+
+                <section class="mb-4">
+                    <button class="btn btn-danger w-100 fw-bold font-monospace" @click="bsodVisible = true">SIMULAR BSOD</button>
+                </section>
+            </div>
+        </div>
     </main>
 
-        <!-- REPRODUCTOR DESLIZANTE -->
-    <div class="offcanvas offcanvas-end text-light"
-         tabindex="-1"
-         id="reproductorLateral"
-         data-bs-scroll="true"
-         data-bs-backdrop="false"
-         style="background-color: var(--background); border-left: 1px solid var(--primary); width: 360px; z-index: 1060;">
+    <!-- FOOTER -->
+    <footer class="quantum-footer position-relative z-3 mt-auto pb-3">
+        <p class="mb-1 px-2">© 2026 Hourtz — Desarrollado por Rafael Garrido, Alberto Arriagada y Nicolás Zambrano.</p>
+        <p class="mb-0 px-2">Proyecto de Desarrollo Web · <a href="https://github.com/n1kog0d/ProyectoDesarrolloWeb-" target="_blank">Repositorio GitHub</a></p>
+    </footer>
 
-        <div class="offcanvas-header border-bottom border-secondary">
-            <h5 class="offcanvas-title fw-bold" style="color: var(--primary);">
-                🎵 Reproductor Hourtz
-            </h5>
+    <!-- MINI REPRODUCTOR FLOTANTE -->
+    <div class="quantum-mini-player" :class="{ 'show': reproduciendo }" @click="abrirOffcanvas()" style="z-index: 1040;">
+        <img :src="cancionActual ? cancionActual.imagen : '../img/LogoHourtz.png'" class="mini-cover">
+        <div class="mini-info">
+            <div class="mini-title" x-text="cancionActual ? cancionActual.titulo : 'SYS.AUDIO'"></div>
+            <div class="mini-artist" x-text="cancionActual ? cancionActual.artista : 'STANDBY'"></div>
+        </div>
+        <div class="mini-controls">
+            <button class="btn-mini" @click.stop="togglePlay()">
+                <svg x-show="!reproduciendo" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393z"/></svg>
+                <svg x-show="reproduciendo" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16"><path d="M5.5 3.5A1.5 1.5 0 0 1 7 5v6a1.5 1.5 0 0 1-3 0V5a1.5 1.5 0 0 1 1.5-1.5zm5 0A1.5 1.5 0 0 1 12 5v6a1.5 1.5 0 0 1-3 0V5a1.5 1.5 0 0 1 1.5-1.5z"/></svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- REPRODUCTOR OFFCANVAS PRO -->
+    <div class="offcanvas offcanvas-end quantum-offcanvas text-light" tabindex="-1" id="reproductorLateral" style="z-index: 1055;">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title fw-bold font-monospace text-cyan">SYS.PLAYER_V.2</h5>
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
         </div>
-
-        <div class="offcanvas-body d-flex flex-column">
-
-            <div class="text-center mb-3">
-                <img :src="cancionActual ? cancionActual.imagen : '../img/LogoHourtz.png'"
-                     alt="Portada"
-                     class="rounded-4 shadow mb-3"
-                     style="width: 180px; height: 180px; object-fit: cover; border: 2px solid var(--borde-claro);">
-                <h5 class="fw-bold mb-0" x-text="cancionActual ? cancionActual.titulo : 'Selecciona una canción'"></h5>
-                <p class="text-secondary small mb-0" x-text="cancionActual ? `${cancionActual.artista} · ${cancionActual.genero}` : '—'"></p>
+        <div class="offcanvas-body">
+            <div class="visualizer-container">
+                <canvas id="audioVisualizer" class="visualizer-canvas-full"></canvas>
+                <img :src="cancionActual ? cancionActual.imagen : '../img/LogoHourtz.png'" class="offcanvas-cover" :class="{ 'playing': reproduciendo }">
             </div>
-
-            <div class="mb-3">
-                <input type="range" class="form-range" min="0" max="100"
-                       :value="progreso"
-                       @input="cambiarTiempo($event.target.value)">
-                <div class="d-flex justify-content-between small text-secondary">
-                    <span x-text="formatearTiempo(tiempoActual)"></span>
-                    <span x-text="formatearTiempo(duracion)"></span>
+            <div class="player-controls-pro">
+                <h5 class="fw-bold mb-1 text-center text-truncate" x-text="cancionActual ? cancionActual.titulo : 'Selecciona una pista'"></h5>
+                <p class="text-secondary text-center font-monospace small mb-4" x-text="cancionActual ? cancionActual.artista : '—'"></p>
+                <div class="progress-container">
+                    <input type="range" class="pro-range" min="0" max="100" :value="progreso" @input="cambiarTiempo($event.target.value)" :style="`--progress: ${progreso}%`">
+                    <div class="time-labels">
+                        <span x-text="formatearTiempo(tiempoActual)"></span>
+                        <span x-text="formatearTiempo(duracion)"></span>
+                    </div>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn-action" @click="anterior()">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16"><path d="M.5 3.5A.5.5 0 0 1 1 4v8a.5.5 0 0 1-1 0V4a.5.5 0 0 1 .5-.5zm15 0A.5.5 0 0 1 16 4v8a.5.5 0 0 1-1 0V4a.5.5 0 0 1 .5-.5zm-7.5 0A.5.5 0 0 1 8.5 4v8a.5.5 0 0 1-.5.5 4.5 4.5 0 0 1-4.5-4.5V4.5A.5.5 0 0 1 8 4z"/></svg>
+                    </button>
+                    <button class="btn-play-main" @click="togglePlay()">
+                        <svg x-show="!reproduciendo" xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393z"/></svg>
+                        <svg x-show="reproduciendo" xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16"><path d="M5.5 3.5A1.5 1.5 0 0 1 7 5v6a1.5 1.5 0 0 1-3 0V5a1.5 1.5 0 0 1 1.5-1.5zm5 0A1.5 1.5 0 0 1 12 5v6a1.5 1.5 0 0 1-3 0V5a1.5 1.5 0 0 1 1.5-1.5z"/></svg>
+                    </button>
+                    <button class="btn-action" @click="siguiente()">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16"><path d="M15.5 3.5A.5.5 0 0 0 15 4v8a.5.5 0 0 0 1 0V4a.5.5 0 0 0-.5-.5zm-15 0A.5.5 0 0 0 0 4v8a.5.5 0 0 0 1 0V4a.5.5 0 0 0-.5-.5zm7.5 0a.5.5 0 0 0-.5.5v8a.5.5 0 0 0 .5.5 4.5 4.5 0 0 0 4.5-4.5V4.5a.5.5 0 0 0-.5-.5h-4z"/></svg>
+                    </button>
                 </div>
             </div>
-
-            <div class="d-flex justify-content-center align-items-center gap-2 mb-4">
-                <button class="btn btn-outline-secondary btn-sm"
-                        :class="{ 'activo': aleatorio }"
-                        @click="aleatorio = !aleatorio"
-                        title="Modo aleatorio">
-                    🔀
-                </button>
-                <button class="btn btn-outline-light btn-sm" @click="anterior()" title="Canción anterior">
-                    ⏮
-                </button>
-                <button class="btn btn-primary px-3 py-2" @click="togglePlay()" title="Reproducir / Pausar"
-                        x-text="reproduciendo ? '⏸' : '▶'">
-                </button>
-                <button class="btn btn-outline-light btn-sm" @click="siguiente()" title="Siguiente canción">
-                    ⏭
-                </button>
-            </div>
-
-            <div class="d-flex align-items-center gap-2 mb-4 px-2">
-                <button class="btn btn-sm text-light p-0 border-0"
-                        @click="toggleMute()"
-                        title="Silenciar / Activar sonido"
-                        x-text="volumen == 0 ? '🔇' : (volumen < 50 ? '🔉' : '🔊')">
-                </button>
-                <input type="range" class="form-range" min="0" max="100"
-                       x-model="volumen"
-                       @input="cambiarVolumen()">
-                <small class="text-secondary" style="width: 38px; text-align: right;" x-text="`${volumen}%`"></small>
-            </div>
-
-            <div class="d-flex justify-content-between align-items-center border-bottom border-secondary pb-2 mb-2">
-                <h6 class="fw-bold mb-0" style="color: var(--primary);" x-text="`Cola (${cola.length})`"></h6>
-                <button class="btn btn-outline-danger btn-sm py-0 px-2"
-                        x-show="cola.length > 0"
-                        @click="vaciarCola()"
-                        title="Borrar todas las canciones de la lista">
-                    🗑 Vaciar
-                </button>
-            </div>
-
-            <div x-show="cola.length === 0" class="text-center text-secondary my-auto py-4 small">
-                Tu cola está vacía.<br>Agrega canciones con el botón <strong>+ Cola</strong>.
-            </div>
-
-            <div class="list-group list-group-flush overflow-y-auto flex-grow-1" style="max-height: 260px;">
-                <template x-for="(c, idx) in cola" :key="`${c.id}-${idx}`">
-                    <div class="list-group-item item-cola d-flex align-items-center gap-2 py-2"
-                         :class="{ 'activa': indiceActual === idx }"
-                         @click="seleccionarDeCola(idx, false)">
-                        <img :src="c.imagen" alt="" class="rounded" style="width: 38px; height: 38px; object-fit: cover;">
-                        <div class="flex-grow-1 overflow-hidden">
-                            <div class="fw-semibold text-truncate small" x-text="c.titulo"></div>
-                            <small class="text-secondary text-truncate d-block" style="font-size: 0.75rem;" x-text="c.artista"></small>
-                        </div>
-                        <span class="small text-info me-1" x-text="(indiceActual === idx && reproduciendo) ? '🔊' : '▶'"></span>
-                        <button class="btn btn-sm text-secondary p-0 px-1"
-                                @click.stop="quitarDeCola(idx)"
-                                title="Quitar de la cola">
-                            ✕
-                        </button>
-                    </div>
-                </template>
-            </div>
         </div>
     </div>
 
-    
-    <!--EASTER EGG (Esquina inferior derecha)   -->
-    <div class="position-fixed bottom-0 end-0 m-2" 
-         style="width: 40px; height: 40px; opacity: 0.01; cursor: default; z-index: 1050;"
-         @click="procesarClicSecreto()">
-    </div>
+    <!-- DOOM EASTER EGG -->
+    <div class="position-fixed bottom-0 end-0 m-2" style="width: 40px; height: 40px; opacity: 0.01; z-index: 1060;" @click="procesarClicSecreto()"></div>
 
-    
-    <!-- EASTER EGG: DOOM OVERLAY -->
-    <div x-show="doomAbierto"
-         x-transition.opacity.duration.300ms
-         x-cloak
-         class="position-fixed top-0 start-0 w-100 h-100"
-         style="z-index: 99999; background: #000;">
-
+    <div x-show="doomAbierto" x-transition.opacity.duration.300ms x-cloak class="position-fixed top-0 start-0 w-100 h-100" style="z-index: 99999; background: #000;">
         <div class="d-flex flex-column h-100">
-
-            <div class="d-flex justify-content-between align-items-center p-2"
-                 style="background: #1a0000; border-bottom: 2px solid #8b0000;">
-                <h5 class="text-danger m-0 fw-bold">
-                    ☠️ MODO DEMONIO — IDDQD
-                </h5>
-                <small class="text-secondary d-none d-md-block">
-                    Haz clic en el juego para capturar el teclado
-                </small>
-                <button class="btn btn-outline-light btn-sm" @click="cerrarDoom()">
-                    ✖ Salir
-                </button>
+            <div class="d-flex justify-content-between align-items-center p-2" style="background: #1a0000; border-bottom: 2px solid #8b0000;">
+                <h5 class="text-danger m-0 fw-bold font-monospace">☠️ MODO DEMONIO — IDDQD</h5>
+                <button class="btn btn-outline-light btn-sm" @click="cerrarDoom()">✖ SALIR</button>
             </div>
-
-            <div id="doom-container" class="flex-grow-1 w-100" style="overflow: hidden;"></div>
-
+            <div id="doom-container" class="flex-grow-1 w-100"></div>
         </div>
     </div>
 
-    <!--ALPINE -->
+    <!-- SCRIPTS -->
     <script>
         function homeApp() {
             return {
-                // Datos generales
-                catalogo: [],
-                playlists: [],
-                usuario: null,
-                cargando: true,
+                mouse: { x: -100, y: -100 },
+                catalogo: [], 
+                playlists: [], 
+                usuario: null, 
+                cargando: true, 
                 busquedaNav: '',
-                mostrarAyuda: false,
-
-                // Cola y estado del reproductor
-                cola: [],
-                nombreCola: 'General',
-                audio: null,
-                indiceActual: -1,
-                reproduciendo: false,
+                
+                cola: [], 
+                audio: null, 
+                indiceActual: -1, 
+                reproduciendo: false, 
                 aleatorio: false,
-                tiempoActual: 0,
-                duracion: 0,
-                progreso: 0,
+                tiempoActual: 0, 
+                duracion: 0, 
+                progreso: 0, 
                 volumen: 25,
-                volumenPrevio: 25,
-
-                // EASTER EGG 
-                clicsSecretos: 0,
-                ultimoClicTiempo: 0,
-                doomAbierto: false,
+                
+                isTimeStopped: false,
+                popupVisible: false,
+                bsodVisible: false,
+                clippyVisible: true,
+                
+                clicsSecretos: 0, 
+                ultimoClicTiempo: 0, 
+                doomAbierto: false, 
                 doomIniciado: false,
+                
+                audioContext: null, 
+                analyser: null, 
+                dataArray: null, 
+                sourceNode: null, 
+                animationFrameId: null,
 
                 get resultadosNav() {
                     const t = this.busquedaNav.toLowerCase().trim();
                     if (!t) return [];
-                    return this.catalogo.filter(c =>
-                        (c.titulo || '').toLowerCase().includes(t) ||
-                        (c.artista || '').toLowerCase().includes(t) ||
-                        (c.genero || '').toLowerCase().includes(t)
-                    ).slice(0, 8);
+                    return this.catalogo.filter(c => (c.titulo || '').toLowerCase().includes(t) || (c.artista || '').toLowerCase().includes(t)).slice(0, 6);
                 },
-
-                get cancionActual() {
-                    return (this.indiceActual >= 0 && this.indiceActual < this.cola.length)
-                        ? this.cola[this.indiceActual]
-                        : null;
+                
+                get cancionActual() { 
+                    return (this.indiceActual >= 0 && this.indiceActual < this.cola.length) ? this.cola[this.indiceActual] : null; 
                 },
 
                 async init() {
-                    this.cargando = true;
+                    window.addEventListener('mousemove', (e) => { 
+                        this.mouse.x = e.clientX; 
+                        this.mouse.y = e.clientY; 
+                    });
+                    
+                    this.initSpaceCanvas();
+                    this.initStarryBackground();
+                    this.initDragToScroll();
+                    this.initDvdLogo();
+                    this.initNyanCat();
+                    this.listenKonamiCode();
+
+                    setTimeout(() => {
+                        this.popupVisible = true;
+                    }, 5000);
+
                     try {
                         const res = await fetch('../Json/datos.json');
                         const data = await res.json();
                         this.catalogo = data.canciones || [];
-                        this.cola = [];
-
                         if (typeof obtenerUsuarioCompleto === 'function') {
                             this.usuario = await obtenerUsuarioCompleto();
                             this.playlists = this.usuario?.playlists || [];
                         }
-                    } catch (e) {
-                        console.error('Error cargando datos del Home:', e);
-                    } finally {
-                        this.cargando = false;
+                    } catch (e) { 
+                        console.error('Error loading data:', e); 
+                    } finally { 
+                        this.cargando = false; 
                     }
 
                     this.audio = new Audio();
                     this.audio.volume = 0.25;
-
                     this.audio.addEventListener('timeupdate', () => {
                         this.tiempoActual = this.audio.currentTime;
                         this.duracion = this.audio.duration || 0;
                         this.progreso = this.duracion ? (this.tiempoActual / this.duracion) * 100 : 0;
                     });
+                    this.audio.addEventListener('ended', () => this.siguiente());
+                    this.audio.addEventListener('play', () => this.reproduciendo = true);
+                    this.audio.addEventListener('pause', () => this.reproduciendo = false);
 
-                    this.audio.addEventListener('ended', () => {
-                        this.siguiente();
+                    const offcanvasEl = document.getElementById('reproductorLateral');
+                    offcanvasEl.addEventListener('show.bs.offcanvas', () => document.body.classList.add('offcanvas-open'));
+                    offcanvasEl.addEventListener('hide.bs.offcanvas', () => document.body.classList.remove('offcanvas-open'));
+
+                    // Al final de tu función init()
+document.querySelectorAll('a, button, input, textarea, select').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+        document.querySelector('.quantum-cursor-aura').classList.add('hovering');
+    });
+    el.addEventListener('mouseleave', () => {
+        document.querySelector('.quantum-cursor-aura').classList.remove('hovering');
+    });
+});
+                },
+
+                initStarryBackground() {
+                    const bg = document.getElementById('starryBg');
+                    for (let i = 0; i < 150; i++) {
+                        const star = document.createElement('div');
+                        star.classList.add('star');
+                        const size = Math.random() * 3 + 1;
+                        star.style.width = `${size}px`;
+                        star.style.height = `${size}px`;
+                        star.style.left = `${Math.random() * 100}vw`;
+                        star.style.top = `${Math.random() * 100}vh`;
+                        star.style.animationDelay = `${Math.random() * 2}s`;
+                        bg.appendChild(star);
+                    }
+                },
+
+                initNyanCat() {
+                    const nyan = document.getElementById('nyanBg');
+                    let posX = -300;
+                    const speed = 3;
+                    
+                    const moveNyan = () => {
+                        posX += speed;
+                        if (posX > window.innerWidth) {
+                            posX = -300;
+                        }
+                        nyan.style.transform = `translateX(${posX}px)`;
+                        requestAnimationFrame(moveNyan);
+                    };
+                    moveNyan();
+                },
+
+                initDragToScroll() {
+                    const slider = document.getElementById('dragCarousel');
+                    if (!slider) return;
+                    let isDown = false, startX, scrollLeft;
+                    
+                    slider.addEventListener('mousedown', (e) => { 
+                        isDown = true; 
+                        slider.classList.add('active'); 
+                        startX = e.pageX - slider.offsetLeft; 
+                        scrollLeft = slider.scrollLeft; 
+                    });
+                    
+                    slider.addEventListener('mouseleave', () => { 
+                        isDown = false; 
+                        slider.classList.remove('active'); 
+                    });
+                    
+                    slider.addEventListener('mouseup', () => { 
+                        isDown = false; 
+                        slider.classList.remove('active'); 
+                    });
+                    
+                    slider.addEventListener('mousemove', (e) => {
+                        if (!isDown) return; 
+                        e.preventDefault();
+                        const x = e.pageX - slider.offsetLeft; 
+                        const walk = (x - startX) * 2;
+                        slider.scrollLeft = scrollLeft - walk;
                     });
                 },
-                // Configuracion mensaje por zona horaria
-                saludo() {
-                    const h = new Date().getHours();
-                    let texto = '¡Buenas noches';
-                    if (h >= 6 && h < 12) texto = '¡Buenos días';
-                    else if (h >= 12 && h < 20) texto = '¡Buenas tardes';
-                    const nombre = this.usuario?.nombre || (typeof obtenerSesion === 'function' ? obtenerSesion()?.nombre : '');
-                    return nombre ? `${texto}, ${nombre}!` : `${texto}!`;
+
+                initDvdLogo() {
+                    const logo = document.getElementById('dvd-logo');
+                    if (!logo) return;
+                    let x = Math.random() * (window.innerWidth - 100), y = Math.random() * (window.innerHeight - 100);
+                    let dx = 3, dy = 3;
+                    
+                    const move = () => {
+                        x += dx; y += dy;
+                        
+                        if (x <= 0 || x >= window.innerWidth - 100) { 
+                            dx *= -1; 
+                            x = x <= 0 ? 0 : window.innerWidth - 100; 
+                            logo.style.filter = `hue-rotate(${Math.random()*360}deg)`; 
+                        }
+                        
+                        if (y <= 0 || y >= window.innerHeight - 100) { 
+                            dy *= -1; 
+                            y = y <= 0 ? 0 : window.innerHeight - 100; 
+                            logo.style.filter = `hue-rotate(${Math.random()*360}deg)`; 
+                        }
+                        
+                        logo.style.left = `${x}px`; 
+                        logo.style.top = `${y}px`;
+                        requestAnimationFrame(move);
+                    };
+                    move();
                 },
 
-                // EASTER EGG: LÓGICA
+                listenKonamiCode() {
+                    let buffer = [];
+                    const konami = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+                    
+                    window.addEventListener('keydown', (e) => {
+                        buffer.push(e.key);
+                        if (buffer.length > 10) buffer.shift();
+                        
+                        if (buffer.join(',') === konami.join(',')) {
+                            alert("KONAMI CODE ACTIVATED: SYS.OVERLOAD");
+                            document.body.classList.add('the-world'); 
+                            setTimeout(() => document.body.classList.remove('the-world'), 3000);
+                        }
+                    });
+                },
+
+                initAudioContext() {
+                    if (!this.audioContext) {
+                        this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                        this.analyser = this.audioContext.createAnalyser();
+                        this.analyser.fftSize = 256;
+                        this.dataArray = new Uint8Array(this.analyser.frequencyBinCount);
+                        this.sourceNode = this.audioContext.createMediaElementSource(this.audio);
+                        this.sourceNode.connect(this.analyser);
+                        this.analyser.connect(this.audioContext.destination);
+                    }
+                },
+
+                renderVisualizer() {
+                    const canvas = document.getElementById('audioVisualizer');
+                    if (!canvas) return;
+                    const ctx = canvas.getContext('2d');
+                    canvas.width = canvas.offsetWidth; 
+                    canvas.height = canvas.offsetHeight;
+                    const centerX = canvas.width / 2; 
+                    const centerY = canvas.height / 2;
+                    
+                    const draw = () => {
+                        if (!this.reproduciendo || this.isTimeStopped) return;
+                        this.animationFrameId = requestAnimationFrame(draw);
+                        this.analyser.getByteFrequencyData(this.dataArray);
+                        ctx.clearRect(0, 0, canvas.width, canvas.height);
+                        
+                        for (let i = 0; i < this.dataArray.length; i++) {
+                            const angle = (i / this.dataArray.length) * Math.PI * 2;
+                            const value = this.dataArray[i] / 255;
+                            const r = 100 + (value * 40); 
+                            const x = centerX + Math.cos(angle) * r;
+                            const y = centerY + Math.sin(angle) * r;
+                            
+                            ctx.fillStyle = `rgba(0, 240, 255, ${value})`;
+                            ctx.beginPath(); 
+                            ctx.arc(x, y, 2 + (value * 3), 0, Math.PI * 2); 
+                            ctx.fill();
+                        }
+                    };
+                    draw();
+                },
+
+                triggerZaWarudo() {
+                    if (this.isTimeStopped) return;
+                    
+                    if (this.audio) { 
+                        this.audio.pause(); 
+                        this.audio.currentTime = 0; 
+                        this.reproduciendo = false; 
+                        cancelAnimationFrame(this.animationFrameId); 
+                    }
+                    
+                    const offcanvasEl = document.getElementById('reproductorLateral');
+                    const bsOffcanvas = bootstrap.Offcanvas.getInstance(offcanvasEl);
+                    
+                    if (bsOffcanvas) {
+                        bsOffcanvas.hide();
+                    }
+                    
+                    document.body.classList.remove('offcanvas-open');
+
+                    const sound = new Audio('../audios/zawarudo.mp3'); 
+                    sound.volume = 1.0; 
+                    sound.play().catch(()=>{});
+                    
+                    this.isTimeStopped = true;
+                    setTimeout(() => { 
+                        this.isTimeStopped = false; 
+                    }, 4000);
+                },
+
                 procesarClicSecreto() {
-                    const ahora = Date.now();
-                    
-                    if (ahora - this.ultimoClicTiempo > 1500) {
-                        this.clicsSecretos = 0;
-                    }
-                    
-                    this.ultimoClicTiempo = ahora;
+                    const ahora = Date.now(); 
+                    if (ahora - this.ultimoClicTiempo > 1500) this.clicsSecretos = 0;
+                    this.ultimoClicTiempo = ahora; 
                     this.clicsSecretos++;
-                    
-                    if (this.clicsSecretos === 3) {
-                        this.clicsSecretos = 0;
-                        this.abrirDoom();
-                    }
-                },
-
-                async abrirDoom() {
-                    this.doomAbierto = true;
-
-                    if (this.audio) this.audio.pause();
-                    this.reproduciendo = false;
-
-                    if (this.doomIniciado) return;
-
-                    const contenedor = document.getElementById('doom-container');
-                    if (contenedor) {
-                        contenedor.innerHTML = `
-                            <iframe 
-                                src="https://archive.org/embed/doom1-sw1" 
-                                width="100%" 
-                                height="100%" 
-                                frameborder="0" 
-                                webkitallowfullscreen="true" 
-                                mozallowfullscreen="true" 
-                                allowfullscreen>
-                            </iframe>
-                        `;
-                        this.doomIniciado = true;
-                    }
-                },
-
-                cerrarDoom() {
-                    this.doomAbierto = false;
-                    
-                    const contenedor = document.getElementById('doom-container');
-                    if (contenedor) {
-                        contenedor.innerHTML = '';
-                    }
-                    
-                    this.doomIniciado = false; 
-                },
-
-                // REPRODUCTOR 
-                seleccionarDeCola(idx, abrirMenu = false) {
-                    if (idx < 0 || idx >= this.cola.length) return;
-
-                    if (this.indiceActual === idx) {
-                        this.togglePlay();
-                    } else {
-                        this.indiceActual = idx;
-                        this.audio.src = this.cola[idx].audio;
-                        this.audio.play();
-                        this.reproduciendo = true;
-                    }
-
-                    if (abrirMenu) this.abrirOffcanvas();
-                },
-
-                reproducirCancion(cancion, abrirMenu = false) {
-                    let idx = this.cola.findIndex(c => c.id === cancion.id);
-                    if (idx === -1) {
-                        this.cola.push(cancion);
-                        idx = this.cola.length - 1;
-                    }
-                    this.seleccionarDeCola(idx, abrirMenu);
-                },
-
-                reproducirPorId(id, abrirMenu = false) {
-                    const cancion = this.catalogo.find(c => c.id === id);
-                    if (cancion) this.reproducirCancion(cancion, abrirMenu);
-                },
-
-                agregarACola(cancion) {
-                    const yaEsta = this.cola.some(c => c.id === cancion.id);
-                    if (!yaEsta) {
-                        this.cola.push(cancion);
-                    }
-                    this.abrirOffcanvas();
-                },
-
-                quitarDeCola(idx) {
-                    this.cola.splice(idx, 1);
-                    if (idx < this.indiceActual) {
-                        this.indiceActual--;
-                    } else if (idx === this.indiceActual) {
-                        this.audio.pause();
-                        this.reproduciendo = false;
-                        this.indiceActual = -1;
+                    if (this.clicsSecretos === 3) { 
+                        this.clicsSecretos = 0; 
+                        this.abrirDoom(); 
                     }
                 },
                 
+                abrirDoom() {
+                    this.doomAbierto = true; 
+                    if (this.audio) this.audio.pause(); 
+                    this.reproduciendo = false;
+                    if (this.doomIniciado) return;
+                    
+                    const contenedor = document.getElementById('doom-container');
+                    if (contenedor) {
+                        contenedor.innerHTML = `<iframe src="https://archive.org/embed/doom1-sw1" frameborder="0" webkitallowfullscreen="true" mozallowfullscreen="true" allowfullscreen></iframe>`;
+                        this.doomIniciado = true;
+                    }
+                },
+                
+                cerrarDoom() {
+                    this.doomAbierto = false; 
+                    const contenedor = document.getElementById('doom-container');
+                    if (contenedor) contenedor.innerHTML = ''; 
+                    this.doomIniciado = false;
+                },
+
+                seleccionarDeCola(idx, abrir = false) {
+                    if (this.isTimeStopped || idx < 0 || idx >= this.cola.length) return;
+                    this.initAudioContext();
+                    
+                    if (this.indiceActual === idx) { 
+                        this.togglePlay(); 
+                        return; 
+                    }
+                    
+                    this.indiceActual = idx; 
+                    this.audio.src = this.cola[idx].audio; 
+                    this.audio.play(); 
+                    this.renderVisualizer();
+                    
+                    if (abrir) this.abrirOffcanvas();
+                },
+                
+                reproducirCancion(cancion, abrir = false) {
+                    if (this.isTimeStopped) return;
+                    let idx = this.cola.findIndex(c => c.id === cancion.id);
+                    
+                    if (idx === -1) { 
+                        this.cola.push(cancion); 
+                        idx = this.cola.length - 1; 
+                    }
+                    this.seleccionarDeCola(idx, abrir);
+                },
+                
                 reproducirPlaylist(pl) {
-                    let cancionesPl = [];
-
-                    if (Array.isArray(pl.canciones)) {
-                        cancionesPl = pl.canciones
-                            .map(id => this.catalogo.find(c => c.id === id))
-                            .filter(Boolean);
-                    }
-                    else if (typeof pl.canciones === 'number' && pl.canciones > 0) {
-                        cancionesPl = this.catalogo.slice(0, pl.canciones);
-                    }
-
-                    if (cancionesPl.length === 0) {
-                        alert(`La playlist "${pl.nombre}" está vacía. Agrégale canciones en la sección Playlist.`);
-                        return;
-                    }
-
-                    this.cola = cancionesPl;
-                    this.nombreCola = pl.nombre;
-                    this.indiceActual = -1;
+                    if (this.isTimeStopped) return;
+                    if (!pl.canciones || pl.canciones.length === 0) return alert('Playlist vacía');
+                    this.cola = this.catalogo.filter(c => pl.canciones.includes(c.id));
                     this.seleccionarDeCola(0, true);
                 },
-
-                vaciarCola() {
-                    this.cola = [];
-                    this.nombreCola = 'General';
-                    this.audio.pause();
-                    this.audio.currentTime = 0;
-                    this.reproduciendo = false;
-                    this.indiceActual = -1;
-                    this.tiempoActual = 0;
-                    this.duracion = 0;
-                    this.progreso = 0;
-                },
-
-                abrirOffcanvas() {
-                    const panel = document.getElementById('reproductorLateral');
-                    if (panel) bootstrap.Offcanvas.getOrCreateInstance(panel).show();
-                },
-
+                
                 togglePlay() {
-                    if (this.indiceActual === -1 && this.cola.length > 0) {
-                        this.seleccionarDeCola(0, false);
-                        return;
+                    if (this.isTimeStopped) return;
+                    if (this.indiceActual === -1 && this.cola.length > 0) { 
+                        this.seleccionarDeCola(0, false); 
+                        return; 
                     }
-                    if (this.audio.paused) {
-                        this.audio.play();
-                        this.reproduciendo = true;
-                    } else {
-                        this.audio.pause();
-                        this.reproduciendo = false;
-                    }
-                },
-
-                siguiente() {
-                    if (this.cola.length === 0) return;
-                    if (this.aleatorio && this.cola.length > 1) {
-                        let azar = this.indiceActual;
-                        while (azar === this.indiceActual) {
-                            azar = Math.floor(Math.random() * this.cola.length);
-                        }
-                        this.seleccionarDeCola(azar, false);
-                    } else {
-                        const sig = (this.indiceActual + 1) % this.cola.length;
-                        this.seleccionarDeCola(sig, false);
+                    
+                    if (this.audio.paused) { 
+                        this.audio.play(); 
+                        this.renderVisualizer(); 
+                    } else { 
+                        this.audio.pause(); 
                     }
                 },
-
-                anterior() {
-                    if (this.cola.length === 0) return;
-                    const ant = (this.indiceActual - 1 + this.cola.length) % this.cola.length;
-                    this.seleccionarDeCola(ant, false);
+                
+                siguiente() { 
+                    if (!this.isTimeStopped && this.cola.length) 
+                        this.seleccionarDeCola((this.indiceActual + 1) % this.cola.length, false); 
+                },
+                
+                anterior() { 
+                    if (!this.isTimeStopped && this.cola.length) 
+                        this.seleccionarDeCola((this.indiceActual - 1 + this.cola.length) % this.cola.length, false); 
+                },
+                
+                cambiarTiempo(val) { 
+                    if (!this.isTimeStopped && this.duracion) 
+                        this.audio.currentTime = (val / 100) * this.duracion; 
+                },
+                
+                cambiarVolumen() { 
+                    if (this.audio) 
+                        this.audio.volume = this.volumen / 100; 
+                },
+                
+                toggleMute() { 
+                    if (this.volumen > 0) { 
+                        this.volumenPrevio = this.volumen; 
+                        this.volumen = 0; 
+                    } else { 
+                        this.volumen = this.volumenPrevio || 25; 
+                    } 
+                    this.cambiarVolumen(); 
                 },
 
-                cambiarTiempo(porcentaje) {
-                    if (this.duracion > 0) {
-                        this.audio.currentTime = (porcentaje / 100) * this.duracion;
+                formatearTiempo(seg) { 
+                    if (!seg || isNaN(seg)) return '0:00'; 
+                    const m = Math.floor(seg/60); 
+                    const s = Math.floor(seg%60); 
+                    return `${m}:${s<10?'0':''}${s}`; 
+                },
+                
+                colorPlaylist(n) { 
+                    return `hsl(${n.length * 40 % 360}, 70%, 60%)`; 
+                },
+                
+                totalCanciones(pl) { 
+                    return pl.canciones?.length || 0; 
+                },
+                
+                saludo() { 
+                    const h = new Date().getHours(); 
+                    return h < 12 ? 'BUENOS DÍAS' : h < 20 ? 'BUENAS TARDES' : 'BUENAS NOCHES'; 
+                },
+                
+                abrirOffcanvas() { 
+                    if(!this.isTimeStopped) 
+                        bootstrap.Offcanvas.getOrCreateInstance(document.getElementById('reproductorLateral')).show(); 
+                },
+
+                initSpaceCanvas() {
+                    const canvas = document.getElementById('spaceCanvas'); 
+                    const ctx = canvas.getContext('2d');
+                    let p = []; 
+                    
+                    const r = () => { 
+                        canvas.width = innerWidth; 
+                        canvas.height = innerHeight; 
+                    }; 
+                    
+                    window.addEventListener('resize', r); 
+                    r();
+                    
+                    class P { 
+                        constructor() { 
+                            this.x = Math.random() * canvas.width; 
+                            this.y = Math.random() * canvas.height; 
+                            this.vx = (Math.random()-0.5)*0.3; 
+                            this.vy = (Math.random()-0.5)*0.3; 
+                        } 
+                        u() { 
+                            this.x+=this.vx; 
+                            this.y+=this.vy; 
+                            if(this.x<0||this.x>canvas.width)this.vx*=-1; 
+                            if(this.y<0||this.y>canvas.height)this.vy*=-1; 
+                        } 
+                        d() { 
+                            ctx.fillStyle='rgba(255,255,255,0.1)'; 
+                            ctx.beginPath(); 
+                            ctx.arc(this.x,this.y,1,0,7); 
+                            ctx.fill(); 
+                        } 
                     }
-                },
-
-                cambiarVolumen() {
-                    if (this.audio) {
-                        this.audio.volume = this.volumen / 100;
-                    }
-                },
-
-                toggleMute() {
-                    if (this.volumen > 0) {
-                        this.volumenPrevio = this.volumen;
-                        this.volumen = 0;
-                    } else {
-                        this.volumen = this.volumenPrevio || 25;
-                    }
-                    this.cambiarVolumen();
-                },
-
-                formatearTiempo(seg) {
-                    if (!seg || isNaN(seg)) return '0:00';
-                    const m = Math.floor(seg / 60);
-                    const s = Math.floor(seg % 60);
-                    return `${m}:${s < 10 ? '0' : ''}${s}`;
-                },
-
-                colorPlaylist(nombre) {
-                    const txt = nombre || 'playlist';
-                    let hash = 0;
-                    for (let i = 0; i < txt.length; i++) {
-                        hash = txt.charCodeAt(i) + ((hash << 5) - hash);
-                    }
-                    return `hsl(${Math.abs(hash) % 360}, 65%, 55%)`;
-                },
-
-                totalCanciones(pl) {
-                    if (Array.isArray(pl.canciones)) return pl.canciones.length;
-                    if (typeof pl.canciones === 'number') return pl.canciones;
-                    return 0;
+                    
+                    for(let i=0;i<100;i++) p.push(new P());
+                    
+                    const a = () => { 
+                        ctx.clearRect(0,0,canvas.width,canvas.height); 
+                        p.forEach(x=>{x.u();x.d();}); 
+                        requestAnimationFrame(a); 
+                    }; 
+                    a();
                 }
             };
         }
@@ -688,5 +1171,4 @@
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
     <script src="../javascript/funciones.js"></script>
 </body>
-
 </html>

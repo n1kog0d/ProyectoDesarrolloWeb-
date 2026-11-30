@@ -1,237 +1,385 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <link rel="icon" type="image/png" href="../img/LogoHourtz.png">
-    <title>Hourtz</title>
-
+    <title>Hourtz - Consola de Audio</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="../css/estilos.css">
-</head>
+    
+    <style>
+        /* 1. Forzar la desaparición del cursor nativo */
+        *, *::before, *::after { cursor: none !important; }
 
+        /* 2. Fondo Base (Negro profundo en vez de gris) */
+        body {
+            background-color: #050505 !important;
+            color: #fff;
+            overflow-x: hidden;
+        }
+        
+        /* 3. Efecto del aura del cursor */
+        .quantum-cursor-aura.hovering {
+            width: 60px !important;
+            height: 60px !important;
+            background: rgba(0, 240, 255, 0.1) !important;
+            border-color: var(--cyan) !important;
+            backdrop-filter: blur(2px);
+        }
+
+        /* 4. FONDO ESTRELLADO (Traído del Index) */
+        .starry-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: #000;
+            z-index: -2;
+            pointer-events: none;
+        }
+        
+        .star {
+            position: absolute;
+            background: #fff;
+            border-radius: 50%;
+            animation: twinkle 1.5s infinite alternate;
+        }
+        
+        @keyframes twinkle {
+            0% { opacity: 0.2; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* 5. ESTILOS DE LA TARJETA CYBER */
+        .cyber-card {
+            background: var(--panel-glass);
+            border: 1px solid rgba(255,255,255,0.1);
+            position: relative;
+            transition: transform 0.1s ease-out, border-color 0.3s;
+            transform-style: preserve-3d;
+            overflow: hidden;
+            border-radius: 4px;
+            /* Fondo un poco más oscuro para que resalte del fondo estrellado */
+            background: rgba(10, 10, 15, 0.7) !important; 
+            backdrop-filter: blur(5px);
+        }
+
+        .cyber-card:hover, 
+        .cyber-card.is-playing { 
+            border-color: var(--cyan); 
+        }
+        
+        .cyber-card-border {
+            position: absolute;
+            inset: 0;
+            border-radius: 4px;
+            padding: 2px;
+            background: linear-gradient(45deg, transparent 40%, var(--cyan) 50%, transparent 60%);
+            background-size: 200% 200%;
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            opacity: 0.3;
+            transition: opacity 0.3s ease, background-position 0.5s ease;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .cyber-card:hover .cyber-card-border,
+        .cyber-card.is-playing .cyber-card-border {
+            opacity: 1;
+            background-position: 100% 100%;
+            animation: borderFlow 2s linear infinite;
+        }
+
+        @keyframes borderFlow {
+            0% { background-position: 0% 0%; }
+            100% { background-position: 200% 200%; }
+        }
+
+        /* Imagen */
+        .cyber-img-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: grayscale(100%) contrast(120%);
+            transition: filter 0.4s, transform 0.4s;
+        }
+
+        .cyber-card:hover .cyber-img-container img,
+        .cyber-card.is-playing .cyber-img-container img {
+            filter: grayscale(0%) contrast(100%);
+            transform: scale(1.05);
+        }
+
+        /* Botón Play */
+        .cyber-play-btn {
+            position: absolute;
+            bottom: 15px;
+            right: 15px;
+            background: var(--cyan);
+            color: #000;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.3s ease;
+            z-index: 5;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
+        }
+
+        .cyber-card:hover .cyber-play-btn,
+        .cyber-card.is-playing .cyber-play-btn {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Ecualizador */
+        .equalizer { display: flex; align-items: flex-end; gap: 3px; height: 20px; }
+        .equalizer span { display: block; width: 4px; background-color: #000; border-radius: 2px; animation: eq-bounce 0.8s ease-in-out infinite alternate; }
+        .equalizer span:nth-child(1) { height: 10px; animation-delay: 0.1s; }
+        .equalizer span:nth-child(2) { height: 20px; animation-delay: 0.3s; }
+        .equalizer span:nth-child(3) { height: 15px; animation-delay: 0.2s; }
+        .equalizer span:nth-child(4) { height: 8px; animation-delay: 0.4s; }
+        @keyframes eq-bounce { 0% { transform: scaleY(0.3); } 100% { transform: scaleY(1); } }
+    </style>
+</head>
 <body x-data="catalogoApp()" x-init="init()">
 
-    <nav class="navbar navbar-expand-lg navbar-dark">
+    <!-- FONDO ESTRELLADO Y CANVAS -->
+    <div class="starry-bg" id="starryBg"></div>
+    <canvas id="spaceCanvas" style="position:fixed; inset:0; z-index:-1; pointer-events:none;"></canvas>
+
+    <!-- Cursor Personalizado -->
+    <div class="quantum-cursor-dot" :style="`left: ${mouse.x}px; top: ${mouse.y}px;`"></div>
+    <div class="quantum-cursor-aura" :style="`left: ${mouse.x}px; top: ${mouse.y}px;`"></div>
+
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-transparent position-relative z-3">
         <div class="container-fluid">
-
-            <a class="navbar-brand" href="index_notLogged.html">Hz</a>
-
+            <a class="navbar-brand fw-bold text-cyan" href="index_notLogged.html">Hz</a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
-
-            <form class="d-flex mt-3 mt-lg-0 ms-lg-3 position-relative flex-grow-1" style="max-width: 450px;" role="search" onsubmit="return false;">
-                <input
-                    id="buscador"
-                    class="form-control me-2"
-                    type="search"
-                    placeholder="Buscar canción o artista"
-                    aria-label="Search"
-                    autocomplete="off">
-                <div id="resultadosBusqueda"
-                     class="list-group position-absolute w-100 shadow"
-                     style="top: 100%; z-index: 1050; max-height: 320px; overflow-y: auto; display: none;">
-                </div>
-            </form>
-
-            <ul class="navbar-nav ms-auto">
-                <li class="nav-item">
-                <a class="nav-link" href="playlist.html">Playlist</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="perfil.html" id="userName">Perfil</a>
-                </li>
-                <li class="nav-item">
-                    <a class="nav-link" href="catalogo.html">Catálogo</a>
-                </li>
-                <li class="nav-item" id="navItemLogin">
-                    <a class="nav-link" href="login.html">Iniciar sesión</a>
-                </li>
-                <li class="nav-item" id="navItemRegister">
-                    <a class="nav-link" href="register.html">Registrarse</a>
-                </li>
-                <li class="nav-item d-none" id="navItemLogout">
-                    <a class="nav-link" href="#" onclick="cerrarSesion(event)">Cerrar sesión</a>
-                </li>
-            </ul>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item"><a class="nav-link" href="playlist.html">Playlist</a></li>
+                    <li class="nav-item"><a class="nav-link" href="perfil.html" id="userName">Perfil</a></li>
+                    <li class="nav-item"><a class="nav-link text-white fw-bold" href="catalogo.html">Catálogo</a></li>
+                    <li class="nav-item" id="navItemLogin"><a class="nav-link" href="login.html">Iniciar sesión</a></li>
+                    <li class="nav-item" id="navItemRegister"><a class="nav-link" href="register.html">Registrarse</a></li>
+                    <li class="nav-item d-none" id="navItemLogout"><a class="nav-link" href="#" onclick="cerrarSesion(event)">Cerrar sesión</a></li>
+                </ul>
+            </div>
         </div>
     </nav>
 
-    <section class="container py-5">
-
-        <h2 class="text-center mb-4">
-            Géneros musicales
-        </h2>
-
-        <!-- Buscador del catálogo (x-model) -->
-        <div class="row justify-content-center mb-4">
-            <div class="col-12 col-md-6">
-                <input type="text"
-                       class="form-control"
-                       placeholder="Filtrar géneros por nombre..."
-                       x-model="busqueda">
+    <!-- CONTENIDO -->
+    <section class="container py-5 mt-4 position-relative z-2">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-5 pb-3 border-bottom border-secondary border-opacity-25">
+            <div>
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="status-dot" style="width: 8px; height: 8px; background-color: var(--cyan); border-radius: 50%; box-shadow: 0 0 10px var(--cyan); animation: blink 1.5s infinite;"></span>
+                    <p class="text-cyan text-uppercase mb-0 font-monospace" style="letter-spacing: 2px; font-size: 0.75rem;">SYS.AUDIO // ONLINE</p>
+                </div>
+                <h2 class="display-4 fw-bolder text-white mb-0" style="letter-spacing: -1px;">
+                    Selecciona un<br><span class="text-outline">Protocolo.</span>
+                </h2>
+            </div>
+            <div class="w-100 mt-4 mt-lg-0 font-monospace" style="max-width: 350px;">
+                <label class="text-secondary mb-1" style="font-size: 0.7rem;">> INPUT_QUERY:</label>
+                <div class="position-relative">
+                    <input type="text" class="form-control bg-transparent text-cyan border-0 border-bottom border-secondary rounded-0 px-0 shadow-none ps-3" placeholder="Escribe para buscar..." x-model="busqueda" style="font-size: 1rem;">
+                    <span class="position-absolute text-secondary" style="top: 0px; left: 0;">$</span>
+                </div>
             </div>
         </div>
 
-        <!-- Mensaje: cargando (x-show) -->
         <div x-show="cargando" class="text-center py-5">
-            <div class="spinner-border text-primary mb-3" role="status"></div>
-            <p class="text-secondary">Cargando géneros...</p>
+            <div class="spinner-border text-cyan mb-3" style="border-width: 1px;" role="status"></div>
+            <p class="text-secondary text-uppercase font-monospace" style="letter-spacing: 2px; font-size: 0.8rem;">Inicializando matriz...</p>
         </div>
 
-        <!-- Mensaje: error (x-show) -->
-        <div x-show="!cargando && error" class="alert alert-danger text-center" role="alert">
-            <strong>Error:</strong> <span x-text="error"></span>
-            <button class="btn btn-sm btn-outline-light ms-3" @click="recargar()">Reintentar</button>
-        </div>
+        <div class="row g-4" x-show="!cargando && !error && filtrados.length > 0">
+            <template x-for="(genero, index) in filtrados" :key="genero.id">
+                <div class="col-12 col-md-6 col-lg-4">
+                    
+                    <div class="cyber-card" 
+                         :class="{ 'is-playing': estaSonando(genero) }" 
+                         @mousemove="handleTilt($event, $el)" 
+                         @mouseleave="resetTilt($el)" 
+                         @mouseenter="addHoverEffect()" 
+                         @mouseleave="removeHoverEffect()">
+                        
+                        <div class="cyber-card-border"></div>
 
-        <!-- Mensaje: sin resultados (x-show) -->
-        <div x-show="!cargando && !error && filtrados.length === 0" class="text-center py-5">
-            <p class="text-secondary" x-text="mensajeVacio()"></p>
-            <button class="btn btn-outline-primary" @click="busqueda = ''" x-show="busqueda">
-                Limpiar búsqueda
-            </button>
-        </div>
+                        <div class="cyber-card-content" style="position: relative; z-index: 2; height: 100%; transform: translateZ(30px);">
+                            
+                            <div class="cyber-img-container" style="position: relative; width: 100%; aspect-ratio: 1 / 1; overflow: hidden; background: #000; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                                <img :src="genero.imagen" :alt="genero.nombre" loading="lazy">
+                                
+                                <div class="scanlines" style="position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0.2)); background-size: 100% 4px; z-index: 2; pointer-events: none; opacity: 0.6;"></div>
+                                <div class="vignette" style="position: absolute; inset: 0; box-shadow: inset 0 0 50px rgba(0,0,0,0.8); z-index: 3; pointer-events: none;"></div>
+                                
+                                <div class="tech-label" style="position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.6); color: var(--cyan); font-family: monospace; font-size: 0.7rem; padding: 2px 6px; border: 1px solid var(--cyan); z-index: 4; letter-spacing: 1px; pointer-events: none;">FREQ_<span x-text="String(index + 1).padStart(3, '0')"></span></div>
 
-        <!-- Tarjetas (x-for con :key) -->
-        <div class="row" x-show="!cargando && !error && filtrados.length > 0">
-
-            <template x-for="genero in filtrados" :key="genero.id">
-
-                <div class="col-md-4 mb-3">
-
-                    <div class="card h-100 tarjeta-musica">
-
-                        <div class="card-body d-flex align-items-center justify-content-between w-100">
-                            <div>
-                                <h5 class="card-title" x-text="genero.nombre"></h5>
-
-                                <p class="card-text" x-text="genero.descripcion"></p>
-
-                                <button class="btn btn-primary"
-                                        :data-audio="genero.audio"
-                                        @click="reproducir(genero)"
-                                        x-text="estaSonando(genero) ? 'Pausar' : 'Probar'">
+                                <button class="cyber-play-btn" @click="reproducir(genero)">
+                                    <svg x-show="!estaSonando(genero)" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393z"/></svg>
+                                    <div x-show="estaSonando(genero)" class="equalizer">
+                                        <span></span><span></span><span></span><span></span>
+                                    </div>
                                 </button>
                             </div>
-                            <img :src="genero.imagen"
-                                 :alt="genero.nombre"
-                                 class="img-fluid rounded ms-3"
-                                 style="width: 100px; height: 100px; object-fit: cover;">
+
+                            <div class="cyber-info p-3" style="background: linear-gradient(to top, #11181d 80%, transparent); flex-grow: 1;">
+                                <h3 class="cyber-title" style="color: #fff; font-size: 1.3rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.2rem;" x-text="genero.nombre"></h3>
+                                <p class="cyber-desc mb-0" style="color: #6c757d; font-size: 0.85rem; font-family: monospace;" x-text="genero.descripcion"></p>
+                            </div>
                         </div>
-
                     </div>
-
                 </div>
-
             </template>
-
         </div>
-
     </section>
 
     <script>
         function catalogoApp() {
             return {
-                // Estado
-                generos: [],
-                busqueda: '',
-                cargando: true,
-                error: null,
-
-                // Audio
-                audioActual: null,
-                srcSonando: null,
-                reproduciendo: false,
-
-                // Computed: filtra por nombre
+                mouse: { x: -100, y: -100 },
+                generos: [], busqueda: '', cargando: true, error: null, currentTrack: null, isPlaying: false, audioElement: null,
+                
                 get filtrados() {
                     const t = this.busqueda.toLowerCase().trim();
                     if (!t) return this.generos;
-                    return this.generos.filter(g =>
-                        (g.nombre || '').toLowerCase().includes(t) ||
-                        (g.descripcion || '').toLowerCase().includes(t)
-                    );
+                    return this.generos.filter(g => (g.nombre || '').toLowerCase().includes(t) || (g.descripcion || '').toLowerCase().includes(t));
                 },
-
-                // Ciclo de vida
                 async init() {
-                    await this.cargarGeneros();
-                },
+                    // 1. Rastreo del cursor
+                    window.addEventListener('mousemove', (e) => { 
+                        this.mouse.x = e.clientX; 
+                        this.mouse.y = e.clientY; 
+                    });
 
-                async cargarGeneros() {
-                    this.cargando = true;
-                    this.error = null;
+                    // 2. Iniciar fondos
+                    this.initStarryBackground();
+                    this.initSpaceCanvas();
+                    
+                    // 3. Cargar datos
                     try {
                         const res = await fetch('../Json/datos.json');
-                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
                         const data = await res.json();
                         this.generos = data.generos || [];
-                        if (this.generos.length === 0) {
-                            throw new Error('El catálogo de géneros está vacío');
-                        }
-                    } catch (e) {
-                        console.error(e);
-                        this.error = e.message || 'No se pudo cargar el catálogo';
-                    } finally {
-                        this.cargando = false;
+                    } catch (e) { this.error = e.message; } finally { this.cargando = false; }
+                },
+
+                // --- FUNCIONES DEL FONDO ESTRELLADO ---
+                initStarryBackground() {
+                    const bg = document.getElementById('starryBg');
+                    if (!bg) return;
+                    for (let i = 0; i < 150; i++) {
+                        const star = document.createElement('div');
+                        star.classList.add('star');
+                        const size = Math.random() * 3 + 1;
+                        star.style.width = `${size}px`;
+                        star.style.height = `${size}px`;
+                        star.style.left = `${Math.random() * 100}vw`;
+                        star.style.top = `${Math.random() * 100}vh`;
+                        star.style.animationDelay = `${Math.random() * 2}s`;
+                        bg.appendChild(star);
                     }
                 },
 
-                recargar() {
-                    this.cargarGeneros();
+                // --- FUNCIÓN DE LAS PARTÍCULAS (Canvas) ---
+                initSpaceCanvas() {
+                    const canvas = document.getElementById('spaceCanvas'); 
+                    const ctx = canvas.getContext('2d');
+                    let p = []; 
+                    
+                    const r = () => { 
+                        canvas.width = innerWidth; 
+                        canvas.height = innerHeight; 
+                    }; 
+                    
+                    window.addEventListener('resize', r); 
+                    r();
+                    
+                    class P { 
+                        constructor() { 
+                            this.x = Math.random() * canvas.width; 
+                            this.y = Math.random() * canvas.height; 
+                            this.vx = (Math.random()-0.5)*0.3; 
+                            this.vy = (Math.random()-0.5)*0.3; 
+                        } 
+                        u() { 
+                            this.x+=this.vx; 
+                            this.y+=this.vy; 
+                            if(this.x<0||this.x>canvas.width)this.vx*=-1; 
+                            if(this.y<0||this.y>canvas.height)this.vy*=-1; 
+                        } 
+                        d() { 
+                            ctx.fillStyle='rgba(0, 240, 255, 0.15)'; // Partículas cyan
+                            ctx.beginPath(); 
+                            ctx.arc(this.x,this.y,1.5,0,7); 
+                            ctx.fill(); 
+                        } 
+                    }
+                    
+                    for(let i=0;i<100;i++) p.push(new P());
+                    
+                    const a = () => { 
+                        ctx.clearRect(0,0,canvas.width,canvas.height); 
+                        p.forEach(x=>{x.u();x.d();}); 
+                        requestAnimationFrame(a); 
+                    }; 
+                    a();
+                },
+                
+                // --- FUNCIONES DEL CURSOR Y AUDIO ---
+                addHoverEffect() {
+                    const aura = document.querySelector('.quantum-cursor-aura');
+                    if (aura) aura.classList.add('hovering');
+                },
+                removeHoverEffect() {
+                    const aura = document.querySelector('.quantum-cursor-aura');
+                    if (aura) aura.classList.remove('hovering');
                 },
 
-                // Audio (misma lógica que funciones.js, pero reactiva)
                 reproducir(genero) {
                     if (!genero.audio) return;
-
-                    if (this.srcSonando === genero.audio) {
-                        if (this.audioActual.paused) {
-                            this.audioActual.play();
-                            this.reproduciendo = true;
-                        } else {
-                            this.audioActual.pause();
-                            this.reproduciendo = false;
-                        }
+                    if (this.currentTrack && this.currentTrack.id === genero.id) {
+                        if (this.isPlaying) { this.audioElement.pause(); this.isPlaying = false; }
+                        else { this.audioElement.play(); this.isPlaying = true; }
                         return;
                     }
-
-                    if (this.audioActual) this.audioActual.pause();
-
-                    this.audioActual = new Audio(genero.audio);
-                    this.audioActual.volume = 0.2;
-                    this.srcSonando = genero.audio;
-                    this.reproduciendo = true;
-
-                    this.audioActual.addEventListener('ended', () => {
-                        this.reproduciendo = false;
-                        this.srcSonando = null;
-                    });
-
-                    this.audioActual.play().catch(err => {
-                        console.error('Playback falló:', err);
-                        this.reproduciendo = false;
-                    });
+                    if (this.audioElement) this.audioElement.pause();
+                    this.currentTrack = genero;
+                    this.audioElement = new Audio(genero.audio);
+                    this.audioElement.volume = 0.5;
+                    this.audioElement.play();
+                    this.isPlaying = true;
+                    this.audioElement.addEventListener('ended', () => { this.isPlaying = false; });
                 },
-
-                estaSonando(genero) {
-                    return this.srcSonando === genero.audio && this.reproduciendo;
+                estaSonando(genero) { return this.currentTrack && this.currentTrack.id === genero.id && this.isPlaying; },
+                
+                handleTilt(event, el) {
+                    const rect = el.getBoundingClientRect();
+                    const x = event.clientX - rect.left; const y = event.clientY - rect.top;
+                    const centerX = rect.width / 2; const centerY = rect.height / 2;
+                    const rotateX = ((y - centerY) / centerY) * -10; const rotateY = ((x - centerX) / centerX) * 10;
+                    el.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
                 },
-
-                mensajeVacio() {
-                    return this.busqueda
-                        ? `Sin resultados para «${this.busqueda}».`
-                        : 'No hay géneros disponibles.';
+                resetTilt(el) { 
+                    el.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`; 
                 }
             };
         }
     </script>
-
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/clipboard.min.js"></script> <!-- Corregido el CDN de Alpine si fallaba -->
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
     <script src="../javascript/funciones.js"></script>
 </body>

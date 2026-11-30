@@ -204,3 +204,789 @@ body {
     color: var(--btn-text);
     border-color: var(--primary);
 }
+
+/* =========================================
+   QUANTUM GLITCH - THE WORLD (FINAL)
+   ========================================= */
+
+:root {
+    --bg-color: #050505;
+    --accent: #ffffff;
+    --cyan: #00f0ff;
+    --red: #ff003c;
+}
+
+body {
+    background-color: var(--bg-color);
+    color: var(--accent);
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+    transition: filter 0.2s;
+}
+
+/* --- CURSOR PERSONALIZADO (CENTRADO PERFECTO) --- */
+.quantum-cursor-dot {
+    position: fixed;
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 99999;
+    transform: translate(-50%, -50%); /* Centrado */
+}
+
+.quantum-cursor-aura {
+    position: fixed;
+    width: 40px; height: 40px;
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 99998;
+    transform: translate(-50%, -50%); /* Centrado */
+    transition: width 0.2s, height 0.2s, border-color 0.2s;
+    mix-blend-mode: exclusion;
+}
+
+/* --- NAVBAR GLASSMORPHISM --- */
+.quantum-navbar {
+    background: rgba(5, 5, 5, 0.6) !important;
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+.quantum-navbar .nav-link {
+    transition: color 0.3s;
+}
+.quantum-navbar .nav-link:hover {
+    color: var(--cyan) !important;
+}
+.quantum-navbar .nav-active {
+    color: #fff !important;
+    border-bottom: 2px solid var(--cyan);
+}
+
+/* --- TÍTULOS Y TEXTOS --- */
+.quantum-badge {
+    font-family: monospace;
+    font-size: 0.75rem;
+    background: rgba(255,255,255,0.1);
+    padding: 4px 10px;
+    border-left: 2px solid var(--cyan);
+    letter-spacing: 1px;
+}
+
+.quantum-title {
+    font-size: 4rem;
+    font-weight: 900;
+    line-height: 0.9;
+    letter-spacing: -2px;
+    text-transform: uppercase;
+}
+.text-stroke {
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(255,255,255,0.5);
+}
+
+/* --- CANVAS FONDO --- */
+#spaceCanvas {
+    position: fixed;
+    inset: 0; width: 100vw; height: 100vh;
+    z-index: 0; pointer-events: none;
+}
+
+/* --- INPUT Y BOTONES --- */
+.quantum-input-wrapper {
+    border-bottom: 2px solid rgba(255,255,255,0.2);
+    padding: 0.5rem 0;
+    transition: border-color 0.3s;
+}
+.quantum-input-wrapper:focus-within {
+    border-color: var(--cyan);
+}
+.quantum-input {
+    background: transparent;
+    border: none;
+    color: #fff;
+    outline: none;
+    width: 100%;
+    font-size: 1rem;
+    font-family: monospace;
+}
+.quantum-btn {
+    background: transparent;
+    border: 1px solid var(--red);
+    color: var(--red);
+    padding: 0.8rem;
+    font-family: monospace;
+    font-weight: bold;
+    letter-spacing: 2px;
+    transition: all 0.2s;
+}
+.quantum-btn:hover {
+    background: var(--red);
+    color: #fff;
+    box-shadow: 0 0 20px rgba(255,0,60,0.5);
+}
+
+/* --- TARJETA --- */
+.quantum-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.1);
+    position: relative;
+    transition: transform 0.1s ease-out, border-color 0.3s;
+    transform-style: preserve-3d;
+    overflow: hidden;
+    --bass-level: 0;
+    cursor: crosshair;
+}
+
+.quantum-card:hover {
+    border-color: rgba(255,255,255,0.5);
+    background: rgba(255,255,255,0.05);
+}
+
+.time-line {
+    position: absolute;
+    top: 10px; left: 10px;
+    font-family: monospace;
+    font-size: 0.7rem;
+    color: var(--cyan);
+    z-index: 5;
+    mix-blend-mode: difference;
+}
+
+.quantum-img-wrapper {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.quantum-img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    filter: grayscale(100%) contrast(120%);
+    transition: filter 0.4s, transform 0.1s;
+}
+
+.quantum-card:hover .quantum-img {
+    filter: grayscale(0%) contrast(100%);
+}
+
+.quantum-info {
+    padding: 1.5rem;
+    transform: translateZ(30px);
+}
+
+.quantum-card-title {
+    font-size: 1.8rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: -1px;
+    margin-bottom: 0.5rem;
+    transition: color 0.1s;
+    display: inline-block;
+}
+
+.quantum-card-desc {
+    font-family: monospace;
+    font-size: 0.85rem;
+    color: #888;
+    margin-bottom: 1.5rem;
+}
+
+.quantum-play-btn {
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.3);
+    color: #fff;
+    width: 100%;
+    padding: 0.8rem;
+    font-family: monospace;
+    letter-spacing: 1px;
+    transition: all 0.2s;
+}
+.quantum-play-btn:hover {
+    background: #fff;
+    color: #000;
+}
+
+/* --- REPRODUCIENDO --- */
+.is-playing {
+    border-color: var(--cyan);
+    box-shadow: 0 0 30px rgba(0,240,255,0.1);
+}
+
+.is-playing .quantum-img {
+    transform: scale(calc(1 + var(--bass-level) * 0.3));
+    filter: contrast(150%) hue-rotate(calc(var(--bass-level) * 90deg)) invert(10%);
+}
+
+.quantum-overlay {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+        0deg, transparent, transparent 2px,
+        rgba(0, 240, 255, 0.2) 2px, rgba(0, 240, 255, 0.2) 4px
+    );
+    opacity: calc(var(--bass-level) * 1.5);
+    pointer-events: none;
+}
+
+/* =========================================
+   🛑 ZA WARUDO (THE WORLD) - MEGA OVERLAY
+   ========================================= */
+
+/* Filtro global y temblor de pantalla */
+body.the-world {
+    filter: invert(1) grayscale(1) contrast(200%);
+    animation: screenShake 0.15s infinite; /* Temblor violento */
+}
+
+/* Congelar tarjetas y animaciones */
+.the-world .quantum-card {
+    animation-play-state: paused !important;
+    transition: none !important;
+    border-color: #000;
+}
+
+@keyframes screenShake {
+    0% { transform: translate(0, 0) rotate(0deg); }
+    25% { transform: translate(3px, -3px) rotate(0.5deg); }
+    50% { transform: translate(-3px, 3px) rotate(-0.5deg); }
+    75% { transform: translate(3px, 3px) rotate(0deg); }
+    100% { transform: translate(-3px, -3px) rotate(-0.5deg); }
+}
+
+.zawarudo-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    z-index: 99997;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+/* Onda expansiva (Shockwave) */
+.shockwave {
+    position: absolute;
+    width: 100px; height: 100px;
+    background: #fff;
+    border-radius: 50%;
+    animation: shockwaveEffect 1.5s cubic-bezier(0.1, 0.8, 0.3, 1) infinite;
+    box-shadow: 0 0 50px #fff, 0 0 100px var(--cyan);
+}
+
+@keyframes shockwaveEffect {
+    0% { transform: scale(0); opacity: 1; }
+    100% { transform: scale(50); opacity: 0; }
+}
+
+/* Texto masivo Glitch */
+.zawarudo-glitch {
+    font-family: Impact, sans-serif;
+    font-size: 12rem;
+    color: #fff;
+    letter-spacing: 5px;
+    position: relative;
+    text-shadow: 6px 0 var(--red), -6px 0 var(--cyan);
+    animation: zawarudoShake 0.1s infinite;
+    z-index: 2;
+}
+
+@keyframes zawarudoShake {
+    0% { transform: translate(0, 0) skewX(0); }
+    20% { transform: translate(-15px, 10px) skewX(10deg); }
+    40% { transform: translate(15px, -10px) skewX(-10deg); }
+    60% { transform: translate(-10px, -5px) skewX(5deg); }
+    80% { transform: translate(10px, 5px) skewX(-5deg); }
+    100% { transform: translate(0, 0) skewX(0); }
+}
+
+.toki-text {
+    font-family: monospace;
+    font-size: 2.5rem;
+    color: var(--cyan);
+    letter-spacing: 20px;
+    margin-top: 20px;
+    animation: pulse 0.3s infinite alternate;
+    z-index: 2;
+}
+
+@keyframes pulse {
+    0% { opacity: 0.5; text-shadow: 0 0 10px var(--cyan); }
+    100% { opacity: 1; text-shadow: 0 0 40px var(--cyan), 0 0 80px var(--cyan); }
+}
+
+/* Contador en pantalla */
+.time-stop-counter {
+    font-family: monospace;
+    font-size: 2rem;
+    color: var(--red);
+    margin-top: 30px;
+    letter-spacing: 5px;
+    z-index: 2;
+    text-shadow: 0 0 10px var(--red);
+}
+
+/* Líneas de escaneo estilo anime */
+.scanlines-zaw {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(transparent 50%, rgba(255, 0, 60, 0.2) 50%);
+    background-size: 100% 10px;
+    animation: scan 0.5s linear infinite;
+    z-index: 1;
+}
+
+@keyframes scan {
+    0% { background-position: 0 0; }
+    100% { background-position: 0 10px; }
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .quantum-title { font-size: 2.5rem; }
+    .zawarudo-glitch { font-size: 4rem; }
+    .toki-text { font-size: 1.2rem; letter-spacing: 5px; }
+    .quantum-cursor-dot, .quantum-cursor-aura { display: none; }
+    body { cursor: auto; }
+    .quantum-btn { cursor: pointer; }
+}
+
+/* =========================================
+   QUANTUM HOME & DASHBOARD (Añadidos)
+   ========================================= */
+
+/* Panel de información */
+.quantum-panel {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(0, 240, 255, 0.2);
+    backdrop-filter: blur(10px);
+    border-radius: 8px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    transform: perspective(1000px) rotateY(-5deg);
+    transition: transform 0.3s;
+}
+.quantum-panel:hover {
+    transform: perspective(1000px) rotateY(0deg);
+}
+
+/* --- REPRODUCTOR FLOTANTE --- */
+.quantum-player-demo,
+.quantum-player-fixed {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(5, 5, 5, 0.8);
+    backdrop-filter: blur(15px);
+    border: 1px solid rgba(0, 240, 255, 0.3);
+    border-radius: 60px;
+    padding: 10px 30px 10px 10px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    z-index: 1000;
+    box-shadow: 0 0 30px rgba(0, 240, 255, 0.1);
+    transition: all 0.3s ease;
+}
+
+/* Animación de entrada */
+.quantum-player-demo { animation: slideUp 0.8s ease-out forwards; }
+.quantum-player-fixed { animation: slideUp 0.8s ease-out forwards; }
+@keyframes slideUp {
+    from { bottom: -100px; opacity: 0; }
+    to { bottom: 30px; opacity: 1; }
+}
+
+/* Contenedor de Arte y Visualizador */
+.player-art-wrapper {
+    position: relative;
+    width: 80px;
+    height: 80px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.visualizer-canvas {
+    position: absolute;
+    top: -15px; left: -15px;
+    width: 110px; height: 110px;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.player-art {
+    width: 60px; height: 60px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--cyan);
+    z-index: 2;
+    transition: transform 0.1s;
+}
+
+/* Rotación de la carátula cuando está sonando */
+.player-art.spin-art {
+    animation: spinDisc 3s linear infinite;
+}
+@keyframes spinDisc {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* Información de la canción */
+.player-info {
+    display: flex;
+    flex-direction: column;
+    min-width: 200px;
+}
+
+/* Botón Play/Stop Redondo */
+.quantum-play-btn-circle {
+    background: transparent;
+    border: 2px solid var(--cyan);
+    color: var(--cyan);
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    font-size: 1.2rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    cursor: none;
+}
+
+.quantum-play-btn-circle:hover {
+    background: var(--cyan);
+    color: #000;
+    box-shadow: 0 0 20px var(--cyan);
+    transform: scale(1.1);
+}
+
+/* Responsive para el reproductor */
+@media (max-width: 768px) {
+    .quantum-player-demo, .quantum-player-fixed {
+        width: 90%;
+        padding: 10px;
+    }
+    .player-info { display: none; } /* Ocultar texto en móviles */
+    .quantum-play-btn-circle { width: 40px; height: 40px; font-size: 1rem; }
+    .quantum-title { font-size: 3rem !important; }
+}
+
+/* =========================================
+   QUANTUM GLITCH - ESTILO GLOBAL
+   ========================================= */
+:root {
+    --bg-quantum: #050505;
+    --cyan: #00f0ff;
+    --red: #ff003c;
+    --panel-bg: rgba(255,255,255,0.03);
+    --border-glow: rgba(0, 240, 255, 0.2);
+}
+
+body {
+    background-color: var(--bg-quantum) !important;
+    color: #fff;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+}
+
+/* Cursor personalizado (solo desktop) */
+.quantum-cursor-dot {
+    position: fixed; width: 8px; height: 8px; background: #fff; border-radius: 50%;
+    pointer-events: none; z-index: 99999; transform: translate(-50%, -50%);
+}
+.quantum-cursor-aura {
+    position: fixed; width: 40px; height: 40px; border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 50%; pointer-events: none; z-index: 99998;
+    transform: translate(-50%, -50%); transition: width 0.2s, height 0.2s;
+    mix-blend-mode: exclusion;
+}
+
+/* Navbar */
+.quantum-navbar {
+    background: rgba(5, 5, 5, 0.85) !important;
+    backdrop-filter: blur(15px);
+    border-bottom: 1px solid var(--border-glow);
+}
+.quantum-navbar .nav-link { color: #889 !important; transition: color 0.3s; }
+.quantum-navbar .nav-link:hover, .quantum-navbar .nav-active { color: var(--cyan) !important; }
+
+/* Inputs */
+.quantum-input {
+    background: transparent; border: none; border-bottom: 1px solid rgba(255,255,255,0.2);
+    color: #fff; border-radius: 0; font-family: monospace;
+}
+.quantum-input:focus {
+    background: transparent; border-bottom-color: var(--cyan); box-shadow: none; color: #fff;
+}
+
+/* Botones */
+.quantum-btn {
+    background: transparent; border: 1px solid var(--cyan); color: var(--cyan);
+    padding: 0.6rem 1.5rem; font-family: monospace; font-weight: bold;
+    letter-spacing: 2px; transition: all 0.2s; text-transform: uppercase;
+}
+.quantum-btn:hover { background: var(--cyan); color: #000; box-shadow: 0 0 20px rgba(0,240,255,0.5); }
+
+/* Tarjetas */
+.quantum-card {
+    background: var(--panel-bg); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px; transition: transform 0.3s, border-color 0.3s;
+}
+.quantum-card:hover { border-color: var(--cyan); background: rgba(255,255,255,0.05); }
+
+/* Footer de créditos */
+.quantum-footer {
+    border-top: 1px solid var(--border-glow);
+    background: rgba(5,5,5,0.9);
+    font-family: monospace;
+    font-size: 0.8rem;
+    color: #666;
+    padding: 2rem 0;
+    margin-top: 4rem;
+    text-align: center;
+}
+.quantum-footer a { color: var(--cyan); text-decoration: none; }
+.quantum-footer a:hover { text-decoration: underline; }
+
+/* Reproductor lateral (Offcanvas) mejorado */
+.offcanvas.quantum-offcanvas {
+    background-color: #050505 !important;
+    border-left: 1px solid var(--cyan) !important;
+    width: 400px !important;
+}
+.offcanvas.quantum-offcanvas .offcanvas-header { border-bottom: 1px solid rgba(255,255,255,0.1); }
+.offcanvas.quantum-offcanvas .btn-close { filter: invert(1); }
+
+/* Sliders */
+.custom-range::-webkit-slider-thumb { background: var(--cyan); }
+
+/* ZA WARUDO (Overlay global) */
+body.the-world { filter: invert(1) grayscale(1) contrast(200%); animation: screenShake 0.15s infinite; }
+body.the-world * { animation-play-state: paused !important; transition: none !important; }
+@keyframes screenShake {
+    0% { transform: translate(0,0) rotate(0deg); }
+    25% { transform: translate(3px,-3px) rotate(0.5deg); }
+    50% { transform: translate(-3px,3px) rotate(-0.5deg); }
+    75% { transform: translate(3px,3px) rotate(0deg); }
+    100% { transform: translate(-3px,-3px) rotate(-0.5deg); }
+}
+.zawarudo-overlay {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 99997;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    pointer-events: none; overflow: hidden;
+}
+.zawarudo-glitch {
+    font-family: Impact, sans-serif; font-size: 10rem; color: #fff; letter-spacing: 5px;
+    text-shadow: 6px 0 var(--red), -6px 0 var(--cyan); animation: zawarudoShake 0.1s infinite;
+}
+@keyframes zawarudoShake {
+    0% { transform: translate(0,0) skewX(0); }
+    20% { transform: translate(-15px,10px) skewX(10deg); }
+    40% { transform: translate(15px,-10px) skewX(-10deg); }
+    60% { transform: translate(-10px,-5px) skewX(5deg); }
+    80% { transform: translate(10px,5px) skewX(-5deg); }
+    100% { transform: translate(0,0) skewX(0); }
+}
+.toki-text {
+    font-family: monospace; font-size: 2.5rem; color: var(--cyan);
+    letter-spacing: 20px; margin-top: 20px; animation: pulse 0.3s infinite alternate;
+}
+@keyframes pulse {
+    0% { opacity: 0.5; text-shadow: 0 0 10px var(--cyan); }
+    100% { opacity: 1; text-shadow: 0 0 40px var(--cyan), 0 0 80px var(--cyan); }
+}
+.time-stop-counter {
+    font-family: monospace; font-size: 2rem; color: var(--red);
+    margin-top: 30px; letter-spacing: 5px; text-shadow: 0 0 10px var(--red);
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .quantum-cursor-dot, .quantum-cursor-aura { display: none; }
+    body { cursor: auto; }
+    .zawarudo-glitch { font-size: 4rem; }
+}
+
+/* =========================================
+   QUANTUM PRO PLAYER & LAYOUTS
+   ========================================= */
+
+:root {
+    --cyan: #00f0ff;
+    --cyan-dim: rgba(0, 240, 255, 0.2);
+    --red: #ff003c;
+    --bg-dark: #050505;
+    --panel-glass: rgba(15, 15, 20, 0.7);
+}
+
+body {
+    background-color: var(--bg-dark) !important;
+    color: #fff;
+    font-family: 'Helvetica Neue', Arial, sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+}
+
+/* Cursor (se mantiene) */
+.quantum-cursor-dot {
+    position: fixed; width: 6px; height: 6px; background: #fff; border-radius: 50%;
+    pointer-events: none; z-index: 99999; transform: translate(-50%, -50%);
+}
+.quantum-cursor-aura {
+    position: fixed; width: 36px; height: 36px; border: 1px solid rgba(0, 240, 255, 0.5);
+    border-radius: 50%; pointer-events: none; z-index: 99998;
+    transform: translate(-50%, -50%); transition: width 0.2s, height 0.2s, background 0.2s;
+    mix-blend-mode: exclusion;
+}
+.quantum-cursor-aura.hovering { width: 60px; height: 60px; background: rgba(0, 240, 255, 0.1); }
+
+/* Navbar */
+.quantum-navbar {
+    background: rgba(5, 5, 5, 0.6) !important;
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+.quantum-navbar .nav-link { color: #889 !important; transition: color 0.3s; font-size: 0.85rem; }
+.quantum-navbar .nav-link:hover, .quantum-navbar .nav-active { color: var(--cyan) !important; text-shadow: 0 0 10px var(--cyan-dim); }
+
+/* Textos y Badges */
+.quantum-title { font-size: 4rem; font-weight: 900; line-height: 0.9; letter-spacing: -2px; text-transform: uppercase; }
+.text-stroke { color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,0.6); }
+.quantum-badge {
+    font-family: monospace; font-size: 0.75rem; background: rgba(0, 240, 255, 0.1);
+    padding: 6px 12px; border-left: 2px solid var(--cyan); letter-spacing: 2px; color: var(--cyan);
+}
+
+/* Cards Glassmorphism */
+.quantum-card {
+    background: var(--panel-glass); border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 12px; backdrop-filter: blur(10px); transition: all 0.3s; overflow: hidden;
+}
+.quantum-card:hover { border-color: rgba(0, 240, 255, 0.3); transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0,0,0,0.5); }
+
+/* --- NUEVO MINI REPRODUCTOR FLOTANTE (Esquina) --- */
+.quantum-mini-player {
+    position: fixed; bottom: 25px; right: 25px;
+    width: 320px; height: 80px;
+    background: rgba(10, 10, 12, 0.85); backdrop-filter: blur(20px);
+    border: 1px solid rgba(0, 240, 255, 0.3); border-radius: 16px;
+    display: flex; align-items: center; padding: 10px; gap: 15px;
+    z-index: 1050; box-shadow: 0 10px 40px rgba(0,0,0,0.8);
+    transform: translateY(150%); transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+.quantum-mini-player.show { transform: translateY(0); }
+.mini-cover { width: 60px; height: 60px; border-radius: 8px; object-fit: cover; border: 1px solid rgba(255,255,255,0.1); }
+.mini-info { flex-grow: 1; overflow: hidden; }
+.mini-title { font-size: 0.9rem; font-weight: bold; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 2px; }
+.mini-artist { font-size: 0.75rem; color: var(--cyan); font-family: monospace; }
+.mini-controls { display: flex; gap: 10px; align-items: center; }
+.btn-mini { background: none; border: none; color: #fff; font-size: 1.2rem; cursor: none; transition: color 0.2s; }
+.btn-mini:hover { color: var(--cyan); }
+
+/* --- OFFCANVAS PRO (Reproductor Lateral) --- */
+.quantum-offcanvas {
+    background: #08080a !important; border-left: 1px solid var(--cyan-dim) !important; width: 420px !important;
+}
+.quantum-offcanvas .offcanvas-header { border-bottom: 1px solid rgba(255,255,255,0.05); padding: 1.5rem; }
+.quantum-offcanvas .offcanvas-body { padding: 0; display: flex; flex-direction: column; height: 100%; overflow: hidden; }
+
+/* Visualizador Canvas */
+.visualizer-container {
+    position: relative; width: 100%; height: 300px; background: #000;
+    display: flex; align-items: center; justify-content: center;
+    border-bottom: 1px solid rgba(255,255,255,0.05); overflow: hidden;
+}
+.visualizer-canvas-full { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
+.offcanvas-cover {
+    width: 180px; height: 180px; border-radius: 50%; object-fit: cover;
+    z-index: 2; border: 4px solid #08080a; box-shadow: 0 0 30px rgba(0,0,0,0.8);
+    animation: spinSlow 10s linear infinite; animation-play-state: paused;
+}
+.offcanvas-cover.playing { animation-play-state: running; }
+@keyframes spinSlow { 100% { transform: rotate(360deg); } }
+
+/* Controles Pro */
+.player-controls-pro { padding: 25px; flex-grow: 1; overflow-y: auto; display: flex; flex-direction: column; }
+.progress-container { margin-bottom: 20px; }
+.time-labels { display: flex; justify-content: space-between; font-family: monospace; font-size: 0.8rem; color: #666; margin-top: 5px; }
+
+/* Sliders Pro */
+input[type=range].pro-range {
+    -webkit-appearance: none; width: 100%; background: transparent; height: 6px;
+    border-radius: 3px; outline: none; cursor: none;
+    background: linear-gradient(to right, var(--cyan) 0%, var(--cyan) var(--progress, 0%), #222 var(--progress, 0%), #222 100%);
+}
+input[type=range].pro-range::-webkit-slider-thumb {
+    -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%;
+    background: #fff; box-shadow: 0 0 10px var(--cyan); cursor: none; transition: transform 0.1s;
+}
+input[type=range].pro-range::-webkit-slider-thumb:hover { transform: scale(1.3); }
+
+/* Botones de Acción */
+.action-buttons { display: flex; justify-content: center; align-items: center; gap: 20px; margin-bottom: 20px; }
+.btn-action { background: none; border: none; color: #888; font-size: 1.5rem; transition: all 0.2s; cursor: none; }
+.btn-action:hover { color: #fff; transform: scale(1.1); }
+.btn-action.active { color: var(--cyan); text-shadow: 0 0 10px var(--cyan); }
+.btn-play-main {
+    width: 60px; height: 60px; border-radius: 50%; background: var(--cyan); color: #000;
+    border: none; font-size: 1.5rem; display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s; cursor: none; box-shadow: 0 0 20px var(--cyan-dim);
+}
+.btn-play-main:hover { transform: scale(1.05); box-shadow: 0 0 30px var(--cyan); }
+
+/* Cola de Reproducción */
+.queue-section { border-top: 1px solid rgba(255,255,255,0.05); padding-top: 15px; flex-grow: 1; display: flex; flex-direction: column; }
+.queue-header { display: flex; justify-content: space-between; font-family: monospace; font-size: 0.8rem; color: #666; margin-bottom: 10px; }
+.queue-list { overflow-y: auto; flex-grow: 1; max-height: 250px; }
+.queue-item {
+    display: flex; align-items: center; gap: 10px; padding: 8px; border-radius: 6px;
+    transition: background 0.2s; cursor: none;
+}
+.queue-item:hover { background: rgba(255,255,255,0.05); }
+.queue-item.active { background: rgba(0, 240, 255, 0.1); border-left: 2px solid var(--cyan); }
+.queue-img { width: 40px; height: 40px; border-radius: 4px; object-fit: cover; }
+.queue-info { flex-grow: 1; overflow: hidden; }
+.queue-title { font-size: 0.85rem; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.queue-artist { font-size: 0.7rem; color: #666; font-family: monospace; }
+
+/* Footer */
+.quantum-footer {
+    border-top: 1px solid rgba(255,255,255,0.05); padding: 2rem 0; margin-top: auto;
+    font-family: monospace; font-size: 0.8rem; color: #555; text-align: center;
+}
+.quantum-footer a { color: var(--cyan); text-decoration: none; }
+
+/* ZA WARUDO (Mantenido) */
+body.the-world { filter: invert(1) grayscale(1) contrast(200%); animation: screenShake 0.15s infinite; }
+body.the-world * { animation-play-state: paused !important; }
+@keyframes screenShake { 0%,100% { transform: translate(0,0); } 25% { transform: translate(3px,-3px); } 50% { transform: translate(-3px,3px); } 75% { transform: translate(3px,3px); } }
+.zawarudo-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); z-index: 99997; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
+.zawarudo-glitch { font-family: Impact, sans-serif; font-size: 10rem; color: #fff; letter-spacing: 5px; text-shadow: 6px 0 var(--red), -6px 0 var(--cyan); animation: zawarudoShake 0.1s infinite; }
+@keyframes zawarudoShake { 0% { transform: translate(0,0) skewX(0); } 50% { transform: translate(15px,-10px) skewX(-10deg); } 100% { transform: translate(0,0) skewX(0); } }
+.toki-text { font-family: monospace; font-size: 2.5rem; color: var(--cyan); letter-spacing: 20px; margin-top: 20px; animation: pulse 0.3s infinite alternate; }
+@keyframes pulse { 0% { opacity: 0.5; } 100% { opacity: 1; text-shadow: 0 0 40px var(--cyan); } }
+
+*, *::before, *::after {
+    cursor: none !important;
+}
+
+.quantum-cursor-aura.hovering {
+    width: 60px !important;
+    height: 60px !important;
+    background: rgba(0, 240, 255, 0.1) !important;
+    border-color: var(--cyan) !important;
+    backdrop-filter: blur(2px);
+}

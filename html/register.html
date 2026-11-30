@@ -1,88 +1,100 @@
-
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-        <link rel="icon" type="image/png" href="../img/LogoHourtz.png">
-        <title>
-            Hourtz
-        </title>
-            
-            <link 
-                href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css"
-                    rel="stylesheet">
-            <link rel="stylesheet" href="../css/estilos.css">
+    <link rel="icon" type="image/png" href="../img/LogoHourtz.png">
+    <title>Hourtz — Registro</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="../css/estilos.css">
 </head>
+<body class="d-flex flex-column min-vh-100" x-data="registerApp()" x-init="init()">
 
-<body>
- <nav class="navbar navbar-expand-lg navbar-dark" >
+    <!-- Cursor Personalizado -->
+    <div class="quantum-cursor-dot" :style="`left: ${mouse.x}px; top: ${mouse.y}px;`"></div>
+    <div class="quantum-cursor-aura" :style="`left: ${mouse.x}px; top: ${mouse.y}px;`"></div>
+
+    <nav class="navbar navbar-expand-lg navbar-dark quantum-navbar">
         <div class="container-fluid">
-
-            <a class="navbar-brand" href="index_notLogged.html">
-                Hz
-            </a>
-
-                </ul>
-            </div>
+            <a class="navbar-brand fw-bolder text-white" href="index_notLogged.html" style="font-size: 2rem; letter-spacing: -2px;">Hz</a>
         </div>
     </nav>
-    <br> 
 
-<div class="d-flex justify-content-center w-100">
-        <div id="register" class="register card " style="width: 450px;">  
-                <h2 class="card-title text-center"> Creando cuenta </h2> 
-
-            <form onsubmit="mostrarAlertaregister(event)">
-                <label for="nombre" class="card-text" > Nombre y apellido: </label>  
-                <input class="form-control" type="text" id="nombre" minlength="3" maxlength="50" required> <br>
-                <label for="user" class="card-text"> Usuario: </label> 
-                <input class="form-control" type="text" id="user" minlength="3" maxlength="14" required> <br>
-                <label for="email" class="card-text"> Correo: </label> 
-                <input class="form-control" type="email" id="email" placeholder="abcde@gmail.com " pattern=".+@gmail\.com" required> <br> 
-                <label for="telefono"> Teléfono: </label> 
-                <input class="form-control" type="tel" id="telefono" placeholder="Ejemplo:(+56) 92345678"pattern="[0-9]{9}" required> <br>
-                <label for="password"> Contraseña (mínimo 8 caracteres): </label> 
-                <input class="form-control" type="password" id ="contraseña" required minlength="8"> <br> 
-                <label for="contraseñaC"> Confirmar contraseña: </label> 
-                <input class="form-control" type="password" id="contraseñaC" required>   
-                <p id="alerta"></p>
-                <button type="submit" class="btn btn-dark" id="Registro">Registro</button>  
-                <p> Ya tienes cuenta? <a href="login.html" style="color: rgb(226, 244, 249);"> Inicia sesión </a> </p>
+    <main class="container flex-grow-1 d-flex align-items-center justify-content-center py-5">
+        <div class="quantum-card p-5 w-100" style="max-width: 550px;">
+            <h2 class="text-center mb-4 font-monospace text-cyan">CREANDO CUENTA</h2>
+            <form @submit.prevent="register($event)">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <label class="form-label font-monospace small text-secondary">NOMBRE Y APELLIDO</label>
+                        <input type="text" id="nombre" class="form-control quantum-input" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label font-monospace small text-secondary">USUARIO</label>
+                        <input type="text" id="user" class="form-control quantum-input" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label font-monospace small text-secondary">TELÉFONO</label>
+                        <input type="tel" id="telefono" class="form-control quantum-input">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label font-monospace small text-secondary">CORREO</label>
+                        <input type="email" id="email" class="form-control quantum-input" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label font-monospace small text-secondary">CONTRASEÑA</label>
+                        <input type="password" id="contraseña" class="form-control quantum-input" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label font-monospace small text-secondary">CONFIRMAR CONTRASEÑA</label>
+                        <input type="password" id="contraseñaC" class="form-control quantum-input" required>
+                        <div id="alerta" class="text-danger small mt-1"></div>
+                    </div>
+                </div>
+                <button type="submit" id="Registro" class="quantum-btn w-100 mt-4">REGISTRARSE</button>
+                <p class="text-center small text-secondary font-monospace mt-3 mb-0">
+                    ¿Ya tienes cuenta? <a href="login.html" class="text-cyan text-decoration-none">Inicia sesión</a>
+                </p>
             </form>
+        </div>
+    </main>
 
-            <div class="toast-container position-fixed bottom-0 end-0 p-3">
-  <div id="alertaExitoregister" class="toast text-bg-success" role="alert">
-    <div class="toast-header">
-      <strong class="me-auto">¡Cuenta creada!</strong>
-      <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
-    </div>
-    <div class="toast-body">
-      Registro exitoso. Redirigiendo a tu perfil...
-    </div>
-  </div>
-</div>
-    </div> 
-</div>
+    <footer class="quantum-footer">
+        <p class="mb-1">© 2026 Hourtz — Desarrollado por Rafael Garrido, Alberto Arriagada y Nicolás Zambrano.</p>
+        <p class="mb-0">Proyecto de Desarrollo Web · <a href="https://github.com/n1kog0d/ProyectoDesarrolloWeb-" target="_blank">Repositorio GitHub</a></p>
+    </footer>
 
-    <script 
-        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js">
+    <script>
+        function registerApp() {
+            return {
+                mouse: { x: -100, y: -100 },
+                init() {
+                    window.addEventListener('mousemove', (e) => { 
+                        this.mouse.x = e.clientX; 
+                        this.mouse.y = e.clientY; 
+                    });
+
+                    // Al final de tu función init()
+document.querySelectorAll('a, button, input, textarea, select').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+        document.querySelector('.quantum-cursor-aura').classList.add('hovering');
+    });
+    el.addEventListener('mouseleave', () => {
+        document.querySelector('.quantum-cursor-aura').classList.remove('hovering');
+    });
+});
+                },
+                async register(event) {
+                    const exito = await mostrarAlertaregister(event);
+                    if (exito) {
+                        window.location.href = 'Index_logged.html';
+                    }
+                }
+            };
+        }
     </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
     <script src="../javascript/funciones.js"></script>
-
- <div class="toast-container position-fixed bottom-0 end-0 p-3">
-  <div id="alertaExitoregister" class="toast text-bg-success" role="alert" aria-live="assertive" aria-atomic="true">
-    <div class="toast-header">
-      <strong class="me-auto">¡Éxito!</strong>
-      <button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
-    </div>
-    <div class="toast-body">
-      Cuenta registrada correctamente. Redirigiendo...
-    </div>
-  </div>
-</div>
 </body>
 </html>
