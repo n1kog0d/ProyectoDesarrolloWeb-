@@ -25,28 +25,20 @@ En esta segunda etapa, el proyecto separa los datos estáticos en archivos JSON 
   ```
   Se utiliza definiendo funciones de componente (`catalogoApp()`, `homeApp()`, `perfilApp()`) vinculadas con `x-data` y `x-init="init()"` en la etiqueta `<body>`.
 
-## 5. Estructura General de Carpetas
-'''json
+### Estructura de carpetas
+```text
 ProyectoDesarrolloWeb-/
-├── audios/                 # Pistas de audio (.mp3) utilizadas por el catálogo y el reproductor
-├── css/
-│   └── estilos.css         # Hoja de estilos principal y variables de paleta de colores (:root)
-├── html/
-│   ├── index_notLogged.html # Página de bienvenida pública (sin sesión iniciada)
-│   ├── Index_logged.html    # Panel principal interactivo estilo Spotify + Reproductor lateral (Alpine.js)
-│   ├── catalogo.html        # Catálogo interactivo de géneros musicales con filtro en vivo (Alpine.js)
-│   ├── perfil.html          # Vista de perfil de usuario y formulario modal reactivo (Alpine.js)
-│   ├── playlist.html        # Gestión de playlists del usuario (crear, ver, agregar/quitar canciones)
-│   ├── login.html           # Formulario de inicio de sesión simulado
-│   └── register.html        # Formulario de registro de nuevas cuentas locales
-├── img/                    # Portadas de canciones, artistas, avatares e íconos (.jpg, .png, .webp)
-├── javascript/
-│   └── funciones.js        # Lógica compartida de sesión, almacenamiento local y utilidades
-├── Json/
-│   ├── datos.json          # Catálogo estático de canciones y géneros musicales
-│   └── users.json          # Usuarios de prueba predefinidos con sus preferencias y playlists
-└── README.md               # Documentación del proyecto
-'''
+├── backend/                 # Servidor Express
+│   ├── controllers/         # Lógica de rutas (authController.js)
+│   ├── middleware/          # Verificación de JWT (authMiddleware.js)
+│   ├── models/              # Esquema de MongoDB (User.js)
+│   ├── routes/              # Definición de endpoints (authRoutes.js)
+│   ├── server.js            # Punto de entrada de Express
+│   └── .env                 # Variables de entorno (No incluido en el repo)
+├── css/                     # Estilos globales
+├── html/                    # Vistas (index, catalogo, login, etc.)
+├── javascript/              # Lógica frontend (funciones.js)
+└── Json/                    # Archivos estáticos (datos.json)
 
 ## 6. Funcionalidades Agregadas en la Tarea 2
 1. **Catálogo Reactivo con Alpine.js (`catalogo.html`):** Carga asincrónica de los 12 géneros musicales desde `Json/datos.json` con `fetch()`, renderizado dinámico con `x-for` y `:key`, filtrado instantáneo con `x-model="busqueda"`, reproducción de audio reactiva y manejo visual de estados de carga (`cargando`), error (`error`) y búsqueda sin resultados.
