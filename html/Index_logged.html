@@ -393,7 +393,45 @@
                                 </div>
                             </template>
                         </div>
+
+                        <div class="list-group position-absolute w-100 shadow" style="top: 100%; z-index: 1050; background: #08080a; border: 1px solid var(--cyan); max-height: 400px; overflow-y: auto;" x-show="busquedaNav.trim().length > 0"></div>
                     </div>
+                    <div class="px-2 py-1 bg-dark text-secondary font-monospace" style="font-size: 0.7rem;" x-show="resultadosNav.length > 0">CANCIONES</div>
+                        <template x-for="c in resultadosNav" :key="c.id">
+                            <div class="list-group-item bg-transparent text-light border-bottom border-secondary d-flex align-items-center gap-2">
+                                <img :src="c.imagen" class="rounded" style="width: 30px; height: 30px; object-fit: cover;">
+                                <div class="flex-grow-1 overflow-hidden">
+                                    <div class="fw-bold small text-cyan text-truncate" x-text="c.titulo"></div>
+                                </div>
+                                <button class="btn btn-sm btn-outline-info py-0" @click="reproducirCancion(c, true); busquedaNav = ''">▶</button>
+                            </div>
+                        </template>
+
+
+                    </div>
+                </form>
+
+                 </template>
+
+                        <!-- Sección Usuarios -->
+                        <div class="px-2 py-1 bg-dark text-secondary font-monospace border-top border-secondary" style="font-size: 0.7rem;" x-show="usuariosEncontrados.length > 0">USUARIOS</div>
+                        <template x-for="u in usuariosEncontrados" :key="u._id">
+                            <div class="list-group-item bg-transparent text-light border-bottom border-secondary d-flex align-items-center justify-content-between">
+                                <div class="d-flex align-items-center gap-2">
+                                    <img :src="u.avatar || '../img/usuario-sin-foto.jpg'" class="rounded-circle" style="width: 30px; height: 30px; object-fit: cover;">
+                                    <div class="text-truncate" style="max-width: 150px;">
+                                        <div class="fw-bold small text-white" x-text="u.nombre"></div>
+                                        <div class="text-secondary" style="font-size: 0.7rem;" x-text="'@' + u.usuario"></div>
+                                    </div>
+                                </div>
+                                <button class="btn btn-sm btn-outline-success py-0" @click="seguir(u._id)">Seguir</button>
+                            </div>
+                        </template>
+
+                        <!-- Si no hay nada -->
+                        <div class="p-2 text-center text-secondary small" x-show="resultadosNav.length === 0 && usuariosEncontrados.length === 0">
+                            Sin resultados...
+                        </div>
                     </div>
                 </form>
                 
@@ -874,6 +912,7 @@ document.querySelectorAll('a, button, input, textarea, select').forEach(el => {
 });
                 },
 
+
                 initStarryBackground() {
                     const bg = document.getElementById('starryBg');
                     for (let i = 0; i < 150; i++) {
@@ -903,6 +942,35 @@ document.querySelectorAll('a, button, input, textarea, select').forEach(el => {
                         requestAnimationFrame(moveNyan);
                     };
                     moveNyan();
+                },
+
+                async buscarUsuarios(q) {
+                    if (q.length < 2) { this.usuariosEncontrados = []; return; }
+                    const token = sessionStorage.getItem('token'); // Asegúrate de guardar el token aquí en el login
+                    if (!token) return;
+                    
+                    try {
+                        const res = await fetch(`/api/auth/usuarios?q=${q}`, {
+                            headers: { "Authorization": `Bearer ${token}` }
+                        });
+                        if (res.ok) {
+                            this.usuariosEncontrados = await res.json();
+                        }
+                    } catch(e) { console.error('Error buscando usuarios', e); }
+                },
+
+                async seguir(id) {
+                    const token = sessionStorage.getItem('token');
+                    try {
+                        const res = await fetch(`/api/auth/seguir/${id}`, {
+                            method: 'POST',
+                            headers: { "Authorization": `Bearer ${token}` }
+                        });
+                        if (res.ok) {
+                            alert('Usuario seguido/dejado de seguir');
+                            this.buscarUsuarios(this.busquedaNav);
+                        }
+                    } catch(e) { console.error(e); }
                 },
 
                 initDragToScroll() {
