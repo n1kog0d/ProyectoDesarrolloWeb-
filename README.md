@@ -39,6 +39,7 @@ ProyectoDesarrolloWeb-/
 ├── html/                    # Vistas (index, catalogo, login, etc.)
 ├── javascript/              # Lógica frontend (funciones.js)
 └── Json/                    # Archivos estáticos (datos.json)
+```
 
 ## 6. Funcionalidades Agregadas en la Tarea 2
 1. **Catálogo Reactivo con Alpine.js (`catalogo.html`):** Carga asincrónica de los 12 géneros musicales desde `Json/datos.json` con `fetch()`, renderizado dinámico con `x-for` y `:key`, filtrado instantáneo con `x-model="busqueda"`, reproducción de audio reactiva y manejo visual de estados de carga (`cargando`), error (`error`) y búsqueda sin resultados.
@@ -76,7 +77,6 @@ Los datos de prueba principales se encuentran en `Json/datos.json`, estructurado
     }
   ]
 }
-```
 Adicionalmente, `Json/users.json` almacena usuarios de prueba para demostrar la carga de perfiles y playlists preexistentes.
 
 ## 9. Instrucciones de Prueba
