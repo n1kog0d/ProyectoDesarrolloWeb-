@@ -15,11 +15,11 @@
 **Hourtz** es una aplicación web frontend interactiva orientada al descubrimiento y reproducción de música en línea. Permite a los usuarios explorar un catálogo de géneros y canciones, escuchar pistas de audio directamente en el navegador, armar una cola de reproducción interactiva en un reproductor lateral deslizante, gestionar playlists personalizadas y editar su perfil de usuario.
 En esta segunda etapa, el proyecto separa los datos estáticos en archivos JSON (`datos.json` y `users.json`), los carga asincrónicamente mediante `fetch()` e incorpora **Alpine.js** para gestionar de forma reactiva el estado de la interfaz, los listados dinámicos, el filtrado en tiempo real, la visualización condicional y la validación de formularios sin recargar la página.
 
-## 4. Tecnologías Utilizadas y Forma de Incorporar Alpine.js
-* **HTML5:** Estructura semántica de las vistas y directivas declarativas de Alpine.js.
-* **CSS3 y Bootstrap 5.3.8:** Diseño visual con variables CSS personalizadas (`:root`), sistema de grillas responsivo, modales (`Modal`), alertas (`Toast`) y panel lateral deslizante (`Offcanvas`).
-* **JavaScript (ES6+):** Consumo de datos mediante `fetch()`, API `Audio` de HTML5, y capa central de sesión/persistencia local en `javascript/funciones.js`.
-* **Alpine.js 3.14.1:** Incorporado mediante CDN en las páginas HTML con el atributo `defer`:
+La aplicación está construida bajo una arquitectura Cliente-Servidor:
+*   **Frontend:** HTML, CSS, JavaScript (Vanilla y Alpine.js). Servido mediante **Nginx**.
+*   **Backend:** Node.js con Express. Administrado por **PM2**.
+*   **Base de Datos:** MongoDB (local en la instancia EC2).
+*   **Autenticación:** JSON Web Tokens (JWT) y encriptación de contraseñas con Bcrypt.
   ```html
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
   ```
