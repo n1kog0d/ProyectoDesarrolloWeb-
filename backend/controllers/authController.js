@@ -116,3 +116,58 @@ exports.guardarPlaylists = async (req, res) => {
     res.status(500).json({ mensaje: 'Error al guardar playlists', error: error.message });
   }
 };
+
+// GET /api/auth/usuarios
+exports.buscarUsuarios = async (req, res) => {
+  const { q } = req.query;
+  if (!q) return res.json([]);
+  try {
+    const usuarios = await User.find({
+      $or: [
+        { nombre: { $regex: q, $options: 'i' } },
+        { usuario: { $regex: q, $options: 'i' } }
+      ],
+      _id: { $ne: req.user.id } // No buscarse a sí mismo
+    }).select('nombre usuario avatar seguidores').limit(5);
+
+    res.json(usuarios);
+  } catch (error) {
+    res.status(500).json({ mensaje: 'Error al buscar usuarios' });
+  }
+};
+
+// POST /api/auth/seguir/:id
+exports.seguirUsuario = async (req, res) => {
+  try {
+    const idASeguir = req.params.id;
+    const idActual = req.user.id;
+
+    if (idASeguir === idActual) return res.status(400).json({ mensaje: 'No puedes seguirte a ti mismo' });
+
+    const usuarioActual = await User.findById(idActual);
+    const usuarioDestino = await User.findById(idASeguir);
+
+    if (!usuarioDestino) return res.status(404).json({ mensaje: 'Usuario no encontrado' });
+
+    const yaLoSigue = usuarioActual.seguidos.includes(idASeguir);
+
+    if (yaLoSigue) {
+      // Dejar de seguir
+      usuarioActual.seguidos.pull(idASeguir);
+      usuarioDestino.seguidores.pull(idActual);
+    } else {
+      // Seguir
+      usuarioActual.seguidos.push(idASeguir);
+      usuarioDestino.seguidores.push(idActual);
+    }
+
+    await usuarioActual.save();
+    await usuarioDestino.save();
+
+    res.json({ siguiendo: !yaLoSigue });
+  } catch (error) {
+    res.status(500).json({ mensaje: 'Error al seguir' });
+  }
+};
+
+
