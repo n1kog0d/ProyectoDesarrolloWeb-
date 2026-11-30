@@ -20,3 +20,8 @@ router.put("/perfil", protect, actualizarPerfil);
 router.put("/playlists", protect, guardarPlaylists);
 
 module.exports = router;
+
+const { registro, login, obtenerPerfil, actualizarPerfil, guardarPlaylists, buscarUsuarios, seguirUsuario } = require("../controllers/authController");
+
+router.get("/usuarios", protect, buscarUsuarios);
+router.post("/seguir/:id", protect, seguirUsuario);
