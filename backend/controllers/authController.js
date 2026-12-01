@@ -158,3 +158,20 @@ exports.seguirUsuario = async (req, res) => {
     res.status(500).json({ mensaje: 'Error al seguir', error: error.message });
   }
 };
+
+// GET /api/auth/perfil/:id
+exports.obtenerPerfilPorId = async (req, res) => {
+  try {
+    // Buscamos al usuario por el ID que viene en la URL
+    const usuario = await User.findById(req.params.id)
+      .select('-password')
+      .populate('seguidores', 'nombre usuario avatar')
+      .populate('seguidos', 'nombre usuario avatar');
+
+    if (!usuario) return res.status(404).json({ mensaje: 'Usuario no encontrado' });
+
+    res.json(usuario);
+  } catch (error) {
+    res.status(500).json({ mensaje: 'Error al obtener perfil público', error: error.message });
+  }
+};

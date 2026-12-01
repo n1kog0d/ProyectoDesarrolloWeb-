@@ -27,3 +27,7 @@ router.get("/usuarios", protect, buscarUsuarios);
 router.post("/seguir/:id", protect, seguirUsuario);
 
 module.exports = router;
+
+const { ..., obtenerPerfilPorId } = require("../controllers/authController");
+// ...
+router.get("/perfil/:id", protect, obtenerPerfilPorId);
