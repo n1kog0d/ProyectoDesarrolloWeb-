@@ -4,97 +4,190 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="../img/LogoHourtz.png">
-    <title>Hourtz — Registro</title>
+    <title>Hourtz — Registrarse</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="../css/estilos.css">
+    <script>
+        (function() {
+            const token = sessionStorage.getItem('token');
+            const usuario = sessionStorage.getItem('usuarioActivo');
+            if (token && usuario) {
+                window.location.replace('index_logged.html');
+            }
+        })();
+    </script>
+    <style>
+        [x-cloak] { display: none !important; }
+        *, *::before, *::after { cursor: none !important; }
+        body, html { overflow-x: hidden; background-color: #050505; }
+
+        /* Cursor Personalizado (Sincronizado con funciones.js) */
+        .quantum-cursor-dot { 
+            position: fixed; left: 0; top: 0; 
+            width: 8px; height: 8px; background: #fff; 
+            border-radius: 50%; pointer-events: none; z-index: 99999; 
+            will-change: transform;
+        }
+        .quantum-cursor-aura { 
+            position: fixed; left: 0; top: 0; 
+            width: 40px; height: 40px; border: 1px solid rgba(0, 240, 255, 0.5); 
+            border-radius: 50%; pointer-events: none; z-index: 99998; 
+            transition: width 0.2s, height 0.2s, background 0.2s; 
+            will-change: transform;
+        }
+        .quantum-cursor-aura.hovering {
+            width: 60px; height: 60px; background: rgba(0, 240, 255, 0.1); border-color: var(--cyan);
+        }
+
+        @media (max-width: 991px) {
+            .quantum-cursor-dot, .quantum-cursor-aura { display: none !important; }
+            *, *::before, *::after { cursor: auto !important; }
+        }
+    </style>
 </head>
-<body class="d-flex flex-column min-vh-100" x-data="registerApp()" x-init="init()">
+<body x-data="registerApp()" x-init="init()" class="d-flex flex-column min-vh-100">
 
-    <!-- Cursor Personalizado -->
-    <div class="quantum-cursor-dot" :style="`left: ${mouse.x}px; top: ${mouse.y}px;`"></div>
-    <div class="quantum-cursor-aura" :style="`left: ${mouse.x}px; top: ${mouse.y}px;`"></div>
+    <canvas id="spaceCanvas" style="position:fixed; inset:0; z-index:-1; pointer-events:none;"></canvas>
+    <div class="quantum-cursor-dot"></div>
+    <div class="quantum-cursor-aura"></div>
 
-    <nav class="navbar navbar-expand-lg navbar-dark quantum-navbar">
+    <!-- NAVBAR -->
+    <nav class="navbar navbar-expand-lg navbar-dark quantum-navbar sticky-top position-relative z-3">
         <div class="container-fluid">
             <a class="navbar-brand fw-bolder text-white" href="index_notLogged.html" style="font-size: 2rem; letter-spacing: -2px;">Hz</a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto fw-bold text-uppercase gap-3 font-monospace align-items-lg-center mt-3 mt-lg-0" style="font-size: 0.85rem;">
+                    <li class="nav-item"><a class="nav-link text-white" href="index_notLogged.html">Inicio</a></li>
+                    <li class="nav-item"><a class="nav-link text-white" href="login.html">Iniciar sesión</a></li>
+                    <li class="nav-item"><a class="quantum-btn btn-sm" href="register.html">Registrarse</a></li>
+                </ul>
+            </div>
         </div>
     </nav>
 
-    <main class="container flex-grow-1 d-flex align-items-center justify-content-center py-5">
-        <div class="quantum-card p-5 w-100" style="max-width: 550px;">
-            <h2 class="text-center mb-4 font-monospace text-cyan">CREANDO CUENTA</h2>
-            <form @submit.prevent="register($event)">
-                <div class="row g-3">
-                    <div class="col-12">
-                        <label class="form-label font-monospace small text-secondary">NOMBRE Y APELLIDO</label>
-                        <input type="text" id="nombre" class="form-control quantum-input" required>
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label font-monospace small text-secondary">USUARIO</label>
-                        <input type="text" id="user" class="form-control quantum-input" required>
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label font-monospace small text-secondary">TELÉFONO</label>
-                        <input type="tel" id="telefono" class="form-control quantum-input">
-                    </div>
-                    <div class="col-12">
-                        <label class="form-label font-monospace small text-secondary">CORREO</label>
-                        <input type="email" id="email" class="form-control quantum-input" required>
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label font-monospace small text-secondary">CONTRASEÑA</label>
-                        <input type="password" id="contraseña" class="form-control quantum-input" required>
-                    </div>
-                    <div class="col-md-6">
-                        <label class="form-label font-monospace small text-secondary">CONFIRMAR CONTRASEÑA</label>
-                        <input type="password" id="contraseñaC" class="form-control quantum-input" required>
-                        <div id="alerta" class="text-danger small mt-1"></div>
-                    </div>
+    <!-- FORMULARIO DE REGISTRO -->
+    <main class="container py-5 flex-grow-1 d-flex align-items-center justify-content-center position-relative z-2">
+        <div class="quantum-card p-4 p-md-5 w-100" style="max-width: 480px;">
+            <div class="text-center mb-4">
+                <span class="quantum-badge mb-2">SYS.AUTH // REGISTER</span>
+                <h2 class="fw-bolder text-white mb-1">CREAR FRECUENCIA</h2>
+                <p class="text-secondary font-monospace small mb-0">Registra un nuevo nodo en la matriz Hourtz</p>
+            </div>
+
+            <div class="alert alert-danger font-monospace small py-2" x-show="error" x-text="error" x-cloak></div>
+
+            <form @submit.prevent="enviar()">
+                <div class="mb-3">
+                    <label class="form-label text-secondary font-monospace small">NOMBRE VISIBLE</label>
+                    <input type="text" class="form-control quantum-input" placeholder="Ej: Pedro Piedra" x-model="form.nombre" required>
                 </div>
-                <button type="submit" id="Registro" class="quantum-btn w-100 mt-4">REGISTRARSE</button>
-                <p class="text-center small text-secondary font-monospace mt-3 mb-0">
-                    ¿Ya tienes cuenta? <a href="login.html" class="text-cyan text-decoration-none">Inicia sesión</a>
-                </p>
+
+                <div class="mb-3">
+                    <label class="form-label text-secondary font-monospace small">NOMBRE DE USUARIO</label>
+                    <input type="text" class="form-control quantum-input" placeholder="ej_usuario" x-model="form.usuario" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label text-secondary font-monospace small">CORREO ELECTRÓNICO</label>
+                    <input type="email" class="form-control quantum-input" placeholder="usuario@mail.com" x-model="form.correo" required>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label text-secondary font-monospace small">CONTRASEÑA</label>
+                    <input type="password" class="form-control quantum-input" placeholder="Mínimo 6 caracteres" x-model="form.contrasena" minlength="6" required>
+                </div>
+
+                <button type="submit" class="quantum-btn w-100" :disabled="cargando">
+                    <span x-show="!cargando">CREAR CUENTA</span>
+                    <span x-show="cargando" x-cloak>REGISTRANDO...</span>
+                </button>
             </form>
+
+            <div class="text-center mt-4 pt-3 border-top border-secondary border-opacity-25">
+                <span class="text-secondary font-monospace small">¿Ya tienes cuenta?</span>
+                <a href="login.html" class="text-cyan font-monospace small text-decoration-none fw-bold ms-1">Inicia sesión</a>
+            </div>
         </div>
     </main>
 
-    <footer class="quantum-footer">
-        <p class="mb-1">© 2026 Hourtz — Desarrollado por Rafael Garrido, Alberto Arriagada y Nicolás Zambrano.</p>
-        <p class="mb-0">Proyecto de Desarrollo Web · <a href="https://github.com/n1kog0d/ProyectoDesarrolloWeb-" target="_blank">Repositorio GitHub</a></p>
+    <!-- FOOTER -->
+    <footer class="quantum-footer position-relative z-3 mt-auto">
+        <p class="mb-1 px-2">© 2026 Hourtz — Desarrollado por Rafael Garrido, Alberto Arriagada y Nicolás Zambrano.</p>
+        <p class="mb-0 px-2">Proyecto de Desarrollo Web · <a href="https://github.com/n1kog0d/ProyectoDesarrolloWeb-" target="_blank">Repositorio GitHub</a></p>
     </footer>
 
     <script>
         function registerApp() {
             return {
-                mouse: { x: -100, y: -100 },
-                init() {
-                    window.addEventListener('mousemove', (e) => { 
-                        this.mouse.x = e.clientX; 
-                        this.mouse.y = e.clientY; 
-                    });
+                form: { nombre: '', usuario: '', correo: '', contrasena: '' },
+                cargando: false,
+                error: '',
 
-                    // Al final de tu función init()
-document.querySelectorAll('a, button, input, textarea, select').forEach(el => {
-    el.addEventListener('mouseenter', () => {
-        document.querySelector('.quantum-cursor-aura').classList.add('hovering');
-    });
-    el.addEventListener('mouseleave', () => {
-        document.querySelector('.quantum-cursor-aura').classList.remove('hovering');
-    });
-});
+                init() {
+                    this.initSpaceCanvas();
                 },
-                async register(event) {
-                    const exito = await mostrarAlertaregister(event);
-                    if (exito) {
-                        window.location.href = 'Index_logged.html';
+
+                async enviar() {
+                    this.error = '';
+                    this.cargando = true;
+                    const res = await registrarUsuario(this.form);
+                    if (res.ok) {
+                        if (!sessionStorage.getItem('token')) {
+                            window.location.replace('login.html');
+                        }
+                    } else {
+                        this.error = res.mensaje;
+                        this.cargando = false;
                     }
+                },
+
+                initSpaceCanvas() {
+                    const canvas = document.getElementById('spaceCanvas');
+                    if (!canvas) return;
+                    const ctx = canvas.getContext('2d');
+                    let p = [];
+                    const r = () => { canvas.width = innerWidth; canvas.height = innerHeight; };
+                    window.addEventListener('resize', r);
+                    r();
+
+                    class P {
+                        constructor() {
+                            this.x = Math.random() * canvas.width;
+                            this.y = Math.random() * canvas.height;
+                            this.vx = (Math.random() - 0.5) * 0.3;
+                            this.vy = (Math.random() - 0.5) * 0.3;
+                        }
+                        u() {
+                            this.x += this.vx;
+                            this.y += this.vy;
+                            if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                            if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+                        }
+                        d() {
+                            ctx.fillStyle = 'rgba(0, 240, 255, 0.15)';
+                            ctx.beginPath();
+                            ctx.arc(this.x, this.y, 1.5, 0, 7);
+                            ctx.fill();
+                        }
+                    }
+
+                    for (let i = 0; i < 100; i++) p.push(new P());
+                    const a = () => {
+                        ctx.clearRect(0, 0, canvas.width, canvas.height);
+                        p.forEach(x => { x.u(); x.d(); });
+                        requestAnimationFrame(a);
+                    };
+                    a();
                 }
             };
         }
     </script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <script defer src="../javascript/funciones.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
-    <script src="../javascript/funciones.js"></script>
 </body>
 </html>

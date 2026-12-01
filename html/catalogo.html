@@ -7,60 +7,44 @@
     <title>Hourtz - Consola de Audio</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="../css/estilos.css">
-    
     <style>
-        /* 1. Forzar la desaparición del cursor nativo */
+        [x-cloak] { display: none !important; }
         *, *::before, *::after { cursor: none !important; }
 
-        /* 2. Fondo Base (Negro profundo en vez de gris) */
         body {
             background-color: #050505 !important;
             color: #fff;
             overflow-x: hidden;
         }
-        
-        /* 3. Efecto del aura del cursor */
+
+        .quantum-cursor-dot { 
+            position: fixed; left: 0; top: 0; 
+            width: 8px; height: 8px; background: #fff; 
+            border-radius: 50%; pointer-events: none; z-index: 99999; 
+            will-change: transform;
+        }
+        .quantum-cursor-aura { 
+            position: fixed; left: 0; top: 0; 
+            width: 40px; height: 40px; border: 1px solid rgba(0, 240, 255, 0.5); 
+            border-radius: 50%; pointer-events: none; z-index: 99998; 
+            transition: width 0.2s, height 0.2s, background 0.2s; 
+            will-change: transform;
+        }
         .quantum-cursor-aura.hovering {
             width: 60px !important;
             height: 60px !important;
             background: rgba(0, 240, 255, 0.1) !important;
             border-color: var(--cyan) !important;
-            backdrop-filter: blur(2px);
         }
 
-        /* 4. FONDO ESTRELLADO (Traído del Index) */
-        .starry-bg {
-            position: fixed;
-            top: 0; left: 0; width: 100vw; height: 100vh;
-            background: #000;
-            z-index: -2;
-            pointer-events: none;
-        }
-        
-        .star {
-            position: absolute;
-            background: #fff;
-            border-radius: 50%;
-            animation: twinkle 1.5s infinite alternate;
-        }
-        
-        @keyframes twinkle {
-            0% { opacity: 0.2; transform: scale(0.8); }
-            100% { opacity: 1; transform: scale(1.2); }
-        }
-
-        /* 5. ESTILOS DE LA TARJETA CYBER */
         .cyber-card {
-            background: var(--panel-glass);
+            background: rgba(10, 10, 15, 0.92) !important; 
             border: 1px solid rgba(255,255,255,0.1);
             position: relative;
             transition: transform 0.1s ease-out, border-color 0.3s;
             transform-style: preserve-3d;
             overflow: hidden;
             border-radius: 4px;
-            /* Fondo un poco más oscuro para que resalte del fondo estrellado */
-            background: rgba(10, 10, 15, 0.7) !important; 
-            backdrop-filter: blur(5px);
         }
 
         .cyber-card:hover, 
@@ -96,7 +80,6 @@
             100% { background-position: 200% 200%; }
         }
 
-        /* Imagen */
         .cyber-img-container img {
             width: 100%;
             height: 100%;
@@ -111,7 +94,6 @@
             transform: scale(1.05);
         }
 
-        /* Botón Play */
         .cyber-play-btn {
             position: absolute;
             bottom: 15px;
@@ -138,7 +120,6 @@
             transform: translateY(0);
         }
 
-        /* Ecualizador */
         .equalizer { display: flex; align-items: flex-end; gap: 3px; height: 20px; }
         .equalizer span { display: block; width: 4px; background-color: #000; border-radius: 2px; animation: eq-bounce 0.8s ease-in-out infinite alternate; }
         .equalizer span:nth-child(1) { height: 10px; animation-delay: 0.1s; }
@@ -148,38 +129,90 @@
         @keyframes eq-bounce { 0% { transform: scaleY(0.3); } 100% { transform: scaleY(1); } }
     </style>
 </head>
-<body x-data="catalogoApp()" x-init="init()">
+<body x-data="catalogoApp()" x-init="init()" class="d-flex flex-column min-vh-100">
 
-    <!-- FONDO ESTRELLADO Y CANVAS -->
-    <div class="starry-bg" id="starryBg"></div>
+    <!-- FONDO DE PARTÍCULAS Y CURSOR -->
     <canvas id="spaceCanvas" style="position:fixed; inset:0; z-index:-1; pointer-events:none;"></canvas>
+    <div class="quantum-cursor-dot"></div>
+    <div class="quantum-cursor-aura"></div>
 
-    <!-- Cursor Personalizado -->
-    <div class="quantum-cursor-dot" :style="`left: ${mouse.x}px; top: ${mouse.y}px;`"></div>
-    <div class="quantum-cursor-aura" :style="`left: ${mouse.x}px; top: ${mouse.y}px;`"></div>
-
-    <!-- NAVBAR -->
-    <nav class="navbar navbar-expand-lg navbar-dark bg-transparent position-relative z-3">
+    <!-- NAVBAR UNIFICADA CON BUSCADOR DE PÁGINAS, PROTOCOLOS Y USUARIOS -->
+    <nav class="navbar navbar-expand-lg navbar-dark quantum-navbar sticky-top position-relative z-3">
         <div class="container-fluid">
-            <a class="navbar-brand fw-bold text-cyan" href="index_notLogged.html">Hz</a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <a class="navbar-brand fw-bolder text-white" href="index_logged.html" id="brandHomeLink" style="font-size: 2rem; letter-spacing: -2px;">Hz</a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
+
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav ms-auto">
-                    <li class="nav-item"><a class="nav-link" href="playlist.html">Playlist</a></li>
-                    <li class="nav-item"><a class="nav-link" href="perfil.html" id="userName">Perfil</a></li>
-                    <li class="nav-item"><a class="nav-link text-white fw-bold" href="catalogo.html">Catálogo</a></li>
-                    <li class="nav-item" id="navItemLogin"><a class="nav-link" href="login.html">Iniciar sesión</a></li>
-                    <li class="nav-item" id="navItemRegister"><a class="nav-link" href="register.html">Registrarse</a></li>
-                    <li class="nav-item d-none" id="navItemLogout"><a class="nav-link" href="#" onclick="cerrarSesion(event)">Cerrar sesión</a></li>
+                <!-- Buscador con hipervínculos a otros HTML, protocolos y usuarios -->
+                <form class="d-flex mt-3 mt-lg-0 ms-lg-3 position-relative w-100" style="max-width: 340px;" @submit.prevent @click.outside="buscadorActivo = false">
+                    <input class="form-control me-2 quantum-input" type="search" placeholder="> Ir a página, protocolo o usuario..."
+                           x-model="busquedaNav"
+                           @focus="buscadorActivo = true"
+                           @input.debounce.350ms="buscadorActivo = true; buscarUsuarios(busquedaNav)"
+                           @keydown.escape="busquedaNav = ''; usuariosEncontrados = []; buscadorActivo = false">
+
+                    <div class="list-group position-absolute w-100 shadow"
+                         style="top: 100%; left: 0; z-index: 1050; background: #08080a; border: 1px solid var(--cyan); max-height: 400px; overflow-y: auto;"
+                         x-show="buscadorActivo || busquedaNav.trim().length > 0" x-cloak>
+
+                        <!-- Hipervínculos a los otros HTML -->
+                        <div class="px-2 py-1 bg-dark text-secondary font-monospace" style="font-size: 0.7rem;" x-show="paginasFiltradas.length > 0">NAVEGACIÓN / PÁGINAS</div>
+                        <template x-for="p in paginasFiltradas" :key="p.url">
+                            <a :href="p.url" class="list-group-item list-group-item-action bg-transparent text-white border-bottom border-secondary d-flex justify-content-between align-items-center py-2">
+                                <span class="small fw-bold text-cyan" x-text="p.nombre"></span>
+                                <span class="text-secondary font-monospace" style="font-size: 0.7rem;">→</span>
+                            </a>
+                        </template>
+
+                        <!-- Resultados de protocolos / géneros -->
+                        <div class="px-2 py-1 bg-dark text-secondary font-monospace border-top border-secondary" style="font-size: 0.7rem;" x-show="resultadosNav.length > 0">PROTOCOLOS</div>
+                        <template x-for="g in resultadosNav" :key="g.id">
+                            <div class="list-group-item bg-transparent text-light border-bottom border-secondary d-flex align-items-center gap-2">
+                                <img :src="g.imagen" class="rounded" style="width: 30px; height: 30px; object-fit: cover;">
+                                <div class="flex-grow-1 overflow-hidden">
+                                    <div class="fw-bold small text-cyan text-truncate" x-text="g.nombre"></div>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-info py-0" @click="reproducir(g); busquedaNav = ''; buscadorActivo = false">▶</button>
+                            </div>
+                        </template>
+
+                        <!-- Resultados de usuarios (si hay sesión iniciada) -->
+                        <div class="px-2 py-1 bg-dark text-secondary font-monospace border-top border-secondary" style="font-size: 0.7rem;" x-show="usuariosEncontrados.length > 0">USUARIOS</div>
+                        <template x-for="u in usuariosEncontrados" :key="u._id">
+                            <div class="list-group-item bg-transparent text-light border-bottom border-secondary d-flex align-items-center justify-content-between">
+                                <a :href="'perfil.html?id=' + u._id" class="d-flex align-items-center gap-2 text-decoration-none overflow-hidden">
+                                    <img :src="u.avatar || '../img/usuario-sin-foto.jpg'" class="rounded-circle flex-shrink-0" style="width: 30px; height: 30px; object-fit: cover;">
+                                    <div class="text-truncate" style="max-width: 150px;">
+                                        <div class="fw-bold small text-white text-truncate" x-text="u.nombre"></div>
+                                        <div class="text-secondary text-truncate" style="font-size: 0.7rem;" x-text="'@' + u.usuario"></div>
+                                    </div>
+                                </a>
+                                <a :href="'perfil.html?id=' + u._id" class="btn btn-sm btn-outline-info py-0">Ver</a>
+                            </div>
+                        </template>
+
+                        <div class="p-2 text-center text-secondary small" x-show="paginasFiltradas.length === 0 && resultadosNav.length === 0 && usuariosEncontrados.length === 0">Sin resultados...</div>
+                    </div>
+                </form>
+
+                <!-- Hipervínculos fijos en la barra superior -->
+                <ul class="navbar-nav ms-auto fw-bold text-uppercase gap-3 font-monospace align-items-lg-center mt-3 mt-lg-0" style="font-size: 0.85rem;">
+                    <li class="nav-item"><a class="nav-link text-white" href="index_logged.html" id="navItemHome">Inicio</a></li>
+                    <li class="nav-item"><a class="nav-link text-white" href="playlist.html">Playlist</a></li>
+                    <li class="nav-item"><a class="nav-link text-white" href="perfil.html" id="userName">Perfil</a></li>
+                    <li class="nav-item"><a class="nav-link nav-active text-white" href="catalogo.html">Catálogo</a></li>
+                    <li class="nav-item" id="navItemLogin"><a class="nav-link text-white" href="login.html">Iniciar sesión</a></li>
+                    <li class="nav-item" id="navItemRegister"><a class="nav-link text-white" href="register.html">Registrarse</a></li>
+                    <li class="nav-item d-none" id="navItemLogout"><a class="nav-link text-danger" href="#" onclick="cerrarSesion(event)">Salir</a></li>
                 </ul>
             </div>
         </div>
     </nav>
 
     <!-- CONTENIDO -->
-    <section class="container py-5 mt-4 position-relative z-2">
+    <section class="container py-5 mt-4 position-relative z-2 flex-grow-1">
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-5 pb-3 border-bottom border-secondary border-opacity-25">
             <div>
                 <div class="d-flex align-items-center gap-2 mb-2">
@@ -193,7 +226,7 @@
             <div class="w-100 mt-4 mt-lg-0 font-monospace" style="max-width: 350px;">
                 <label class="text-secondary mb-1" style="font-size: 0.7rem;">> INPUT_QUERY:</label>
                 <div class="position-relative">
-                    <input type="text" class="form-control bg-transparent text-cyan border-0 border-bottom border-secondary rounded-0 px-0 shadow-none ps-3" placeholder="Escribe para buscar..." x-model="busqueda" style="font-size: 1rem;">
+                    <input type="text" class="form-control bg-transparent text-cyan border-0 border-bottom border-secondary rounded-0 px-0 shadow-none ps-3" placeholder="Escribe para buscar..." x-model.debounce.200ms="busqueda" style="font-size: 1rem;">
                     <span class="position-absolute text-secondary" style="top: 0px; left: 0;">$</span>
                 </div>
             </div>
@@ -207,18 +240,14 @@
         <div class="row g-4" x-show="!cargando && !error && filtrados.length > 0">
             <template x-for="(genero, index) in filtrados" :key="genero.id">
                 <div class="col-12 col-md-6 col-lg-4">
-                    
                     <div class="cyber-card" 
                          :class="{ 'is-playing': estaSonando(genero) }" 
                          @mousemove="handleTilt($event, $el)" 
-                         @mouseleave="resetTilt($el)" 
-                         @mouseenter="addHoverEffect()" 
-                         @mouseleave="removeHoverEffect()">
+                         @mouseleave="resetTilt($el)">
                         
                         <div class="cyber-card-border"></div>
 
                         <div class="cyber-card-content" style="position: relative; z-index: 2; height: 100%; transform: translateZ(30px);">
-                            
                             <div class="cyber-img-container" style="position: relative; width: 100%; aspect-ratio: 1 / 1; overflow: hidden; background: #000; border-bottom: 1px solid rgba(255,255,255,0.1);">
                                 <img :src="genero.imagen" :alt="genero.nombre" loading="lazy">
                                 
@@ -246,64 +275,89 @@
         </div>
     </section>
 
+    <footer class="quantum-footer position-relative z-3 mt-auto">
+        <p class="mb-1">© 2026 Hourtz — Desarrollado por Rafael Garrido, Alberto Arriagada y Nicolás Zambrano.</p>
+    </footer>
+
     <script>
         function catalogoApp() {
+            const sesionActiva = !!sessionStorage.getItem('token');
+
             return {
-                mouse: { x: -100, y: -100 },
                 generos: [], busqueda: '', cargando: true, error: null, currentTrack: null, isPlaying: false, audioElement: null,
+                busquedaNav: '',
+                buscadorActivo: false,
+                usuariosEncontrados: [],
+                paginas: [
+                    {
+                        nombre: sesionActiva ? 'Inicio — Web 1.0 Matrix' : 'Inicio — Portada',
+                        url: sesionActiva ? 'index_logged.html' : 'index_notLogged.html',
+                        keywords: 'inicio home principal matrix portada'
+                    },
+                    { nombre: 'Catálogo de Géneros', url: 'catalogo.html', keywords: 'catalogo generos musica explorar' },
+                    { nombre: 'Mis Playlists', url: 'playlist.html', keywords: 'playlist listas canciones' },
+                    { nombre: 'Mi Perfil', url: 'perfil.html', keywords: 'perfil cuenta usuario editar' }
+                ],
+
+                get paginasFiltradas() {
+                    const t = this.busquedaNav.toLowerCase().trim();
+                    if (!t) return this.paginas;
+                    return this.paginas.filter(p =>
+                        p.nombre.toLowerCase().includes(t) || p.keywords.includes(t)
+                    );
+                },
+
+                get resultadosNav() {
+                    const t = this.busquedaNav.toLowerCase().trim();
+                    if (!t) return [];
+                    return this.generos.filter(g =>
+                        (g.nombre || '').toLowerCase().includes(t) || (g.descripcion || '').toLowerCase().includes(t)
+                    ).slice(0, 5);
+                },
                 
                 get filtrados() {
                     const t = this.busqueda.toLowerCase().trim();
                     if (!t) return this.generos;
                     return this.generos.filter(g => (g.nombre || '').toLowerCase().includes(t) || (g.descripcion || '').toLowerCase().includes(t));
                 },
-                async init() {
-                    // 1. Rastreo del cursor
-                    window.addEventListener('mousemove', (e) => { 
-                        this.mouse.x = e.clientX; 
-                        this.mouse.y = e.clientY; 
-                    });
 
-                    // 2. Iniciar fondos
-                    this.initStarryBackground();
+                async init() {
                     this.initSpaceCanvas();
-                    
-                    // 3. Cargar datos
                     try {
                         const res = await fetch('../Json/datos.json');
                         const data = await res.json();
                         this.generos = data.generos || [];
-                    } catch (e) { this.error = e.message; } finally { this.cargando = false; }
-                },
-
-                // --- FUNCIONES DEL FONDO ESTRELLADO ---
-                initStarryBackground() {
-                    const bg = document.getElementById('starryBg');
-                    if (!bg) return;
-                    for (let i = 0; i < 150; i++) {
-                        const star = document.createElement('div');
-                        star.classList.add('star');
-                        const size = Math.random() * 3 + 1;
-                        star.style.width = `${size}px`;
-                        star.style.height = `${size}px`;
-                        star.style.left = `${Math.random() * 100}vw`;
-                        star.style.top = `${Math.random() * 100}vh`;
-                        star.style.animationDelay = `${Math.random() * 2}s`;
-                        bg.appendChild(star);
+                    } catch (e) { 
+                        this.error = e.message; 
+                    } finally { 
+                        this.cargando = false; 
                     }
                 },
 
-                // --- FUNCIÓN DE LAS PARTÍCULAS (Canvas) ---
+                async buscarUsuarios(q) {
+                    if (q.trim().length < 2) {
+                        this.usuariosEncontrados = [];
+                        return;
+                    }
+                    const token = sessionStorage.getItem('token');
+                    if (!token) return;
+                    const baseUrl = typeof API_URL !== 'undefined' ? API_URL : 'http://184.197.72.83/api/auth';
+                    try {
+                        const res = await fetch(`${baseUrl}/usuarios?q=${encodeURIComponent(q)}`, {
+                            headers: { 'Authorization': `Bearer ${token}` }
+                        });
+                        if (res.ok) this.usuariosEncontrados = await res.json();
+                    } catch (e) {
+                        console.error(e);
+                    }
+                },
+
                 initSpaceCanvas() {
                     const canvas = document.getElementById('spaceCanvas'); 
+                    if (!canvas) return;
                     const ctx = canvas.getContext('2d');
                     let p = []; 
-                    
-                    const r = () => { 
-                        canvas.width = innerWidth; 
-                        canvas.height = innerHeight; 
-                    }; 
-                    
+                    const r = () => { canvas.width = innerWidth; canvas.height = innerHeight; }; 
                     window.addEventListener('resize', r); 
                     r();
                     
@@ -315,37 +369,19 @@
                             this.vy = (Math.random()-0.5)*0.3; 
                         } 
                         u() { 
-                            this.x+=this.vx; 
-                            this.y+=this.vy; 
+                            this.x+=this.vx; this.y+=this.vy; 
                             if(this.x<0||this.x>canvas.width)this.vx*=-1; 
                             if(this.y<0||this.y>canvas.height)this.vy*=-1; 
                         } 
                         d() { 
-                            ctx.fillStyle='rgba(0, 240, 255, 0.15)'; // Partículas cyan
-                            ctx.beginPath(); 
-                            ctx.arc(this.x,this.y,1.5,0,7); 
-                            ctx.fill(); 
+                            ctx.fillStyle='rgba(0, 240, 255, 0.15)';
+                            ctx.beginPath(); ctx.arc(this.x,this.y,1.5,0,7); ctx.fill(); 
                         } 
                     }
                     
                     for(let i=0;i<100;i++) p.push(new P());
-                    
-                    const a = () => { 
-                        ctx.clearRect(0,0,canvas.width,canvas.height); 
-                        p.forEach(x=>{x.u();x.d();}); 
-                        requestAnimationFrame(a); 
-                    }; 
+                    const a = () => { ctx.clearRect(0,0,canvas.width,canvas.height); p.forEach(x=>{x.u();x.d();}); requestAnimationFrame(a); }; 
                     a();
-                },
-                
-                // --- FUNCIONES DEL CURSOR Y AUDIO ---
-                addHoverEffect() {
-                    const aura = document.querySelector('.quantum-cursor-aura');
-                    if (aura) aura.classList.add('hovering');
-                },
-                removeHoverEffect() {
-                    const aura = document.querySelector('.quantum-cursor-aura');
-                    if (aura) aura.classList.remove('hovering');
                 },
 
                 reproducir(genero) {
@@ -363,7 +399,10 @@
                     this.isPlaying = true;
                     this.audioElement.addEventListener('ended', () => { this.isPlaying = false; });
                 },
-                estaSonando(genero) { return this.currentTrack && this.currentTrack.id === genero.id && this.isPlaying; },
+
+                estaSonando(genero) { 
+                    return this.currentTrack && this.currentTrack.id === genero.id && this.isPlaying; 
+                },
                 
                 handleTilt(event, el) {
                     const rect = el.getBoundingClientRect();
@@ -372,6 +411,7 @@
                     const rotateX = ((y - centerY) / centerY) * -10; const rotateY = ((x - centerX) / centerX) * 10;
                     el.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.02, 1.02, 1.02)`;
                 },
+
                 resetTilt(el) { 
                     el.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)`; 
                 }
@@ -379,8 +419,7 @@
         }
     </script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/clipboard.min.js"></script> <!-- Corregido el CDN de Alpine si fallaba -->
+    <script defer src="../javascript/funciones.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
-    <script src="../javascript/funciones.js"></script>
 </body>
 </html>

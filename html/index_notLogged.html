@@ -4,296 +4,320 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="../img/LogoHourtz.png">
-    <title>Hourtz - Quantum System</title>
+    <title>Hourtz — Frecuencias Sin Límites</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="../css/estilos.css">
+    <!-- Redirección automática si ya existe sesión activa -->
+    <script>
+        (function() {
+            const token = sessionStorage.getItem('token');
+            const usuario = sessionStorage.getItem('usuarioActivo');
+            if (token && usuario) {
+                window.location.replace('index_logged.html');
+            }
+        })();
+    </script>
     <style>
         [x-cloak] { display: none !important; }
         *, *::before, *::after { cursor: none !important; }
-        
-        /* Ajuste específico para que el texto de ZA WARUDO se vea bien */
-        .zawarudo-overlay {
-            position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 99999;
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            pointer-events: none;
+        body, html { overflow-x: hidden; background-color: #050505; }
+
+        /* Cursor Personalizado (Sincronizado exactamente con funciones.js) */
+        .quantum-cursor-dot { 
+            position: fixed; left: 0; top: 0; 
+            width: 8px; height: 8px; background: #fff; 
+            border-radius: 50%; pointer-events: none; z-index: 99999; 
+            will-change: transform;
         }
-        .zawarudo-glitch {
-            font-family: Impact, sans-serif; font-size: 8rem; color: #fff; letter-spacing: 5px;
-            text-shadow: 6px 0 var(--red), -6px 0 var(--cyan); animation: zawarudoShake 0.1s infinite;
+        .quantum-cursor-aura { 
+            position: fixed; left: 0; top: 0; 
+            width: 40px; height: 40px; border: 1px solid rgba(0, 240, 255, 0.5); 
+            border-radius: 50%; pointer-events: none; z-index: 99998; 
+            transition: width 0.2s, height 0.2s, background 0.2s; 
+            will-change: transform;
         }
-        @keyframes zawarudoShake {
-            0% { transform: translate(0,0) skewX(0); }
-            20% { transform: translate(-15px,10px) skewX(10deg); }
-            40% { transform: translate(15px,-10px) skewX(-10deg); }
-            60% { transform: translate(-10px,-5px) skewX(5deg); }
-            80% { transform: translate(10px,5px) skewX(-5deg); }
-            100% { transform: translate(0,0) skewX(0); }
+        .quantum-cursor-aura.hovering {
+            width: 60px; height: 60px; background: rgba(0, 240, 255, 0.1); border-color: var(--cyan);
         }
-        .toki-text {
-            font-family: monospace; font-size: 2.5rem; color: var(--cyan);
-            letter-spacing: 20px; margin-top: 20px; animation: pulse 0.3s infinite alternate;
+
+        /* Hero y Tarjetas de Muestra */
+        .hero-box {
+            background: radial-gradient(circle at top right, rgba(0, 240, 255, 0.12), transparent 60%),
+                        rgba(10, 10, 16, 0.92);
+            border: 1px solid rgba(0, 240, 255, 0.25);
+            border-radius: 12px;
         }
-        @keyframes pulse {
-            0% { opacity: 0.5; text-shadow: 0 0 10px var(--cyan); }
-            100% { opacity: 1; text-shadow: 0 0 40px var(--cyan), 0 0 80px var(--cyan); }
+
+        .preview-card {
+            background: var(--panel-glass);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 10px;
+            padding: 12px;
+            transition: transform 0.25s ease, border-color 0.25s ease;
+            height: 100%;
         }
-        .time-stop-counter {
-            font-family: monospace; font-size: 2rem; color: var(--red);
-            margin-top: 30px; letter-spacing: 5px; text-shadow: 0 0 10px var(--red);
+
+        .preview-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--cyan);
+            box-shadow: 0 8px 20px rgba(0, 240, 255, 0.12);
+        }
+
+        .preview-cover {
+            width: 100%;
+            aspect-ratio: 1;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+
+        @media (max-width: 991px) {
+            .quantum-cursor-dot, .quantum-cursor-aura { display: none !important; }
+            *, *::before, *::after { cursor: auto !important; }
         }
     </style>
 </head>
-<body x-data="homeApp()" x-init="init()" :class="{ 'the-world': isTimeStopped }" class="d-flex flex-column min-vh-100 overflow-hidden">
+<body x-data="guestApp()" x-init="init()" class="d-flex flex-column min-vh-100">
 
-    <!-- Cursor Personalizado -->
-    <div class="quantum-cursor-dot" :style="`left: ${mouse.x}px; top: ${mouse.y}px;`"></div>
-    <div class="quantum-cursor-aura" :style="`left: ${mouse.x}px; top: ${mouse.y}px;`"></div>
-    
-    <!-- Fondo de Partículas -->
-    <canvas id="spaceCanvas" style="position:fixed; inset:0; z-index:0; pointer-events:none;"></canvas>
+    <!-- FONDO Y CURSOR (Sin :style ni coordenadas desfasadas) -->
+    <canvas id="spaceCanvas" style="position:fixed; inset:0; z-index:-1; pointer-events:none;"></canvas>
+    <div class="quantum-cursor-dot"></div>
+    <div class="quantum-cursor-aura"></div>
 
-    <!-- ZA WARUDO OVERLAY -->
-    <div class="zawarudo-overlay" x-show="isTimeStopped" x-transition.opacity>
-        <h1 class="zawarudo-glitch">ZA WARUDO</h1>
-        <h2 class="toki-text">TOKI WO TOMARE</h2>
-        <div class="time-stop-counter">[ <span x-text="zawTimer"></span> ]</div>
-    </div>
-
-    <!-- NAVBAR -->
+    <!-- NAVBAR UNIFICADA -->
     <nav class="navbar navbar-expand-lg navbar-dark quantum-navbar sticky-top position-relative z-3">
         <div class="container-fluid">
-            <!-- EASTER EGG: Clic en Hz -->
-            <a class="navbar-brand fw-bolder text-white" href="#" @click.prevent="triggerZaWarudo()" style="font-size: 2rem; letter-spacing: -2px;">Hz</a>
-            <ul class="navbar-nav ms-auto fw-bold text-uppercase gap-3 font-monospace" style="font-size: 0.8rem;">
-                <li class="nav-item"><a class="nav-link" href="login.html">Login</a></li>
-                <li class="nav-item"><a class="nav-link text-white nav-active" href="register.html">Registro</a></li>
-            </ul>
+            <a class="navbar-brand fw-bolder text-white" href="index_notLogged.html" style="font-size: 2rem; letter-spacing: -2px;">Hz</a>
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <!-- Buscador con hipervínculos a las vistas públicas y pistas -->
+                <form class="d-flex mt-3 mt-lg-0 ms-lg-3 position-relative w-100" style="max-width: 340px;" @submit.prevent @click.outside="buscadorActivo = false">
+                    <input class="form-control me-2 quantum-input" type="search" placeholder="> Ir a página o explorar pistas..."
+                           x-model="busquedaNav"
+                           @focus="buscadorActivo = true"
+                           @input="buscadorActivo = true"
+                           @keydown.escape="busquedaNav = ''; buscadorActivo = false">
+
+                    <div class="list-group position-absolute w-100 shadow"
+                         style="top: 100%; left: 0; z-index: 1050; background: #08080a; border: 1px solid var(--cyan); max-height: 400px; overflow-y: auto;"
+                         x-show="buscadorActivo || busquedaNav.trim().length > 0" x-cloak>
+
+                        <!-- Hipervínculos a otros HTML -->
+                        <div class="px-2 py-1 bg-dark text-secondary font-monospace" style="font-size: 0.7rem;" x-show="paginasFiltradas.length > 0">NAVEGACIÓN / PÁGINAS</div>
+                        <template x-for="p in paginasFiltradas" :key="p.url">
+                            <a :href="p.url" class="list-group-item list-group-item-action bg-transparent text-white border-bottom border-secondary d-flex justify-content-between align-items-center py-2">
+                                <span class="small fw-bold text-cyan" x-text="p.nombre"></span>
+                                <span class="text-secondary font-monospace" style="font-size: 0.7rem;">→</span>
+                            </a>
+                        </template>
+
+                        <!-- Muestra de canciones -->
+                        <div class="px-2 py-1 bg-dark text-secondary font-monospace border-top border-secondary" style="font-size: 0.7rem;" x-show="resultadosNav.length > 0">VISTA PREVIA DE AUDIO</div>
+                        <template x-for="c in resultadosNav" :key="c.id">
+                            <div class="list-group-item bg-transparent text-light border-bottom border-secondary d-flex align-items-center gap-2">
+                                <img :src="c.imagen" class="rounded" style="width: 30px; height: 30px; object-fit: cover;">
+                                <div class="flex-grow-1 overflow-hidden">
+                                    <div class="fw-bold small text-cyan text-truncate" x-text="c.titulo || c.nombre"></div>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-info py-0" @click="togglePreview(c); busquedaNav = ''; buscadorActivo = false">▶</button>
+                            </div>
+                        </template>
+
+                        <div class="p-2 text-center text-secondary small" x-show="paginasFiltradas.length === 0 && resultadosNav.length === 0">Sin resultados...</div>
+                    </div>
+                </form>
+
+                <!-- Hipervínculos fijos -->
+                <ul class="navbar-nav ms-auto fw-bold text-uppercase gap-3 font-monospace align-items-lg-center mt-3 mt-lg-0" style="font-size: 0.85rem;">
+                    <li class="nav-item"><a class="nav-link nav-active text-white" href="index_notLogged.html">Inicio</a></li>
+                    <li class="nav-item"><a class="nav-link text-white" href="login.html">Iniciar sesión</a></li>
+                    <li class="nav-item">
+                        <a class="quantum-btn btn-sm" href="register.html">Registrarse</a>
+                    </li>
+                </ul>
+            </div>
         </div>
     </nav>
 
-    <!-- HERO SECTION -->
-    <main class="container flex-grow-1 d-flex align-items-center position-relative z-2 py-5">
-        <div class="row w-100 align-items-center">
-            <div class="col-lg-6">
-                <span class="quantum-badge mb-3 d-inline-block">SYS.ONLINE // UNAUTHORIZED_ACCESS</span>
-                <h1 class="quantum-title mb-4">LA FRECUENCIA<br><span class="text-stroke">DEL MAÑANA</span></h1>
-                <p class="text-secondary font-monospace mb-5" style="max-width: 500px; font-size: 1.1rem;">
-                    > Sincroniza tu mente con la matriz de audio definitiva. Descubre sonidos que alteran la realidad temporal. Inicia sesión para desbloquear todo el espectro.
-                </p>
-                <div class="d-flex gap-3">
-                    <a href="register.html" class="quantum-btn text-decoration-none px-4 py-3">CREAR CUENTA</a>
-                    <button class="quantum-btn text-decoration-none px-4 py-3" @click="reproducirDemo()" style="border-color: #fff; color: #fff;">ESCUCHAR DEMO</button>
-                </div>
-            </div>
-            <div class="col-lg-6 d-none d-lg-flex justify-content-end">
-                <div class="quantum-card p-4 text-center" style="width: 350px;">
-                    <h3 class="text-cyan font-monospace mb-3">SYS.STATS</h3>
-                    <div class="d-flex justify-content-between mb-2 font-monospace small">
-                        <span class="text-secondary">Usuarios Activos:</span>
-                        <span class="text-white">1,024,392</span>
-                    </div>
-                    <div class="d-flex justify-content-between mb-2 font-monospace small">
-                        <span class="text-secondary">Canciones:</span>
-                        <span class="text-white">50,000+</span>
-                    </div>
-                    <div class="d-flex justify-content-between font-monospace small">
-                        <span class="text-secondary">Latencia:</span>
-                        <span class="text-success">0.01ms</span>
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="container py-5 flex-grow-1 position-relative z-2">
+        <!-- HERO -->
+        <section class="hero-box p-4 p-lg-5 mb-5">
+            <div class="row align-items-center g-4">
+                <div class="col-lg-8">
+                    <span class="quantum-badge mb-3">SYS.PUBLIC // MODO_INVITADO</span>
+                    <h1 class="display-3 fw-bolder text-white mb-3" style="letter-spacing: -1.5px;">
+                        Sintoniza la red.<br><span class="text-outline">Crea tu frecuencia.</span>
+                    </h1>
+                    <p class="text-secondary font-monospace mb-4" style="max-width: 600px;">
+                        Explora protocolos sonoros, arma tus propias playlists y conecta con otros oyentes dentro de la matriz Hourtz.
+                    </p>
+                    <div class="d-flex flex-wrap gap-3">
+                        <a href="register.html" class="quantum-btn">CREAR CUENTA</a>
+                        <a href="login.html" class="btn btn-outline-info font-monospace fw-bold px-4 py-2">INICIAR SESIÓN</a>
                     </div>
                 </div>
+                <div class="col-lg-4 text-center">
+                    <img src="../img/LogoHourtz.png" alt="Hourtz Logo" class="img-fluid" style="max-width: 210px; filter: drop-shadow(0 0 25px rgba(0, 240, 255, 0.35));">
+                </div>
             </div>
-        </div>
+        </section>
+
+        <!-- FRECUENCIAS DE MUESTRA -->
+        <section>
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4 class="fw-bold font-monospace text-cyan mb-0 fs-5">FRECUENCIAS DE MUESTRA</h4>
+            </div>
+
+            <div class="row g-4" x-show="muestras.length > 0">
+                <template x-for="item in muestras.slice(0, 4)" :key="item.id">
+                    <div class="col-12 col-sm-6 col-lg-3">
+                        <div class="preview-card d-flex flex-column">
+                            <img :src="item.imagen" :alt="item.titulo || item.nombre" class="preview-cover mb-3" loading="lazy">
+                            <h6 class="fw-bold text-white text-truncate mb-1" x-text="item.titulo || item.nombre"></h6>
+                            <small class="text-secondary font-monospace text-truncate mb-3" x-text="item.artista || item.descripcion"></small>
+                            <button class="btn btn-sm btn-outline-info font-monospace mt-auto w-100" @click="togglePreview(item)"
+                                    x-text="(pistaActiva?.id === item.id && reproduciendo) ? '■ DETENER' : '▶ ESCUCHAR MUESTRA'"></button>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </section>
     </main>
 
-    <!-- FOOTER -->
-    <footer class="quantum-footer position-relative z-3 mt-auto pb-3">
-        <p class="mb-1">© 2026 Hourtz — Desarrollado por Rafael Garrido, Alberto Arriagada y Nicolás Zambrano.</p>
-        <p class="mb-0">Proyecto de Desarrollo Web · <a href="https://github.com/n1kog0d/ProyectoDesarrolloWeb-" target="_blank">Repositorio GitHub</a></p>
-    </footer>
-
-    <!-- MINI REPRODUCTOR (Solo se muestra si isPlaying es true) -->
-    <div class="quantum-mini-player" :class="{ 'show': isPlaying }" style="z-index: 1040;">
-        <img src="../img/LogoHourtz.png" alt="Cover" class="mini-cover">
+    <!-- MINI REPRODUCTOR DE MUESTRA -->
+    <div class="quantum-mini-player" :class="{ 'show': reproduciendo }" style="z-index: 1040;">
+        <img :src="pistaActiva ? pistaActiva.imagen : '../img/LogoHourtz.png'" class="mini-cover">
         <div class="mini-info">
-            <div class="mini-title">SYS.DEMO_TRACK.mp3</div>
-            <div class="mini-artist">HOURTZ CORE</div>
+            <div class="mini-title" x-text="pistaActiva ? (pistaActiva.titulo || pistaActiva.nombre) : 'SYS.PREVIEW'"></div>
+            <div class="mini-artist" x-text="pistaActiva ? (pistaActiva.artista || 'MUESTRA') : 'STANDBY'"></div>
         </div>
         <div class="mini-controls">
-            <button class="btn-mini" @click="toggleDemo()">
-                <svg x-show="!isPlaying" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393z"/></svg>
-                <svg x-show="isPlaying" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16"><path d="M5.5 3.5A1.5 1.5 0 0 1 7 5v6a1.5 1.5 0 0 1-3 0V5a1.5 1.5 0 0 1 1.5-1.5zm5 0A1.5 1.5 0 0 1 12 5v6a1.5 1.5 0 0 1-3 0V5a1.5 1.5 0 0 1 1.5-1.5z"/></svg>
-            </button>
+            <button class="btn-mini" @click="detenerPreview()">■</button>
         </div>
     </div>
 
+    <!-- FOOTER -->
+    <footer class="quantum-footer position-relative z-3 mt-auto">
+        <p class="mb-1 px-2">© 2026 Hourtz — Desarrollado por Rafael Garrido, Alberto Arriagada y Nicolás Zambrano.</p>
+        <p class="mb-0 px-2">Proyecto de Desarrollo Web · <a href="https://github.com/n1kog0d/ProyectoDesarrolloWeb-" target="_blank">Repositorio GitHub</a></p>
+    </footer>
+
     <!-- SCRIPTS -->
     <script>
-        function homeApp() {
+        function guestApp() {
             return {
-                mouse: { x: -100, y: -100 },
-                isPlaying: false, 
-                isTimeStopped: false,
-                zawTimer: 4,
+                muestras: [],
+                busquedaNav: '',
+                buscadorActivo: false,
                 audio: null,
-                
+                pistaActiva: null,
+                reproduciendo: false,
+                paginas: [
+                    { nombre: 'Inicio — Portada', url: 'index_notLogged.html', keywords: 'inicio portada home principal' },
+                    { nombre: 'Iniciar Sesión', url: 'login.html', keywords: 'login entrar iniciar sesion cuenta' },
+                    { nombre: 'Registrarse', url: 'register.html', keywords: 'registro crear cuenta nuevo usuario' }
+                ],
+
+                get paginasFiltradas() {
+                    const t = this.busquedaNav.toLowerCase().trim();
+                    if (!t) return this.paginas;
+                    return this.paginas.filter(p =>
+                        p.nombre.toLowerCase().includes(t) || p.keywords.includes(t)
+                    );
+                },
+
+                get resultadosNav() {
+                    const t = this.busquedaNav.toLowerCase().trim();
+                    if (!t) return [];
+                    return this.muestras.filter(c =>
+                        (c.titulo || c.nombre || '').toLowerCase().includes(t) ||
+                        (c.artista || c.descripcion || '').toLowerCase().includes(t)
+                    ).slice(0, 5);
+                },
+
                 async init() {
-                    window.addEventListener('mousemove', (e) => { 
-                        this.mouse.x = e.clientX; 
-                        this.mouse.y = e.clientY; 
-                    });
                     this.initSpaceCanvas();
-                    
-                    // Audio de prueba
-                    this.audio = new Audio('../audios/rock.mp3'); 
-                    this.audio.addEventListener('ended', () => this.isPlaying = false);
+                    this.audio = new Audio();
+                    this.audio.volume = 0.4;
+                    this.audio.addEventListener('ended', () => { this.reproduciendo = false; });
 
-                    // Al final de tu función init()
-document.querySelectorAll('a, button, input, textarea, select').forEach(el => {
-    el.addEventListener('mouseenter', () => {
-        document.querySelector('.quantum-cursor-aura').classList.add('hovering');
-    });
-    el.addEventListener('mouseleave', () => {
-        document.querySelector('.quantum-cursor-aura').classList.remove('hovering');
-    });
-});
-                },
-
-                reproducirDemo() { 
-                    this.isPlaying = true; 
-                    this.audio.play().catch(e => {
-                        console.log("Audio no encontrado", e);
-                        this.isPlaying = true; // Forzar la UI aunque el audio no exista
-                    }); 
-                },
-                
-                toggleDemo() {
-                    if (this.isPlaying) { 
-                        this.audio.pause(); 
-                        this.isPlaying = false; 
-                    } else { 
-                        this.audio.play().catch(e => console.log(e)); 
-                        this.isPlaying = true; 
+                    try {
+                        const res = await fetch('../Json/datos.json');
+                        const data = await res.json();
+                        this.muestras = data.canciones || data.generos || [];
+                    } catch (e) {
+                        console.error(e);
                     }
                 },
 
-                // --- FUNCIÓN DE ZA WARUDO CORREGIDA ---
-                triggerZaWarudo() {
-                    if (this.isTimeStopped) return;
-                    
-                    // 1. Detener la música
-                    if (this.audio && this.isPlaying) {
+                togglePreview(item) {
+                    if (!item.audio) return;
+                    if (this.pistaActiva?.id === item.id && this.reproduciendo) {
+                        this.detenerPreview();
+                        return;
+                    }
+                    this.audio.pause();
+                    this.pistaActiva = item;
+                    this.audio.src = item.audio;
+                    this.audio.play().then(() => {
+                        this.reproduciendo = true;
+                    }).catch(() => {});
+                },
+
+                detenerPreview() {
+                    if (this.audio) {
                         this.audio.pause();
                         this.audio.currentTime = 0;
-                        this.isPlaying = false;
                     }
-
-                    // 2. Intentar reproducir el MP3
-                    let soundPlayed = false;
-                    try {
-                        const sound = new Audio('../audios/zawarudo.mp3');
-                        sound.volume = 1.0;
-                        const playPromise = sound.play();
-                        
-                        if (playPromise !== undefined) {
-                            playPromise.then(() => { soundPlayed = true; })
-                                       .catch(() => { if(!soundPlayed) this.playSynthSound(); });
-                        }
-                    } catch (e) {
-                        this.playSynthSound();
-                    }
-
-                    // 3. Activar Efectos Visuales (SIEMPRE SE EJECUTA)
-                    this.isTimeStopped = true;
-                    this.zawTimer = 4;
-                    
-                    // Forzar el temblor de pantalla mediante JS por si las clases fallan
-                    document.body.style.animation = 'screenShake 0.15s infinite';
-
-                    const interval = setInterval(() => {
-                        this.zawTimer--;
-                        if (this.zawTimer <= 0) clearInterval(interval);
-                    }, 1000);
-
-                    setTimeout(() => { 
-                        this.isTimeStopped = false; 
-                        document.body.style.animation = ''; // Quitar animación
-                    }, 4000);
-                },
-
-                // Función de respaldo por si no tienes el MP3
-                playSynthSound() {
-                    console.log("Reproduciendo sonido sintetizado de ZA WARUDO");
-                    try {
-                        const ctx = new (window.AudioContext || window.webkitAudioContext)();
-                        const osc = ctx.createOscillator();
-                        const gain = ctx.createGain();
-                        
-                        osc.type = 'sawtooth';
-                        osc.frequency.setValueAtTime(150, ctx.currentTime);
-                        osc.frequency.exponentialRampToValueAtTime(10, ctx.currentTime + 1.5);
-                        
-                        gain.gain.setValueAtTime(1, ctx.currentTime);
-                        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 1.5);
-                        
-                        osc.connect(gain);
-                        gain.connect(ctx.destination);
-                        
-                        osc.start();
-                        osc.stop(ctx.currentTime + 1.5);
-                    } catch(e) {
-                        console.log("Web Audio API no soportada", e);
-                    }
+                    this.reproduciendo = false;
                 },
 
                 initSpaceCanvas() {
-                    const canvas = document.getElementById('spaceCanvas'); 
+                    const canvas = document.getElementById('spaceCanvas');
+                    if (!canvas) return;
                     const ctx = canvas.getContext('2d');
-                    let particles = []; 
-                    const resize = () => { 
-                        canvas.width = window.innerWidth; 
-                        canvas.height = window.innerHeight; 
-                    };
-                    window.addEventListener('resize', resize); 
-                    resize();
-                    
-                    class Particle { 
-                        constructor() { 
-                            this.x = Math.random() * canvas.width; 
-                            this.y = Math.random() * canvas.height; 
-                            this.vx = (Math.random() - 0.5) * 0.5; 
-                            this.vy = (Math.random() - 0.5) * 0.5; 
-                            this.s = Math.random() * 2; 
-                        } 
-                        update() { 
-                            this.x += this.vx; 
-                            this.y += this.vy; 
-                            if (this.x < 0 || this.x > canvas.width) this.vx *= -1; 
-                            if (this.y < 0 || this.y > canvas.height) this.vy *= -1; 
-                        } 
-                        draw() { 
-                            ctx.fillStyle = 'rgba(0,240,255,0.2)'; 
-                            ctx.beginPath(); 
-                            ctx.arc(this.x, this.y, this.s, 0, Math.PI * 2); 
-                            ctx.fill(); 
-                        } 
-                    }
-                    
-                    for (let i = 0; i < 150; i++) particles.push(new Particle());
-                    
-                    const animate = () => { 
-                        if (!this.isTimeStopped) {
-                            ctx.clearRect(0, 0, canvas.width, canvas.height); 
-                            particles.forEach(p => { p.update(); p.draw(); }); 
+                    let p = [];
+                    const r = () => { canvas.width = innerWidth; canvas.height = innerHeight; };
+                    window.addEventListener('resize', r);
+                    r();
+
+                    class P {
+                        constructor() {
+                            this.x = Math.random() * canvas.width;
+                            this.y = Math.random() * canvas.height;
+                            this.vx = (Math.random() - 0.5) * 0.3;
+                            this.vy = (Math.random() - 0.5) * 0.3;
                         }
-                        requestAnimationFrame(animate); 
-                    }; 
-                    animate();
+                        u() {
+                            this.x += this.vx;
+                            this.y += this.vy;
+                            if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                            if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+                        }
+                        d() {
+                            ctx.fillStyle = 'rgba(0, 240, 255, 0.15)';
+                            ctx.beginPath();
+                            ctx.arc(this.x, this.y, 1.5, 0, 7);
+                            ctx.fill();
+                        }
+                    }
+
+                    for (let i = 0; i < 100; i++) p.push(new P());
+                    const a = () => {
+                        ctx.clearRect(0, 0, canvas.width, canvas.height);
+                        p.forEach(x => { x.u(); x.d(); });
+                        requestAnimationFrame(a);
+                    };
+                    a();
                 }
             };
         }
     </script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <script defer src="../javascript/funciones.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
-    <script src="../javascript/funciones.js"></script>
 </body>
 </html>

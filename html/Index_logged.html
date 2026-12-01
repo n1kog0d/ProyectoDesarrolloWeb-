@@ -7,54 +7,44 @@
     <title>Hourtz — Web 1.0 Matrix</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="../css/estilos.css">
-        <!-- GUARD DE SEGURIDAD (Protección de Ruta) -->
     <script>
         (function() {
             const token = sessionStorage.getItem('token');
             const usuario = sessionStorage.getItem('usuarioActivo');
-            
-            // Si no existe el token o el usuario, redirigir inmediatamente
             if (!token || !usuario) {
                 window.location.replace('index_notLogged.html');
             }
         })();
     </script>
     <style>
-        /* ===================================================================== */
-        /* 1. RESETEO, CURSOR Y FONDO                                            */
-        /* ===================================================================== */
         [x-cloak] { display: none !important; }
         *, *::before, *::after { cursor: none !important; }
         body, html { overflow-x: hidden; background-color: #050505; }
 
-        /* Cursor Personalizado */
-        .quantum-cursor-dot {
-            position: fixed; width: 8px; height: 8px; background: #fff; border-radius: 50%;
-            pointer-events: none; z-index: 99999; transform: translate(-50%, -50%);
+        /* Cursor Personalizado (Controlado globalmente desde funciones.js con GPU) */
+        .quantum-cursor-dot { 
+            position: fixed; left: 0; top: 0; 
+            width: 8px; height: 8px; background: #fff; 
+            border-radius: 50%; pointer-events: none; z-index: 99999; 
+            will-change: transform;
         }
-        .quantum-cursor-aura {
-            position: fixed; width: 40px; height: 40px; border: 1px solid rgba(0, 240, 255, 0.5);
-            border-radius: 50%; pointer-events: none; z-index: 99998;
-            transform: translate(-50%, -50%); transition: width 0.2s, height 0.2s, background 0.2s;
-            mix-blend-mode: exclusion;
+        .quantum-cursor-aura { 
+            position: fixed; left: 0; top: 0; 
+            width: 40px; height: 40px; border: 1px solid rgba(0, 240, 255, 0.5); 
+            border-radius: 50%; pointer-events: none; z-index: 99998; 
+            transition: width 0.2s, height 0.2s, background 0.2s; 
+            will-change: transform;
         }
         .quantum-cursor-aura.hovering {
             width: 60px; height: 60px; background: rgba(0, 240, 255, 0.1); border-color: var(--cyan);
         }
 
-        /* Fondo Estrellas */
-        .starry-bg { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #000; z-index: -2; pointer-events: none; }
-        .star { position: absolute; background: #fff; border-radius: 50%; animation: twinkle 1.5s infinite alternate; }
-        @keyframes twinkle { 0% { opacity: 0.2; transform: scale(0.8); } 100% { opacity: 1; transform: scale(1.2); } }
-
         /* Nyan Cat de Fondo */
-        .nyan-bg { position: fixed; top: 15%; left: -300px; z-index: -1; pointer-events: none; display: flex; align-items: center; opacity: 0.6; }
-        .nyan-trail { width: 200px; height: 30px; background: linear-gradient(to right, transparent, #ff0000 10%, #ff9900 20%, #ffff00 30%, #33ff00 40%, #00ffff 50%, #0000ff 60%, #9900ff 70%, #ff00ff 80%, transparent 90%); filter: blur(4px); opacity: 0.8; }
+        .nyan-bg { position: fixed; top: 15%; left: 0; z-index: -1; pointer-events: none; display: flex; align-items: center; opacity: 0.6; will-change: transform; }
+        .nyan-trail { width: 200px; height: 30px; background: linear-gradient(to right, transparent, #ff0000 10%, #ff9900 20%, #ffff00 30%, #33ff00 40%, #00ffff 50%, #0000ff 60%, #9900ff 70%, #ff00ff 80%, transparent 90%); opacity: 0.8; }
         .nyan-cat-img { width: 80px; image-rendering: pixelated; }
 
-        /* ===================================================================== */
-        /* 2. ESTÉTICA RETRO / WEB 1.0                                           */
-        /* ===================================================================== */
+        /* Estética Retro / Web 1.0 */
         .retro-box { background: #000; border: 2px solid #555; padding: 10px; box-shadow: inset -2px -2px 0px #222, inset 2px 2px 0px #888; font-family: 'Courier New', monospace; color: #0f0; word-wrap: break-word; }
         .hit-counter { background: #000; color: #0f0; font-family: 'Courier New', monospace; border: 2px solid #555; padding: 5px 10px; font-size: 1.2rem; letter-spacing: 3px; text-shadow: 0 0 5px #0f0; }
 
@@ -91,11 +81,9 @@
         @keyframes marquee { 0% { transform: translateX(100vw); } 100% { transform: translateX(-100%); } }
 
         /* DVD */
-        #dvd-logo { position: fixed; top: 100px; left: 100px; width: 100px; height: auto; z-index: 1; opacity: 0.2; pointer-events: none; mix-blend-mode: screen; }
+        #dvd-logo { position: fixed; top: 0; left: 0; width: 100px; height: auto; z-index: 1; opacity: 0.2; pointer-events: none; will-change: transform; }
 
-        /* ===================================================================== */
-        /* 3. CARRUSEL, POLL Y REPRODUCTOR                                       */
-        /* ===================================================================== */
+        /* Carrusel, Poll y Reproductor */
         .horizontal-carousel { display: flex; overflow-x: auto; gap: 1.5rem; padding: 1rem 0.5rem 2rem 0.5rem; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; scrollbar-width: none; user-select: none; }
         .horizontal-carousel::-webkit-scrollbar { display: none; }
         .horizontal-carousel.active { cursor: grabbing !important; }
@@ -112,14 +100,13 @@
 
         .poll-box { background: #f0f0f0; border: 2px solid #333; color: #000; padding: 10px; font-family: Arial, sans-serif; }
         
-        /* Visualizador Arreglado */
+        /* Visualizador */
         .visualizer-container { position: relative; width: 100%; height: 300px; background: #000; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid rgba(255,255,255,0.05); overflow: hidden; }
         #audioVisualizer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
         .offcanvas-cover { width: 140px; height: 140px; border-radius: 50%; object-fit: cover; z-index: 2; border: 4px solid #08080a; box-shadow: 0 0 30px rgba(0,0,0,0.8); animation: spinSlow 10s linear infinite; animation-play-state: paused; }
         .offcanvas-cover.playing { animation-play-state: running; }
         @keyframes spinSlow { 100% { transform: rotate(360deg); } }
 
-        /* Responsive */
         @media (max-width: 991px) {
             .quantum-cursor-dot, .quantum-cursor-aura { display: none !important; }
             *, *::before, *::after { cursor: auto !important; }
@@ -130,19 +117,18 @@
 <body x-data="homeApp()" x-init="init()" :class="{ 'the-world': isTimeStopped }" class="d-flex flex-column min-vh-100">
 
     <!-- FONDO Y CURSOR -->
-    <div class="starry-bg" id="starryBg"></div>
     <div class="nyan-bg" id="nyanBg">
         <div class="nyan-trail"></div>
-        <img src="https://media.tenor.com/_9gB6f7Kj3AAAAAj/nyan-cat.gif" alt="Nyan Cat" class="nyan-cat-img">
+        <img src="https://media.tenor.com/_9gB6f7Kj3AAAAAj/nyan-cat.gif" alt="Nyan Cat" class="nyan-cat-img" loading="lazy">
     </div>
-    <div class="quantum-cursor-dot" :style="`left: ${mouse.x}px; top: ${mouse.y}px;`"></div>
-    <div class="quantum-cursor-aura" :style="`left: ${mouse.x}px; top: ${mouse.y}px;`"></div>
+    <div class="quantum-cursor-dot"></div>
+    <div class="quantum-cursor-aura"></div>
     <canvas id="spaceCanvas" style="position:fixed; inset:0; z-index:-1; pointer-events:none;"></canvas>
     <img id="dvd-logo" src="https://upload.wikimedia.org/wikipedia/commons/9/9b/DVD_logo.svg" alt="DVD">
     
     <!-- CLIPPY -->
     <div class="clippy-box" x-show="clippyVisible" x-transition>
-        <img src="/img/clippy.webp" alt="Clippy" class="clippy-img">
+        <img src="../img/clippy.webp" alt="Clippy" class="clippy-img" loading="lazy">
         <div class="clippy-bubble">
             <span class="clippy-close" @click="clippyVisible = false">✖</span>
             ¡Hola! Parece que quieres escuchar música. ¿Te ayudo? 😉
@@ -177,44 +163,64 @@
             </button>
             
             <div class="collapse navbar-collapse" id="navbarNav">
-                <!-- BUSCADOR -->
-                <form class="d-flex mt-3 mt-lg-0 ms-lg-3 position-relative flex-grow-1" style="max-width: 450px;" @submit.prevent>
-                    <input class="form-control me-2 quantum-input" type="search" placeholder="> Buscar canción o usuario..." x-model="busquedaNav" @input="buscarUsuarios(busquedaNav)" @keydown.escape="busquedaNav = ''; usuariosEncontrados = []">
+                <!-- BUSCADOR CON HIPERVÍNCULOS A SECCIONES, CANCIONES Y USUARIOS -->
+                <form class="d-flex mt-3 mt-lg-0 ms-lg-3 position-relative w-100" style="max-width: 340px;" @submit.prevent @click.outside="buscadorActivo = false">
+                    <input class="form-control me-2 quantum-input" type="search" placeholder="> Ir a página, canción o usuario..." 
+                           x-model="busquedaNav" 
+                           @focus="buscadorActivo = true"
+                           @input.debounce.350ms="buscadorActivo = true; buscarUsuarios(busquedaNav)" 
+                           @keydown.escape="busquedaNav = ''; usuariosEncontrados = []; buscadorActivo = false">
                     
-                    <div class="list-group position-absolute w-100 shadow" style="top: 100%; z-index: 1050; background: #08080a; border: 1px solid var(--cyan); max-height: 400px; overflow-y: auto;" x-show="busquedaNav.trim().length > 0">
+                    <div class="list-group position-absolute w-100 shadow" 
+                         style="top: 100%; left: 0; z-index: 1050; background: #08080a; border: 1px solid var(--cyan); max-height: 400px; overflow-y: auto;" 
+                         x-show="buscadorActivo || busquedaNav.trim().length > 0" x-cloak>
+                        
+                        <!-- Hipervínculos a los otros HTML -->
+                        <div class="px-2 py-1 bg-dark text-secondary font-monospace" style="font-size: 0.7rem;" x-show="paginasFiltradas.length > 0">NAVEGACIÓN / PÁGINAS</div>
+                        <template x-for="p in paginasFiltradas" :key="p.url">
+                            <a :href="p.url" class="list-group-item list-group-item-action bg-transparent text-white border-bottom border-secondary d-flex justify-content-between align-items-center py-2">
+                                <span class="small fw-bold text-cyan" x-text="p.nombre"></span>
+                                <span class="text-secondary font-monospace" style="font-size: 0.7rem;">→</span>
+                            </a>
+                        </template>
+
                         <!-- Canciones -->
-                        <div class="px-2 py-1 bg-dark text-secondary font-monospace" style="font-size: 0.7rem;" x-show="resultadosNav.length > 0">CANCIONES</div>
+                        <div class="px-2 py-1 bg-dark text-secondary font-monospace border-top border-secondary" style="font-size: 0.7rem;" x-show="resultadosNav.length > 0">CANCIONES</div>
                         <template x-for="c in resultadosNav" :key="c.id">
                             <div class="list-group-item bg-transparent text-light border-bottom border-secondary d-flex align-items-center gap-2">
                                 <img :src="c.imagen" class="rounded" style="width: 30px; height: 30px; object-fit: cover;">
                                 <div class="flex-grow-1 overflow-hidden"><div class="fw-bold small text-cyan text-truncate" x-text="c.titulo"></div></div>
-                                <button class="btn btn-sm btn-outline-info py-0" @click="reproducirCancion(c, true); busquedaNav = ''">▶</button>
+                                <button type="button" class="btn btn-sm btn-outline-info py-0" @click="reproducirCancion(c, true); busquedaNav = ''; buscadorActivo = false">▶</button>
                             </div>
                         </template>
+
                         <!-- Usuarios -->
-    <div class="px-2 py-1 bg-dark text-secondary font-monospace border-top border-secondary" style="font-size: 0.7rem;" x-show="usuariosEncontrados.length > 0">USUARIOS</div>
-    <template x-for="u in usuariosEncontrados" :key="u._id">
-        <div class="list-group-item bg-transparent text-light border-bottom border-secondary d-flex align-items-center justify-content-between">
-            <div class="d-flex align-items-center gap-2" style="cursor: pointer;" @click="window.location.href = 'perfil.html?id=' + u._id">
-                <img :src="u.avatar || '../img/usuario-sin-foto.jpg'" class="rounded-circle" style="width: 30px; height: 30px; object-fit: cover;">
-                <div class="text-truncate" style="max-width: 150px;">
-                 <div class="fw-bold small text-white" x-text="u.nombre"></div>
-                 <div class="text-secondary" style="font-size: 0.7rem;" x-text="'@' + u.usuario"></div>
-                </div>
-            </div>
-            <button class="btn btn-sm btn-outline-success py-0" @click="seguir(u._id)">Seguir</button>
-        </div>
-    </template>
-                        <div class="p-2 text-center text-secondary small" x-show="resultadosNav.length === 0 && usuariosEncontrados.length === 0">Sin resultados...</div>
+                        <div class="px-2 py-1 bg-dark text-secondary font-monospace border-top border-secondary" style="font-size: 0.7rem;" x-show="usuariosEncontrados.length > 0">USUARIOS</div>
+                        <template x-for="u in usuariosEncontrados" :key="u._id">
+                            <div class="list-group-item bg-transparent text-light border-bottom border-secondary d-flex align-items-center justify-content-between">
+                                <div class="d-flex align-items-center gap-2" style="cursor: pointer;" @click="window.location.href = 'perfil.html?id=' + u._id">
+                                    <img :src="u.avatar || '../img/usuario-sin-foto.jpg'" class="rounded-circle" style="width: 30px; height: 30px; object-fit: cover;">
+                                    <div class="text-truncate" style="max-width: 150px;">
+                                        <div class="fw-bold small text-white" x-text="u.nombre"></div>
+                                        <div class="text-secondary" style="font-size: 0.7rem;" x-text="'@' + u.usuario"></div>
+                                    </div>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-success py-0" @click="seguir(u._id)">Seguir</button>
+                            </div>
+                        </template>
+
+                        <div class="p-2 text-center text-secondary small" x-show="paginasFiltradas.length === 0 && resultadosNav.length === 0 && usuariosEncontrados.length === 0">Sin resultados...</div>
                     </div>
                 </form>
 
-                <ul class="navbar-nav ms-auto fw-bold text-uppercase gap-2 gap-lg-3 font-monospace align-items-lg-center mt-3 mt-lg-0">
-                    <li class="nav-item"><a class="nav-link" href="playlist.html">Playlist</a></li>
-                    <li class="nav-item"><a class="nav-link" href="catalogo.html">Catálogo</a></li>
-                    <li class="nav-item"><a class="nav-link nav-active" href="perfil.html">Perfil</a></li>
+                <!-- HIPERVÍNCULOS FIJOS EN LA BARRA SUPERIOR -->
+                <ul class="navbar-nav ms-auto fw-bold text-uppercase gap-2 font-monospace align-items-lg-center mt-3 mt-lg-0" style="font-size: 0.85rem;">
+                    <li class="nav-item"><a class="nav-link nav-active text-white" href="index_logged.html">Inicio</a></li>
+                    <li class="nav-item"><a class="nav-link text-white" href="playlist.html">Playlist</a></li>
+                    <li class="nav-item"><a class="nav-link text-white" href="catalogo.html">Catálogo</a></li>
+                    <li class="nav-item"><a class="nav-link text-white" href="perfil.html">Perfil</a></li>
                     <li class="nav-item"><a class="nav-link text-danger" href="#" onclick="cerrarSesion(event)">Salir</a></li>
-                    <li class="nav-item ms-lg-3 mt-2 mt-lg-0">
+                    <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
                         <button class="quantum-btn btn-sm w-100" type="button" data-bs-toggle="offcanvas" data-bs-target="#reproductorLateral">🎵 REPRODUCTOR</button>
                     </li>
                 </ul>
@@ -239,14 +245,11 @@
         <div class="row g-4">
             <!-- COLUMNA IZQUIERDA -->
             <div class="col-12 col-lg-3">
-                                <section class="mb-4">
+                <section class="mb-4">
                     <h4 class="fw-bold font-monospace text-cyan mb-3 fs-6">TUS PLAYLISTS</h4>
                     <div class="d-flex flex-column gap-2">
                         <template x-for="pl in playlists" :key="pl.id">
-                            <!-- Tarjeta de la Playlist -->
                             <div class="quantum-card p-3" style="background: rgba(10, 10, 15, 0.7); border: 1px solid rgba(255,255,255,0.05);">
-                                
-                                <!-- Cabecera (Clickeable para desplegar) -->
                                 <div class="d-flex align-items-center justify-content-between" style="cursor: pointer;" @click="expandirPlaylist(pl.id)">
                                     <div class="d-flex align-items-center gap-3">
                                         <div class="rounded d-flex align-items-center justify-content-center flex-shrink-0" :style="`width: 40px; height: 40px; background: ${colorPlaylist(pl.nombre)};`">
@@ -257,16 +260,13 @@
                                             <small class="text-secondary font-monospace" x-text="`${totalCanciones(pl)} pistas`"></small>
                                         </div>
                                     </div>
-                                    <!-- Botón de play rápido -->
                                     <button class="btn btn-sm btn-outline-info border-0" @click.stop="reproducirPlaylist(pl)">▶</button>
                                 </div>
                                 
-                                <!-- Lista Desplegable de Canciones -->
-                                <div x-show="playlistExpandida === pl.id" x-collapse x-cloak class="mt-3 border-top border-secondary pt-2">
+                                <div x-show="playlistExpandida === pl.id" x-cloak class="mt-3 border-top border-secondary pt-2">
                                     <template x-if="pl.canciones && pl.canciones.length > 0">
                                         <div class="d-flex flex-column gap-1">
                                             <template x-for="(c, idx) in pl.canciones" :key="c.id">
-                                                <!-- Fila de canción dentro de la playlist -->
                                                 <div class="d-flex justify-content-between align-items-center p-1 rounded hover-bg-dark" style="cursor:pointer;" @click="buscarYReproducir(c.id)">
                                                     <div class="text-truncate">
                                                         <div class="text-white small text-truncate" x-text="`${idx + 1}. ${c.titulo}`"></div>
@@ -280,7 +280,6 @@
                                     <template x-if="!pl.canciones || pl.canciones.length === 0">
                                         <div class="text-secondary small text-center py-2">Playlist vacía</div>
                                     </template>
-                                    <!-- Enlace a la vista completa de playlists -->
                                     <a href="playlist.html" class="btn btn-sm btn-outline-secondary w-100 mt-2" style="font-size: 0.7rem;">ADMINISTRAR PLAYLIST</a>
                                 </div>
                             </div>
@@ -290,19 +289,19 @@
                     </div>
                 </section>
 
-                <!-- MYSPACE TOP 8 (Ahora con 8 imágenes) -->
+                <!-- MYSPACE TOP 8 -->
                 <section class="mb-4">
                     <h4 class="fw-bold font-monospace text-cyan mb-2 fs-6">MYSPACE TOP 8</h4>
                     <div class="myspace-top8">
                         <div class="d-flex flex-wrap">
-                            <img src="../img/Trollface.png" onerror="this.src='https://upload.wikimedia.org/wikipedia/en/9/9a/Trollface_non-free.png'" alt="Friend 1">
-                            <img src="../img/doge.jpeg" onerror="this.src='https://upload.wikimedia.org/wikipedia/en/5/56/Doge.png'" alt="Friend 2">
-                            <img src="../img/pepethefrog.jpg" onerror="this.src='https://upload.wikimedia.org/wikipedia/en/6/64/Pepe_the_Frog.png'" alt="Friend 3">
-                            <img src="../img/thisisfine.jpg" onerror="this.src='https://upload.wikimedia.org/wikipedia/en/1/1a/This_is_fine_meme.png'" alt="Friend 4">
-                            <img src="../img/poptart-cat.gif" onerror="this.src='https://media.tenor.com/_9gB6f7Kj3AAAAAj/nyan-cat.gif'" alt="Friend 5">
-                            <img src="../img/Badgers_Badgers.gif" onerror="this.src='https://upload.wikimedia.org/wikipedia/en/e/e4/Badger_Badger.jpg'" alt="Friend 6">
-                            <img src="../img/xz0m02slwzyg1.jpeg" onerror="this.src='https://upload.wikimedia.org/wikipedia/en/4/4d/O_Rly.jpg'" alt="Friend 7">
-                            <img src="../img/chino.jpeg" onerror="this.src='https://upload.wikimedia.org/wikipedia/en/1/1e/Loss_comic.png'" alt="Friend 8">
+                            <img src="../img/Trollface.png" onerror="this.src='https://upload.wikimedia.org/wikipedia/en/9/9a/Trollface_non-free.png'" alt="Friend 1" loading="lazy">
+                            <img src="../img/doge.jpeg" onerror="this.src='https://upload.wikimedia.org/wikipedia/en/5/56/Doge.png'" alt="Friend 2" loading="lazy">
+                            <img src="../img/pepethefrog.jpg" onerror="this.src='https://upload.wikimedia.org/wikipedia/en/6/64/Pepe_the_Frog.png'" alt="Friend 3" loading="lazy">
+                            <img src="../img/thisisfine.jpg" onerror="this.src='https://upload.wikimedia.org/wikipedia/en/1/1a/This_is_fine_meme.png'" alt="Friend 4" loading="lazy">
+                            <img src="../img/poptart-cat.gif" onerror="this.src='https://media.tenor.com/_9gB6f7Kj3AAAAAj/nyan-cat.gif'" alt="Friend 5" loading="lazy">
+                            <img src="../img/Badgers_Badgers.gif" onerror="this.src='https://upload.wikimedia.org/wikipedia/en/e/e4/Badger_Badger.jpg'" alt="Friend 6" loading="lazy">
+                            <img src="../img/xz0m02slwzyg1.jpeg" onerror="this.src='https://upload.wikimedia.org/wikipedia/en/4/4d/O_Rly.jpg'" alt="Friend 7" loading="lazy">
+                            <img src="../img/chino.jpeg" onerror="this.src='https://upload.wikimedia.org/wikipedia/en/1/1e/Loss_comic.png'" alt="Friend 8" loading="lazy">
                         </div>
                     </div>
                 </section>
@@ -326,7 +325,7 @@
                         <template x-for="cancion in catalogo.slice(0, 10)" :key="cancion.id">
                             <div class="carousel-item-custom">
                                 <div class="carousel-card">
-                                    <img :src="cancion.imagen" :alt="cancion.titulo" class="carousel-img">
+                                    <img :src="cancion.imagen" :alt="cancion.titulo" class="carousel-img" loading="lazy">
                                     <h6 class="carousel-title" x-text="cancion.titulo"></h6>
                                     <small class="carousel-artist" x-text="cancion.artista"></small>
                                     <button class="carousel-play-btn" @click="reproducirCancion(cancion, true)">▶</button>
@@ -343,7 +342,7 @@
                         <div class="yotsuba-post">
                             <div class="yotsuba-info">Anonymous 11/29/26(Sun)03:14:15 No. 12345678</div>
                             <div class="mt-2">
-                                <img src="../img/Trollface.png" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/4/4e/Trollface.svg'" class="yotsuba-img" style="background:#fff;">
+                                <img src="../img/Trollface.png" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/4/4e/Trollface.svg'" class="yotsuba-img" style="background:#fff;" loading="lazy">
                                 <div class="yotsuba-greentext">
                                     >be me<br>>coding a music app for school<br>>accidentally adds Nyan Cat and Doom<br>>teacher asks why there's a 4chan board<br>>just web 1.0 things.jpg
                                 </div>
@@ -469,7 +468,6 @@
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
         </div>
         <div class="offcanvas-body">
-            <!-- VISUALIZADOR ARREGLADO -->
             <div class="visualizer-container">
                 <canvas id="audioVisualizer"></canvas>
                 <img :src="cancionActual ? cancionActual.imagen : '../img/LogoHourtz.png'" class="offcanvas-cover" :class="{ 'playing': reproduciendo }">
@@ -496,7 +494,6 @@
                     </button>
                     <input type="range" class="pro-range" min="0" max="100" x-model="volumen" @input="cambiarVolumen()" :style="`--progress: ${volumen}%`">
                 </div>
-                <!-- COLA -->
                 <div class="queue-section mt-2">
                     <div class="queue-header d-flex justify-content-between text-secondary font-monospace mb-2" style="font-size: 0.8rem;"><span>COLA DE REPRODUCCIÓN</span><span x-text="`${cola.length} PISTAS`"></span></div>
                     <div class="queue-list" style="max-height: 200px; overflow-y: auto;">
@@ -504,7 +501,6 @@
                             <div class="queue-item d-flex align-items-center gap-2 mb-2 p-1" :class="{ 'bg-secondary bg-opacity-25': indiceActual === idx }" @click="seleccionarDeCola(idx, false)" style="cursor:pointer; border-bottom: 1px solid #222;">
                                 <img :src="c.imagen" class="rounded" style="width: 35px; height: 35px; object-fit:cover;">
                                 <div class="flex-grow-1 overflow-hidden"><div class="text-white text-truncate" style="font-size: 0.85rem;" x-text="c.titulo"></div><div class="text-secondary text-truncate" style="font-size: 0.7rem;" x-text="c.artista"></div></div>
-                                <!-- BOTÓN DE ELIMINAR CORREGIDO -->
                                 <button class="btn btn-sm text-danger" @click.stop="quitarDeCola(idx)">✕</button>
                             </div>
                         </template>
@@ -531,16 +527,21 @@
     <script>
         function homeApp() {
             return {
-                mouse: { x: -100, y: -100 },
-                catalogo: [], playlists: [], usuario: null, cargando: true, busquedaNav: '', usuariosEncontrados: [],
+                catalogo: [], playlists: [], usuario: null, cargando: true,
+                busquedaNav: '', buscadorActivo: false, usuariosEncontrados: [],
+                paginas: [
+                    { nombre: 'Inicio — Web 1.0 Matrix', url: 'index_logged.html', keywords: 'inicio home principal matrix' },
+                    { nombre: 'Catálogo de Géneros', url: 'catalogo.html', keywords: 'catalogo catálogo generos musica explorar' },
+                    { nombre: 'Mis Playlists', url: 'playlist.html', keywords: 'playlist listas canciones' },
+                    { nombre: 'Mi Perfil', url: 'perfil.html', keywords: 'perfil cuenta usuario editar' }
+                ],
                 cola: [], audio: null, indiceActual: -1, reproduciendo: false, aleatorio: false,
                 tiempoActual: 0, duracion: 0, progreso: 0, volumen: 25, volumenPrevio: 25,
                 isTimeStopped: false, bsodVisible: false, clippyVisible: true,
                 clicsSecretos: 0, ultimoClicTiempo: 0, doomAbierto: false, doomIniciado: false,
                 audioContext: null, analyser: null, dataArray: null, sourceNode: null, animationFrameId: null,
-                playlistExpandida: null, // <--- AÑADE ESTA LÍNEA AQUÍ
+                playlistExpandida: null,
                 
-                // Variables para el Poll y Guestbook
                 poll: {
                     options: [
                         { id: 'netscape', name: 'Netscape', votes: 42 },
@@ -556,6 +557,13 @@
                 ],
                 newGuestMsg: '',
 
+                get paginasFiltradas() {
+                    const t = this.busquedaNav.toLowerCase().trim();
+                    if (!t) return this.paginas;
+                    return this.paginas.filter(p =>
+                        p.nombre.toLowerCase().includes(t) || p.keywords.includes(t)
+                    );
+                },
                 get resultadosNav() {
                     const t = this.busquedaNav.toLowerCase().trim();
                     if (!t) return [];
@@ -564,24 +572,29 @@
                 get cancionActual() { return (this.indiceActual >= 0 && this.indiceActual < this.cola.length) ? this.cola[this.indiceActual] : null; },
 
                 async init() {
-                    window.addEventListener('mousemove', (e) => { this.mouse.x = e.clientX; this.mouse.y = e.clientY; });
                     this.initSpaceCanvas();
-                    this.initStarryBackground();
                     this.initDragToScroll();
                     this.initDvdLogo();
                     this.initNyanCat();
                     this.listenKonamiCode();
 
                     try {
-                        const res = await fetch('../Json/datos.json');
-                        const data = await res.json();
-                        this.catalogo = data.canciones || data.generos || []; 
+                        const [resCatalogo, usuario] = await Promise.all([
+                            fetch('../Json/datos.json').then(r => r.json()).catch(() => ({})),
+                            typeof obtenerUsuarioCompleto === 'function' ? obtenerUsuarioCompleto() : null
+                        ]);
+
+                        this.catalogo = resCatalogo.canciones || resCatalogo.generos || [];
                         
-                        if (typeof obtenerUsuarioCompleto === 'function') {
-                            this.usuario = await obtenerUsuarioCompleto();
-                            this.playlists = this.usuario?.playlists || [];
+                        if (usuario) {
+                            this.usuario = usuario;
+                            this.playlists = usuario.playlists || [];
                         }
-                    } catch (e) { console.error(e); } finally { this.cargando = false; }
+                    } catch (e) { 
+                        console.error(e); 
+                    } finally { 
+                        this.cargando = false; 
+                    }
 
                     this.audio = new Audio();
                     this.audio.volume = 0.25;
@@ -598,11 +611,12 @@
                     offcanvasEl.addEventListener('show.bs.offcanvas', () => document.body.classList.add('offcanvas-open'));
                     offcanvasEl.addEventListener('hide.bs.offcanvas', () => document.body.classList.remove('offcanvas-open'));
                 },
+
                 expandirPlaylist(id) {
                     this.playlistExpandida = this.playlistExpandida === id ? null : id;
                 },
+
                 buscarYReproducir(cancionId) {
-                    // Busca la canción en el catálogo global por su ID y la reproduce
                     const cancion = this.catalogo.find(c => c.id === cancionId);
                     if (cancion) {
                         this.reproducirCancion(cancion, true);
@@ -611,13 +625,13 @@
                     }
                 },
 
-                // Buscar usuarios en el backend
                 async buscarUsuarios(q) {
-                    if (q.length < 2) { this.usuariosEncontrados = []; return; }
+                    if (q.trim().length < 2) { this.usuariosEncontrados = []; return; }
                     const token = sessionStorage.getItem('token');
                     if (!token) return;
+                    const baseUrl = typeof API_URL !== 'undefined' ? API_URL : 'http://184.197.72.83/api/auth';
                     try {
-                        const res = await fetch(`/api/auth/usuarios?q=${q}`, {
+                        const res = await fetch(`${baseUrl}/usuarios?q=${encodeURIComponent(q)}`, {
                             headers: { "Authorization": `Bearer ${token}` }
                         });
                         if (res.ok) this.usuariosEncontrados = await res.json();
@@ -626,8 +640,9 @@
 
                 async seguir(id) {
                     const token = sessionStorage.getItem('token');
+                    const baseUrl = typeof API_URL !== 'undefined' ? API_URL : 'http://184.197.72.83/api/auth';
                     try {
-                        const res = await fetch(`/api/auth/seguir/${id}`, {
+                        const res = await fetch(`${baseUrl}/seguir/${id}`, {
                             method: 'POST',
                             headers: { "Authorization": `Bearer ${token}` }
                         });
@@ -635,19 +650,18 @@
                     } catch(e) { console.error(e); }
                 },
 
-                // Logica Poll
                 votar() {
                     if (!this.poll.selected) return;
                     const opt = this.poll.options.find(o => o.id === this.poll.selected);
                     if (opt) opt.votes++;
                     this.poll.voted = true;
                 },
+
                 calcularPorcentaje(votes) {
                     const total = this.poll.options.reduce((acc, curr) => acc + curr.votes, 0);
                     return Math.round((votes / total) * 100);
                 },
 
-                // Logica Guestbook
                 firmarGuestbook() {
                     if (!this.newGuestMsg.trim()) return;
                     const nombre = this.usuario?.nombre || 'Anónimo';
@@ -655,27 +669,14 @@
                     this.newGuestMsg = '';
                 },
 
-                // Resto de las funciones visuales (Nyan Cat, DVD, Konami, etc.)
-                initStarryBackground() {
-                    const bg = document.getElementById('starryBg');
-                    for (let i = 0; i < 150; i++) {
-                        const star = document.createElement('div');
-                        star.classList.add('star');
-                        const size = Math.random() * 3 + 1;
-                        star.style.width = `${size}px`; star.style.height = `${size}px`;
-                        star.style.left = `${Math.random() * 100}vw`; star.style.top = `${Math.random() * 100}vh`;
-                        star.style.animationDelay = `${Math.random() * 2}s`;
-                        bg.appendChild(star);
-                    }
-                },
-
                 initNyanCat() {
                     const nyan = document.getElementById('nyanBg');
+                    if (!nyan) return;
                     let posX = -300;
                     const moveNyan = () => {
                         posX += 3;
                         if (posX > window.innerWidth) posX = -300;
-                        nyan.style.transform = `translateX(${posX}px)`;
+                        nyan.style.transform = `translate3d(${posX}px, 0, 0)`;
                         requestAnimationFrame(moveNyan);
                     };
                     moveNyan();
@@ -704,7 +705,7 @@
                         x += dx; y += dy;
                         if (x <= 0 || x >= window.innerWidth - 100) { dx *= -1; x = x <= 0 ? 0 : window.innerWidth - 100; logo.style.filter = `hue-rotate(${Math.random()*360}deg)`; }
                         if (y <= 0 || y >= window.innerHeight - 100) { dy *= -1; y = y <= 0 ? 0 : window.innerHeight - 100; logo.style.filter = `hue-rotate(${Math.random()*360}deg)`; }
-                        logo.style.left = `${x}px`; logo.style.top = `${y}px`;
+                        logo.style.transform = `translate3d(${x}px, ${y}px, 0)`;
                         requestAnimationFrame(move);
                     };
                     move();
@@ -722,7 +723,6 @@
                     });
                 },
 
-                // Visualizador Corregido (Círculo Perfecto)
                 initAudioContext() {
                     if (!this.audioContext) {
                         this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
@@ -737,15 +737,12 @@
                     const canvas = document.getElementById('audioVisualizer');
                     if (!canvas) return; 
                     const ctx = canvas.getContext('2d');
-                    
-                    // Forzar un cuadrado perfecto basado en el contenedor
                     const size = Math.min(canvas.offsetWidth, canvas.offsetHeight);
                     canvas.width = size;
                     canvas.height = size;
-                    
                     const centerX = size / 2;
                     const centerY = size / 2;
-                    const baseRadius = size * 0.35; // El radio empieza en el borde de la imagen
+                    const baseRadius = size * 0.35;
 
                     const draw = () => {
                         if (!this.reproduciendo || this.isTimeStopped) return;
@@ -755,13 +752,11 @@
 
                         const numBars = this.dataArray.length;
                         for (let i = 0; i < numBars; i++) {
-                            const angle = (i / numBars) * Math.PI * 2 - Math.PI / 2; // Inicia arriba
+                            const angle = (i / numBars) * Math.PI * 2 - Math.PI / 2;
                             const value = this.dataArray[i] / 255;
-                            const r = baseRadius + (value * 60); // Longitud de las barras
-                            
+                            const r = baseRadius + (value * 60);
                             const x = centerX + Math.cos(angle) * r;
                             const y = centerY + Math.sin(angle) * r;
-                            
                             ctx.fillStyle = `rgba(0, 240, 255, ${Math.max(0.2, value)})`;
                             ctx.beginPath();
                             ctx.arc(x, y, 2 + (value * 4), 0, Math.PI * 2);
@@ -822,7 +817,6 @@
                 cambiarTiempo(val) { if (!this.isTimeStopped && this.duracion) this.audio.currentTime = (val / 100) * this.duracion; },
                 cambiarVolumen() { if (this.audio) this.audio.volume = this.volumen / 100; },
                 
-                // BUG ARREGLADO: Eliminar de la cola detiene la música si es la que suena
                 quitarDeCola(idx) {
                     if (idx === this.indiceActual) {
                         this.audio.pause();
@@ -853,7 +847,7 @@
         }
     </script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <script defer src="../javascript/funciones.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
-    <script src="../javascript/funciones.js"></script>
 </body>
 </html>
