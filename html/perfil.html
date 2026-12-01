@@ -164,6 +164,7 @@
         </div>
     </main>
 
+    <!-- MODAL EDITAR PERFIL (CON FOTO DE PERFIL) -->
     <div class="modal fade" id="modalEditar" tabindex="-1" x-show="esMiPerfil">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content quantum-card p-4" style="background: #0a0a0a; border: 1px solid var(--cyan);">
@@ -172,18 +173,54 @@
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
+                    <!-- Vista previa y carga de foto de perfil -->
+                    <div class="text-center mb-3">
+                        <img :src="form.avatar || '../img/usuario-sin-foto.jpg'"
+                             alt="Vista previa de avatar"
+                             class="rounded-circle mb-2 mx-auto d-block"
+                             style="width: 110px; height: 110px; object-fit: cover; border: 2px solid var(--cyan);">
+                        <div class="d-flex justify-content-center gap-2 mt-2">
+                            <label for="inputAvatar" class="btn btn-sm btn-outline-info font-monospace mb-0">
+                                CAMBIAR FOTO
+                            </label>
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-secondary font-monospace"
+                                    x-show="form.avatar"
+                                    @click="quitarFoto()">
+                                QUITAR
+                            </button>
+                        </div>
+                        <input type="file"
+                               id="inputAvatar"
+                               class="d-none"
+                               accept="image/*"
+                               @change="procesarImagen($event)">
+                    </div>
+
                     <div class="mb-3">
-                        <label class="form-label text-secondary small">NOMBRE VISIBLE</label>
+                        <label class="form-label text-secondary font-monospace small">URL DE FOTO DE PERFIL (OPCIONAL)</label>
+                        <input type="text"
+                               class="form-control quantum-input"
+                               placeholder="https://... o sube una imagen arriba"
+                               x-model="form.avatar">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-secondary font-monospace small">NOMBRE VISIBLE</label>
                         <input type="text" class="form-control quantum-input" x-model="form.nombre">
                     </div>
+
                     <div class="mb-3">
-                        <label class="form-label text-secondary small">SOBRE MÍ</label>
+                        <label class="form-label text-secondary font-monospace small">SOBRE MÍ</label>
                         <textarea class="form-control quantum-input" rows="3" x-model="form.sobreMi"></textarea>
                     </div>
                 </div>
                 <div class="modal-footer border-0">
-                    <button class="btn btn-outline-secondary" data-bs-dismiss="modal">CANCELAR</button>
-                    <button class="quantum-btn" @click="guardar()">GUARDAR</button>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">CANCELAR</button>
+                    <button type="button" class="quantum-btn" :disabled="guardando" @click="guardar()">
+                        <span x-show="!guardando">GUARDAR</span>
+                        <span x-show="guardando" x-cloak>GUARDANDO...</span>
+                    </button>
                 </div>
             </div>
         </div>
@@ -197,11 +234,12 @@
         function perfilApp() {
             return {
                 cargando: true,
+                guardando: false,
                 esMiPerfil: true,
                 perfilData: null,
                 miUsuarioId: null,
                 loSigo: false,
-                form: { nombre: '', sobreMi: '' },
+                form: { nombre: '', sobreMi: '', avatar: '' },
 
                 busquedaNav: '',
                 buscadorActivo: false,
@@ -266,18 +304,17 @@
                 },
 
                 async cargarMiPerfil(sesionLocal, token) {
-                    // 1. Cargar de inmediato los datos locales para evitar pantallas vacías
                     if (sesionLocal) {
                         this.perfilData = sesionLocal;
                         this.form = {
                             nombre: sesionLocal.nombre || '',
-                            sobreMi: sesionLocal.sobreMi || ''
+                            sobreMi: sesionLocal.sobreMi || '',
+                            avatar: sesionLocal.avatar || ''
                         };
                     }
 
                     if (!token) return;
 
-                    // 2. Sincronizar con el servidor (con timeout de 5s para no colgar la carga)
                     const controller = new AbortController();
                     const timer = setTimeout(() => controller.abort(), 5000);
 
@@ -296,7 +333,8 @@
                                 sessionStorage.setItem('usuarioActivo', JSON.stringify(usuario));
                                 this.form = {
                                     nombre: usuario.nombre || '',
-                                    sobreMi: usuario.sobreMi || ''
+                                    sobreMi: usuario.sobreMi || '',
+                                    avatar: usuario.avatar || ''
                                 };
                             }
                         } else if (res.status === 401 && typeof cerrarSesion === 'function') {
@@ -349,13 +387,66 @@
                 },
 
                 abrirModal() {
+                    this.form = {
+                        nombre: this.perfilData?.nombre || '',
+                        sobreMi: this.perfilData?.sobreMi || '',
+                        avatar: this.perfilData?.avatar || ''
+                    };
+                    const inputFile = document.getElementById('inputAvatar');
+                    if (inputFile) inputFile.value = '';
                     new bootstrap.Modal(document.getElementById('modalEditar')).show();
+                },
+
+                procesarImagen(event) {
+                    const file = event.target.files?.[0];
+                    if (!file) return;
+
+                    if (!file.type.startsWith('image/')) {
+                        alert('Selecciona un archivo de imagen válido.');
+                        return;
+                    }
+
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const img = new Image();
+                        img.onload = () => {
+                            const maxDim = 300;
+                            let width = img.width;
+                            let height = img.height;
+
+                            if (width > maxDim || height > maxDim) {
+                                if (width > height) {
+                                    height = Math.round((height * maxDim) / width);
+                                    width = maxDim;
+                                } else {
+                                    width = Math.round((width * maxDim) / height);
+                                    height = maxDim;
+                                }
+                            }
+
+                            const canvas = document.createElement('canvas');
+                            canvas.width = width;
+                            canvas.height = height;
+                            const ctx = canvas.getContext('2d');
+                            ctx.drawImage(img, 0, 0, width, height);
+                            this.form.avatar = canvas.toDataURL('image/jpeg', 0.82);
+                        };
+                        img.src = e.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                },
+
+                quitarFoto() {
+                    this.form.avatar = '';
+                    const inputFile = document.getElementById('inputAvatar');
+                    if (inputFile) inputFile.value = '';
                 },
 
                 async guardar() {
                     const token = sessionStorage.getItem('token');
                     if (!token) return;
 
+                    this.guardando = true;
                     try {
                         const res = await fetch(`${this.getBaseUrl()}/perfil`, {
                             method: 'PUT',
@@ -363,12 +454,18 @@
                                 'Content-Type': 'application/json',
                                 'Authorization': `Bearer ${token}`
                             },
-                            body: JSON.stringify(this.form)
+                            body: JSON.stringify({
+                                nombre: this.form.nombre,
+                                sobreMi: this.form.sobreMi,
+                                avatar: this.form.avatar
+                            })
                         });
                         const data = await res.json().catch(() => ({}));
 
                         if (res.ok) {
-                            const usuario = (data?.usuario && typeof data.usuario === 'object') ? data.usuario : { ...this.perfilData, ...this.form };
+                            const usuario = (data?.usuario && typeof data.usuario === 'object')
+                                ? data.usuario
+                                : { ...this.perfilData, ...this.form };
                             this.perfilData = usuario;
                             sessionStorage.setItem('usuarioActivo', JSON.stringify(usuario));
                             bootstrap.Modal.getInstance(document.getElementById('modalEditar'))?.hide();
@@ -379,6 +476,8 @@
                     } catch (e) {
                         console.error(e);
                         alert('Error de red al guardar el perfil.');
+                    } finally {
+                        this.guardando = false;
                     }
                 }
             };
