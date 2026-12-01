@@ -141,7 +141,7 @@
                     
                     const token = sessionStorage.getItem('token');
                     const sesion = JSON.parse(sessionStorage.getItem('usuarioActivo'));
-                    this.miUsuarioId = sesion ? sesion._id : null;
+                    this.miUsuarioId = sesion ? sesion.id : null;
 
                     // Detectar si la URL tiene un ?id=
                     const urlParams = new URLSearchParams(window.location.search);
@@ -191,6 +191,28 @@
                             await this.cargarPerfilAjeno(this.perfilData._id, token);
                         }
                     } catch(e) { console.error(e); }
+                },
+                                async toggleSeguir() {
+                    const token = sessionStorage.getItem('token');
+                    try {
+                        const res = await fetch(`/api/auth/seguir/${this.perfilData._id}`, {
+                            method: 'POST',
+                            headers: { "Authorization": `Bearer ${token}` }
+                        });
+                        
+                        const data = await res.json();
+
+                        if (res.ok) {
+                            this.loSigo = data.siguiendo;
+                            // Recargar los datos para actualizar el contador de seguidores
+                            await this.cargarPerfilAjeno(this.perfilData._id, token);
+                        } else {
+                            alert("Error del servidor: " + data.mensaje);
+                        }
+                    } catch(e) { 
+                        console.error(e); 
+                        alert("Error de red al intentar seguir al usuario.");
+                    }
                 },
 
                 abrirModal() { new bootstrap.Modal(document.getElementById('modalEditar')).show(); },

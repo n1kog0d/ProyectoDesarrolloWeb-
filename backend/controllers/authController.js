@@ -90,7 +90,7 @@ exports.seguirUsuario = async (req, res) => {
   try {
     const idASeguir = req.params.id;
     const idActual = req.user.id;
-    if (idASegir === idActual) return res.status(400).json({ mensaje: 'No puedes seguirte a ti mismo' });
+    if (idASeguir === idActual) return res.status(400).json({ mensaje: 'No puedes seguirte a ti mismo' });
 
     const usuarioActual = await User.findById(idActual);
     const usuarioDestino = await User.findById(idASeguir);
