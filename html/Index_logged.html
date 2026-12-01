@@ -1,238 +1,100 @@
 <!DOCTYPE html>
-<!-- ========================================================================= -->
-<!-- HOURTZ - THE ULTIMATE WEB 1.0 EXPERIENCE (RESPONSIVE EDITION)             -->
-<!-- ========================================================================= -->
 <html lang="es">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="../img/LogoHourtz.png">
     <title>Hourtz — Web 1.0 Matrix</title>
-    
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="../css/estilos.css">
-    
+        <!-- GUARD DE SEGURIDAD (Protección de Ruta) -->
+    <script>
+        (function() {
+            const token = sessionStorage.getItem('token');
+            const usuario = sessionStorage.getItem('usuarioActivo');
+            
+            // Si no existe el token o el usuario, redirigir inmediatamente
+            if (!token || !usuario) {
+                window.location.replace('index_notLogged.html');
+            }
+        })();
+    </script>
     <style>
         /* ===================================================================== */
-        /* 1. RESETEO Y FORZADO DE CURSOR                                        */
+        /* 1. RESETEO, CURSOR Y FONDO                                            */
         /* ===================================================================== */
         [x-cloak] { display: none !important; }
         *, *::before, *::after { cursor: none !important; }
+        body, html { overflow-x: hidden; background-color: #050505; }
 
-        /* Evitar scroll horizontal */
-        body, html { overflow-x: hidden; }
-
-        /* ===================================================================== */
-        /* 2. FONDO DE ESTRELLAS (GEOCITIES STYLE)                               */
-        /* ===================================================================== */
-        .starry-bg {
-            position: fixed;
-            top: 0; left: 0; width: 100vw; height: 100vh;
-            background: #000;
-            z-index: -2;
-            pointer-events: none;
+        /* Cursor Personalizado */
+        .quantum-cursor-dot {
+            position: fixed; width: 8px; height: 8px; background: #fff; border-radius: 50%;
+            pointer-events: none; z-index: 99999; transform: translate(-50%, -50%);
         }
-        
-        .star {
-            position: absolute;
-            background: #fff;
-            border-radius: 50%;
-            animation: twinkle 1.5s infinite alternate;
+        .quantum-cursor-aura {
+            position: fixed; width: 40px; height: 40px; border: 1px solid rgba(0, 240, 255, 0.5);
+            border-radius: 50%; pointer-events: none; z-index: 99998;
+            transform: translate(-50%, -50%); transition: width 0.2s, height 0.2s, background 0.2s;
+            mix-blend-mode: exclusion;
         }
-        
-        @keyframes twinkle {
-            0% { opacity: 0.2; transform: scale(0.8); }
-            100% { opacity: 1; transform: scale(1.2); }
+        .quantum-cursor-aura.hovering {
+            width: 60px; height: 60px; background: rgba(0, 240, 255, 0.1); border-color: var(--cyan);
         }
 
-        /* ===================================================================== */
-        /* 3. NYAN CAT (FONDO)                                                   */
-        /* ===================================================================== */
-        .nyan-bg {
-            position: fixed;
-            top: 15%;
-            left: -300px;
-            z-index: -1;
-            pointer-events: none;
-            display: flex;
-            align-items: center;
-            opacity: 0.6;
-        }
+        /* Fondo Estrellas */
+        .starry-bg { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: #000; z-index: -2; pointer-events: none; }
+        .star { position: absolute; background: #fff; border-radius: 50%; animation: twinkle 1.5s infinite alternate; }
+        @keyframes twinkle { 0% { opacity: 0.2; transform: scale(0.8); } 100% { opacity: 1; transform: scale(1.2); } }
 
-        .nyan-trail {
-            width: 200px;
-            height: 30px;
-            background: linear-gradient(to right, transparent, #ff0000 10%, #ff9900 20%, #ffff00 30%, #33ff00 40%, #00ffff 50%, #0000ff 60%, #9900ff 70%, #ff00ff 80%, transparent 90%);
-            filter: blur(4px);
-            opacity: 0.8;
-        }
-
-        .nyan-cat-img {
-            width: 80px;
-            image-rendering: pixelated;
-        }
+        /* Nyan Cat de Fondo */
+        .nyan-bg { position: fixed; top: 15%; left: -300px; z-index: -1; pointer-events: none; display: flex; align-items: center; opacity: 0.6; }
+        .nyan-trail { width: 200px; height: 30px; background: linear-gradient(to right, transparent, #ff0000 10%, #ff9900 20%, #ffff00 30%, #33ff00 40%, #00ffff 50%, #0000ff 60%, #9900ff 70%, #ff00ff 80%, transparent 90%); filter: blur(4px); opacity: 0.8; }
+        .nyan-cat-img { width: 80px; image-rendering: pixelated; }
 
         /* ===================================================================== */
-        /* 4. CAJAS RETRO Y TERMINAL                                             */
+        /* 2. ESTÉTICA RETRO / WEB 1.0                                           */
         /* ===================================================================== */
-        .retro-box {
-            background: #000; border: 2px solid #555; padding: 10px;
-            box-shadow: inset -2px -2px 0px #222, inset 2px 2px 0px #888;
-            font-family: 'Courier New', monospace; color: #0f0;
-            word-wrap: break-word; /* Evita que el texto largo rompa el diseño */
-        }
+        .retro-box { background: #000; border: 2px solid #555; padding: 10px; box-shadow: inset -2px -2px 0px #222, inset 2px 2px 0px #888; font-family: 'Courier New', monospace; color: #0f0; word-wrap: break-word; }
+        .hit-counter { background: #000; color: #0f0; font-family: 'Courier New', monospace; border: 2px solid #555; padding: 5px 10px; font-size: 1.2rem; letter-spacing: 3px; text-shadow: 0 0 5px #0f0; }
 
-        .retro-box-dark {
-            background: #111; border: 2px solid #333; padding: 10px;
-            font-family: 'Courier New', monospace; color: #ccc;
-            word-wrap: break-word;
-        }
+        /* MySpace Top 8 */
+        .myspace-top8 { background: #fff; border: 2px solid #000; padding: 10px; }
+        .myspace-top8 img { width: 50px; height: 50px; object-fit: cover; border: 1px solid #ccc; margin: 2px; }
 
-        .hit-counter {
-            background: #000; color: #0f0; font-family: 'Courier New', monospace;
-            border: 2px solid #555; padding: 5px 10px; font-size: 1.2rem; 
-            letter-spacing: 3px; text-shadow: 0 0 5px #0f0;
-        }
-
-        /* ===================================================================== */
-        /* 5. WEBRING Y BOTONES 88x31                                            */
-        /* ===================================================================== */
-        .webring-btn {
-            display: inline-block; background: #333; color: #fff; font-size: 0.7rem;
-            padding: 2px 5px; border: 1px solid #777; text-decoration: none; margin-right: 5px;
-            transition: all 0.2s;
-        }
-        .webring-btn:hover { background: #555; color: #0f0; }
-
-        .button-88x31 {
-            display: inline-flex; flex-direction: column; justify-content: center;
-            align-items: center; width: 88px; height: 31px; border: 1px solid #000;
-            background: #111; color: #fff; font-family: 'Arial', sans-serif;
-            font-size: 8px; font-weight: bold; text-align: center;
-            line-height: 1.1; margin: 2px; text-transform: uppercase;
-        }
-
-        /* ===================================================================== */
-        /* 6. VENTANA WINDOWS 95                                                 */
-        /* ===================================================================== */
-        .win95-window {
-            background: #c0c0c0; border: 2px solid; border-color: #dfdfdf #000 #000 #dfdfdf;
-            box-shadow: inset -1px -1px #808080, inset 1px 1px #fff; font-family: 'Tahoma', sans-serif;
-        }
-        .win95-header {
-            background: #000080; color: #fff; padding: 3px 5px; font-size: 0.8rem;
-            font-weight: bold; display: flex; justify-content: space-between; align-items: center;
-        }
-        .win95-close { 
-            background: #c0c0c0; border: 1px solid #000; width: 16px; height: 14px; 
-            display: flex; align-items: center; justify-content: center; font-size: 10px; color: black; 
-        }
-        .win95-chat { 
-            height: 150px; overflow-y: auto; background: #fff; color: #000; 
-            padding: 5px; font-size: 0.8rem; border: 1px solid #808080;
-        }
-
-        /* ===================================================================== */
-        /* 7. ESTILOS DE 4CHAN (YOTSUBA)                                         */
-        /* ===================================================================== */
-        .yotsuba-board {
-            background: #FFFFEE; color: #800000; font-family: 'Arial', Helvetica, sans-serif;
-            font-size: 13px; border: 1px solid #D9D9D9; padding: 10px;
-        }
-        .yotsuba-title {
-            color: #AF0A0F; font-family: 'Tahoma', sans-serif; font-size: 28px;
-            font-weight: bold; text-align: center; letter-spacing: -1px; margin-bottom: 10px;
-        }
-        .yotsuba-post {
-            background: #F0E0D6; border: 1px solid #D9BFB7; padding: 5px; margin-bottom: 10px;
-        }
+        /* 4Chan Yotsuba */
+        .yotsuba-board { background: #FFFFEE; color: #800000; font-family: 'Arial', Helvetica, sans-serif; font-size: 13px; border: 1px solid #D9D9D9; padding: 10px; }
+        .yotsuba-title { color: #AF0A0F; font-family: 'Tahoma', sans-serif; font-size: 28px; font-weight: bold; text-align: center; letter-spacing: -1px; margin-bottom: 10px; }
+        .yotsuba-post { background: #F0E0D6; border: 1px solid #D9BFB7; padding: 5px; margin-bottom: 10px; }
         .yotsuba-info { color: #117743; font-weight: bold; font-size: 12px; }
         .yotsuba-greentext { color: #789922; }
         .yotsuba-quote { color: #DD0000; }
         .yotsuba-img { float: left; margin-right: 10px; border: 1px solid #D9BFB7; max-width: 100px; height: auto; }
 
-        /* ===================================================================== */
-        /* 8. POP-UP RETRO Y BSOD                                                */
-        /* ===================================================================== */
-        .retro-popup {
-            position: fixed; top: 20%; left: 50%; transform: translateX(-50%);
-            background: #c0c0c0; border: 2px solid; border-color: #dfdfdf #000 #000 #dfdfdf;
-            z-index: 99999; width: 90%; max-width: 400px; font-family: 'Tahoma', sans-serif;
-            box-shadow: 5px 5px 15px rgba(0,0,0,0.5);
-        }
+        /* Winamp */
+        .winamp-player { background: #222; border: 2px solid #555; color: #0f0; font-family: monospace; padding: 10px; display: flex; flex-direction: column; gap: 5px; box-shadow: inset -1px -1px #000, inset 1px 1px #888; }
+        .winamp-progress-bg { border: 1px solid #444; height: 20px; position: relative; background: #000; width: 100%; }
+        .winamp-progress-fill { height: 100%; background: #0f0; transition: width 0.2s linear; }
 
-        .bsod-overlay {
-            position: fixed; inset: 0; background: #0000AA; color: #fff;
-            font-family: 'Lucida Console', monospace; z-index: 999999;
-            padding: 20px; font-size: 1rem; display: flex; flex-direction: column;
-        }
-
-        /* ===================================================================== */
-        /* 9. ICONOS FLOTANTES                                                   */
-        /* ===================================================================== */
-        #dvd-logo {
-            position: fixed; top: 100px; left: 100px; width: 100px; height: auto; 
-            z-index: 1; opacity: 0.2; pointer-events: none; mix-blend-mode: screen;
-        }
-
-        .clippy-box {
-            position: fixed; bottom: 20px; right: 20px; z-index: 9000;
-            display: flex; align-items: flex-end; gap: 10px;
-        }
+        /* Clippy */
+        .clippy-box { position: fixed; bottom: 20px; right: 20px; z-index: 9000; display: flex; align-items: flex-end; gap: 10px; }
         .clippy-img { width: 80px; }
-        .clippy-bubble {
-            background: #FFFFCC; border: 2px solid #000; border-radius: 10px;
-            padding: 10px; font-family: 'Comic Sans MS', cursive; font-size: 0.8rem;
-            color: #000; max-width: 200px; box-shadow: 2px 2px 10px rgba(0,0,0,0.3);
-            position: relative;
-        }
-        .clippy-close {
-            position: absolute; top: 2px; right: 5px; font-weight: bold; cursor: pointer; font-family: sans-serif;
-        }
+        .clippy-bubble { background: #FFFFCC; border: 2px solid #000; border-radius: 10px; padding: 10px; font-family: 'Comic Sans MS', cursive; font-size: 0.8rem; color: #000; max-width: 200px; box-shadow: 2px 2px 10px rgba(0,0,0,0.3); position: relative; }
+        .clippy-close { position: absolute; top: 2px; right: 5px; font-weight: bold; cursor: pointer; font-family: sans-serif; }
+
+        /* BSOD */
+        .bsod-overlay { position: fixed; inset: 0; background: #0000AA; color: #fff; font-family: 'Lucida Console', monospace; z-index: 999999; padding: 50px; font-size: 1.2rem; display: flex; flex-direction: column; }
+
+        /* Marquee */
+        .marquee-container { width: 100%; overflow: hidden; background: #000; color: #0f0; border-bottom: 1px solid #333; border-top: 1px solid #333; white-space: nowrap; font-family: 'Courier New', monospace; font-size: 0.9rem; padding: 3px 0; }
+        .marquee-content { display: inline-block; animation: marquee 20s linear infinite; }
+        @keyframes marquee { 0% { transform: translateX(100vw); } 100% { transform: translateX(-100%); } }
+
+        /* DVD */
+        #dvd-logo { position: fixed; top: 100px; left: 100px; width: 100px; height: auto; z-index: 1; opacity: 0.2; pointer-events: none; mix-blend-mode: screen; }
 
         /* ===================================================================== */
-        /* 10. ESTILOS VARIOS (MYSPACE, WINAMP, ETC)                             */
-        /* ===================================================================== */
-        .myspace-top8 { background: #fff; border: 2px solid #000; padding: 10px; }
-        .myspace-top8 img { width: 50px; height: 50px; object-fit: cover; border: 1px solid #ccc; margin: 2px; }
-
-        .winamp-player {
-            background: #222; border: 2px solid #555; color: #0f0; font-family: monospace;
-            padding: 10px; display: flex; flex-direction: column; gap: 5px;
-            box-shadow: inset -1px -1px #000, inset 1px 1px #888;
-        }
-        .winamp-progress-bg {
-            border: 1px solid #444; height: 20px; position: relative; background: #000; width: 100%;
-        }
-        .winamp-progress-fill {
-            height: 100%; background: #0f0; transition: width 0.2s linear;
-        }
-
-        .poll-box { background: #f0f0f0; border: 2px solid #333; color: #000; padding: 10px; }
-        
-        .phpbb-forum {
-            background: #fff; border: 1px solid #999; color: #333; font-family: 'Verdana', sans-serif;
-        }
-        .phpbb-header { background: #006699; color: #fff; padding: 5px 10px; font-weight: bold; }
-        .phpbb-row { border-bottom: 1px solid #ddd; padding: 5px 10px; display: flex; justify-content: space-between; flex-wrap: wrap; }
-        .phpbb-row:nth-child(even) { background: #f5f5f5; }
-
-        /* Cómic de Loss (CSS) */
-        .loss-comic { display: flex; gap: 2px; }
-        .loss-panel { width: 30px; height: 30px; border: 1px solid #000; background: #fff; position: relative; }
-        .loss-panel::after { content: ''; position: absolute; }
-        .loss-1::after { content: '|'; top: 5px; left: 10px; font-weight: bold; }
-        .loss-2::after { content: '| |'; top: 5px; left: 5px; font-weight: bold; }
-        .loss-3::after { content: '|'; top: 5px; left: 10px; font-weight: bold; }
-        .loss-4::after { content: '. |'; top: 10px; left: 5px; font-weight: bold; }
-
-        /* Blink Animation */
-        .blink { animation: blink-anim 1s step-end infinite; }
-        @keyframes blink-anim { 50% { opacity: 0; } }
-
-        /* ===================================================================== */
-        /* 11. CARRUSEL Y REPRODUCTOR                                           */
+        /* 3. CARRUSEL, POLL Y REPRODUCTOR                                       */
         /* ===================================================================== */
         .horizontal-carousel { display: flex; overflow-x: auto; gap: 1.5rem; padding: 1rem 0.5rem 2rem 0.5rem; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; scrollbar-width: none; user-select: none; }
         .horizontal-carousel::-webkit-scrollbar { display: none; }
@@ -248,172 +110,88 @@
         .carousel-card:hover .carousel-play-btn { opacity: 1; transform: translateY(0); }
         body.offcanvas-open .quantum-mini-player { display: none !important; }
 
-        /* Marquee */
-        .marquee-container { width: 100%; overflow: hidden; background: #000; color: #0f0; border-bottom: 1px solid #333; border-top: 1px solid #333; white-space: nowrap; font-family: 'Courier New', monospace; font-size: 0.9rem; padding: 3px 0; }
-        .marquee-content { display: inline-block; animation: marquee 20s linear infinite; }
-        @keyframes marquee { 0% { transform: translateX(100vw); } 100% { transform: translateX(-100%); } }
+        .poll-box { background: #f0f0f0; border: 2px solid #333; color: #000; padding: 10px; font-family: Arial, sans-serif; }
+        
+        /* Visualizador Arreglado */
+        .visualizer-container { position: relative; width: 100%; height: 300px; background: #000; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid rgba(255,255,255,0.05); overflow: hidden; }
+        #audioVisualizer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
+        .offcanvas-cover { width: 140px; height: 140px; border-radius: 50%; object-fit: cover; z-index: 2; border: 4px solid #08080a; box-shadow: 0 0 30px rgba(0,0,0,0.8); animation: spinSlow 10s linear infinite; animation-play-state: paused; }
+        .offcanvas-cover.playing { animation-play-state: running; }
+        @keyframes spinSlow { 100% { transform: rotate(360deg); } }
 
-        /* ===================================================================== */
-        /* 12. MEDIA QUERIES (RESPONSIVE)                                        */
-        /* ===================================================================== */
+        /* Responsive */
         @media (max-width: 991px) {
-            /* Ocultar cursores personalizados en tablets/celulares */
             .quantum-cursor-dot, .quantum-cursor-aura { display: none !important; }
             *, *::before, *::after { cursor: auto !important; }
-
-            /* Ajustes de Navbar */
-            .navbar-collapse {
-                background: rgba(10, 10, 10, 0.95);
-                border: 1px solid var(--cyan);
-                border-radius: 8px;
-                padding: 15px;
-                margin-top: 10px;
-            }
-            .quantum-input { border-bottom: 1px solid #555; }
-
-            /* Ajustes del reproductor lateral */
-            .offcanvas.quantum-offcanvas { width: 100% !important; }
-
-            /* Ajustes del mini-reproductor */
-            .quantum-mini-player { 
-                right: 15px; 
-                bottom: 15px; 
-                width: calc(100% - 30px); 
-            }
-
-            /* Ocultar Clippy para que no tape la pantalla en móvil */
             .clippy-box { display: none !important; }
-        }
-
-        @media (max-width: 575px) {
-            /* Ajustes para teléfonos muy pequeños */
-            .quantum-title { font-size: 2.5rem !important; }
-            .hit-counter { font-size: 0.9rem; padding: 3px 6px; }
-            .yotsuba-img { max-width: 70px; }
-            .loss-panel { width: 20px; height: 20px; }
         }
     </style>
 </head>
-
 <body x-data="homeApp()" x-init="init()" :class="{ 'the-world': isTimeStopped }" class="d-flex flex-column min-vh-100">
 
-    <!-- FONDO ESTRELLADO Y NYAN CAT -->
+    <!-- FONDO Y CURSOR -->
     <div class="starry-bg" id="starryBg"></div>
-    
     <div class="nyan-bg" id="nyanBg">
         <div class="nyan-trail"></div>
         <img src="https://media.tenor.com/_9gB6f7Kj3AAAAAj/nyan-cat.gif" alt="Nyan Cat" class="nyan-cat-img">
     </div>
-
     <div class="quantum-cursor-dot" :style="`left: ${mouse.x}px; top: ${mouse.y}px;`"></div>
     <div class="quantum-cursor-aura" :style="`left: ${mouse.x}px; top: ${mouse.y}px;`"></div>
     <canvas id="spaceCanvas" style="position:fixed; inset:0; z-index:-1; pointer-events:none;"></canvas>
-
-    <!-- Iconos Flotantes -->
     <img id="dvd-logo" src="https://upload.wikimedia.org/wikipedia/commons/9/9b/DVD_logo.svg" alt="DVD">
     
-    <!-- CLIPPY ACTUALIZADO CON BOTÓN DE CIERRE -->
+    <!-- CLIPPY -->
     <div class="clippy-box" x-show="clippyVisible" x-transition>
         <img src="/img/clippy.webp" alt="Clippy" class="clippy-img">
         <div class="clippy-bubble">
             <span class="clippy-close" @click="clippyVisible = false">✖</span>
-            ¡Hola! Parece que estás intentando escuchar música. ¿Quieres que te ayude? 😉
+            ¡Hola! Parece que quieres escuchar música. ¿Te ayudo? 😉
         </div>
     </div>
 
-    <!-- Marquesina -->
+    <!-- MARQUESINA -->
     <div class="marquee-container">
         <div class="marquee-content">
-            ★彡 WELCOME TO HOURTZ WEB 1.0 ★彡 NO STEAL MY CODE ★彡 BEST VIEWED IN NETSCAPE NAVIGATOR 4.0 ★彡 DO NOT CLICK THE ZA WARUDO BUTTON ★彡 4CHAN IS NOT A HACKER ★彡 SIGN MY GUESTBOOK ★彡 ALL YOUR BASE ARE BELONG TO US ★彡
+            ★彡 WELCOME TO HOURTZ WEB 1.0 ★彡 NO STEAL MY CODE ★彡 BEST VIEWED IN NETSCAPE NAVIGATOR 4.0 ★彡 DO NOT CLICK THE ZA WARUDO BUTTON ★彡 SIGN MY GUESTBOOK ★彡 ALL YOUR BASE ARE BELONG TO US ★彡
         </div>
     </div>
 
-    <!-- Pop-up Retro -->
-    <div x-show="popupVisible" x-cloak class="retro-popup">
-        <div class="win95-header">
-            <span>⚠️ System Message</span>
-            <div class="win95-close" @click="popupVisible = false">X</div>
-        </div>
-        <div class="p-3 text-center">
-            <h5 class="text-danger fw-bold mb-2 blink">CONGRATULATIONS!</h5>
-            <p class="mb-2 text-dark">You are the <b>1,000,000th</b> visitor!</p>
-            <p class="mb-3 text-dark small">Click below to claim your free iPod Nano!</p>
-            <button class="btn btn-primary btn-sm" @click="popupVisible = false">CLAIM PRIZE NOW</button>
-            <button class="btn btn-secondary btn-sm" @click="popupVisible = false">No, thanks</button>
-        </div>
-    </div>
-
-    <!-- BSOD -->
+    <!-- BSOD Y ZA WARUDO -->
     <div x-show="bsodVisible" x-cloak class="bsod-overlay" @click="bsodVisible = false">
         <p class="mb-4">A fatal exception 0E has occurred at 0028:C0011E36 in VXD VMM(01) + 00010E36. The current application will be terminated.</p>
         <p class="mb-4">* Press any key to terminate the current application.</p>
-        <p class="mb-4">* Press CTRL+ALT+DEL again to restart your computer. You will lose any unsaved information in all applications.</p>
         <p class="text-center mt-5">Press any key to continue _</p>
     </div>
 
-    <!-- ZA WARUDO -->
     <div class="zawarudo-overlay" x-show="isTimeStopped" x-transition.opacity>
         <h1 class="zawarudo-glitch">ZA WARUDO</h1>
         <h2 class="toki-text">TOKI WO TOMARE</h2>
     </div>
 
-    <!-- NAVBAR RESPONSIVE -->
+    <!-- NAVBAR -->
     <nav class="navbar navbar-expand-lg navbar-dark quantum-navbar sticky-top position-relative z-3">
         <div class="container-fluid">
             <a class="navbar-brand fw-bolder text-white" href="#" @click.prevent="triggerZaWarudo()" style="font-size: 2rem; letter-spacing: -2px;">Hz</a>
-            
-            <!-- BOTÓN HAMBURGUESA -->
-            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
-
+            
             <div class="collapse navbar-collapse" id="navbarNav">
-                <form class="d-flex mt-3 mt-lg-0 ms-lg-3 position-relative flex-grow-1 w-100" style="max-width: 450px;" @submit.prevent>
-                    <input class="form-control me-2 quantum-input" type="search" placeholder="> Buscar canción..." x-model="busquedaNav" @keydown.escape="busquedaNav = ''">
-                    <div class="list-group position-absolute w-100 shadow" style="top: 100%; z-index: 1050; background: #08080a; border: 1px solid var(--cyan);" x-show="busquedaNav.trim().length > 0">
-                        <template x-for="c in resultadosNav" :key="c.id">
-                            <div class="list-group-item bg-transparent text-light border-bottom border-secondary d-flex align-items-center gap-2">
-                                <img :src="c.imagen" class="rounded" style="width: 36px; height: 36px;">
-                                <div class="flex-grow-1"><div class="fw-bold small text-cyan" x-text="c.titulo"></div></div>
-                                <button class="btn btn-sm btn-outline-info" @click="reproducirCancion(c, true); busquedaNav = ''">▶</button>
-                            </div>
-                        </template>
-                         <!-- USUARIOS -->
-                        <div class="p-2 border-top border-secondary mt-1" x-init="$watch('busquedaNav', value => { if(value.length > 2) buscarUsuarios(value); })">
-                            <small class="text-secondary font-monospace">USUARIOS ENCONTRADOS</small>
-                            <template x-for="u in usuariosEncontrados" :key="u._id">
-                                <div class="d-flex justify-content-between align-items-center mt-2">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <img :src="u.avatar" class="rounded-circle" style="width: 30px; height: 30px;">
-                                        <span class="text-white small" x-text="u.nombre"></span>
-                                    </div>
-                                    <button class="btn btn-sm btn-outline-info" @click="seguir(u._id)">
-                                        <span x-text="u.seguidores.includes(usuario?.id) ? 'Siguiendo' : 'Seguir'"></span>
-                                    </button>
-                                </div>
-                            </template>
-                        </div>
-
-                        <div class="list-group position-absolute w-100 shadow" style="top: 100%; z-index: 1050; background: #08080a; border: 1px solid var(--cyan); max-height: 400px; overflow-y: auto;" x-show="busquedaNav.trim().length > 0"></div>
-                    </div>
-                    <div class="px-2 py-1 bg-dark text-secondary font-monospace" style="font-size: 0.7rem;" x-show="resultadosNav.length > 0">CANCIONES</div>
+                <!-- BUSCADOR -->
+                <form class="d-flex mt-3 mt-lg-0 ms-lg-3 position-relative flex-grow-1" style="max-width: 450px;" @submit.prevent>
+                    <input class="form-control me-2 quantum-input" type="search" placeholder="> Buscar canción o usuario..." x-model="busquedaNav" @input="buscarUsuarios(busquedaNav)" @keydown.escape="busquedaNav = ''; usuariosEncontrados = []">
+                    
+                    <div class="list-group position-absolute w-100 shadow" style="top: 100%; z-index: 1050; background: #08080a; border: 1px solid var(--cyan); max-height: 400px; overflow-y: auto;" x-show="busquedaNav.trim().length > 0">
+                        <!-- Canciones -->
+                        <div class="px-2 py-1 bg-dark text-secondary font-monospace" style="font-size: 0.7rem;" x-show="resultadosNav.length > 0">CANCIONES</div>
                         <template x-for="c in resultadosNav" :key="c.id">
                             <div class="list-group-item bg-transparent text-light border-bottom border-secondary d-flex align-items-center gap-2">
                                 <img :src="c.imagen" class="rounded" style="width: 30px; height: 30px; object-fit: cover;">
-                                <div class="flex-grow-1 overflow-hidden">
-                                    <div class="fw-bold small text-cyan text-truncate" x-text="c.titulo"></div>
-                                </div>
+                                <div class="flex-grow-1 overflow-hidden"><div class="fw-bold small text-cyan text-truncate" x-text="c.titulo"></div></div>
                                 <button class="btn btn-sm btn-outline-info py-0" @click="reproducirCancion(c, true); busquedaNav = ''">▶</button>
                             </div>
                         </template>
-
-
-                    </div>
-                </form>
-
-                 </template>
-
-                        <!-- Sección Usuarios -->
+                        <!-- Usuarios -->
                         <div class="px-2 py-1 bg-dark text-secondary font-monospace border-top border-secondary" style="font-size: 0.7rem;" x-show="usuariosEncontrados.length > 0">USUARIOS</div>
                         <template x-for="u in usuariosEncontrados" :key="u._id">
                             <div class="list-group-item bg-transparent text-light border-bottom border-secondary d-flex align-items-center justify-content-between">
@@ -427,23 +205,17 @@
                                 <button class="btn btn-sm btn-outline-success py-0" @click="seguir(u._id)">Seguir</button>
                             </div>
                         </template>
-
-                        <!-- Si no hay nada -->
-                        <div class="p-2 text-center text-secondary small" x-show="resultadosNav.length === 0 && usuariosEncontrados.length === 0">
-                            Sin resultados...
-                        </div>
+                        <div class="p-2 text-center text-secondary small" x-show="resultadosNav.length === 0 && usuariosEncontrados.length === 0">Sin resultados...</div>
                     </div>
                 </form>
-                
+
                 <ul class="navbar-nav ms-auto fw-bold text-uppercase gap-2 gap-lg-3 font-monospace align-items-lg-center mt-3 mt-lg-0">
                     <li class="nav-item"><a class="nav-link" href="playlist.html">Playlist</a></li>
                     <li class="nav-item"><a class="nav-link" href="catalogo.html">Catálogo</a></li>
                     <li class="nav-item"><a class="nav-link nav-active" href="perfil.html">Perfil</a></li>
                     <li class="nav-item"><a class="nav-link text-danger" href="#" onclick="cerrarSesion(event)">Salir</a></li>
                     <li class="nav-item ms-lg-3 mt-2 mt-lg-0">
-                        <button class="quantum-btn btn-sm w-100" type="button" data-bs-toggle="offcanvas" data-bs-target="#reproductorLateral">
-                            🎵 REPRODUCTOR
-                        </button>
+                        <button class="quantum-btn btn-sm w-100" type="button" data-bs-toggle="offcanvas" data-bs-target="#reproductorLateral">🎵 REPRODUCTOR</button>
                     </li>
                 </ul>
             </div>
@@ -452,7 +224,6 @@
 
     <!-- CONTENIDO PRINCIPAL -->
     <main class="container py-4 py-lg-5 flex-grow-1 position-relative z-2">
-        
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-3">
             <div>
                 <span class="quantum-badge mb-2">SYS.AUTHENTICATED // ACCESS_GRANTED</span>
@@ -465,12 +236,7 @@
             </div>
         </div>
 
-        <div class="text-center mb-4 mb-lg-5">
-            <img src="https://media.tenor.com/6Wf6Gz7Gq3AAAAAj/under-construction.gif" alt="Under Construction" style="height: 30px; filter: sepia(1) hue-rotate(180deg);" class="img-fluid">
-        </div>
-
         <div class="row g-4">
-            
             <!-- COLUMNA IZQUIERDA -->
             <div class="col-12 col-lg-3">
                 <section class="mb-4">
@@ -487,43 +253,31 @@
                                 </div>
                             </div>
                         </template>
-                        <div x-show="playlists.length === 0" class="retro-box text-center text-secondary">
-                            <small>No playlists</small>
-                        </div>
+                        <div x-show="playlists.length === 0" class="retro-box text-center text-secondary"><small>No playlists</small></div>
                     </div>
                 </section>
 
+                <!-- MYSPACE TOP 8 (Ahora con 8 imágenes) -->
                 <section class="mb-4">
                     <h4 class="fw-bold font-monospace text-cyan mb-2 fs-6">MYSPACE TOP 8</h4>
                     <div class="myspace-top8">
                         <div class="d-flex flex-wrap">
-                            <img src="/img/Trollface.png" alt="Friend 1" title="xX_DarkLord_Xx">
-                            <img src="/img/doge.jpeg" alt="Friend 2" title="Doge_Shibe">
-                            <img src="/img/pepethefrog.jpg" alt="Friend 3" title="Pepe_Official">
-                            <img src="/img/thisisfine.jpg" alt="Friend 4" title="ThisIsFine">
-                            <img src="/img/poptart-cat.gif" alt="Friend 5" title="NyanCat">
-                            <img src="/img/Badgers_Badgers.gif" alt="Friend 6" title="Badger">
-                            <img src="/img/xz0m02slwzyg1.jpeg" alt="Friend 7" title="O_Rly">
-                            <img src="/img/chino.jpeg" alt="Friend 8" title="Loss">
+                            <img src="../img/Trollface.png" onerror="this.src='https://upload.wikimedia.org/wikipedia/en/9/9a/Trollface_non-free.png'" alt="Friend 1">
+                            <img src="../img/doge.jpeg" onerror="this.src='https://upload.wikimedia.org/wikipedia/en/5/56/Doge.png'" alt="Friend 2">
+                            <img src="../img/pepethefrog.jpg" onerror="this.src='https://upload.wikimedia.org/wikipedia/en/6/64/Pepe_the_Frog.png'" alt="Friend 3">
+                            <img src="../img/thisisfine.jpg" onerror="this.src='https://upload.wikimedia.org/wikipedia/en/1/1a/This_is_fine_meme.png'" alt="Friend 4">
+                            <img src="../img/poptart-cat.gif" onerror="this.src='https://media.tenor.com/_9gB6f7Kj3AAAAAj/nyan-cat.gif'" alt="Friend 5">
+                            <img src="../img/Badgers_Badgers.gif" onerror="this.src='https://upload.wikimedia.org/wikipedia/en/e/e4/Badger_Badger.jpg'" alt="Friend 6">
+                            <img src="../img/xz0m02slwzyg1.jpeg" onerror="this.src='https://upload.wikimedia.org/wikipedia/en/4/4d/O_Rly.jpg'" alt="Friend 7">
+                            <img src="../img/chino.jpeg" onerror="this.src='https://upload.wikimedia.org/wikipedia/en/1/1e/Loss_comic.png'" alt="Friend 8">
                         </div>
                     </div>
                 </section>
 
                 <section class="mb-4">
-                    <h4 class="fw-bold font-monospace text-cyan mb-2 fs-6">HOURLY WEBRING</h4>
-                    <div class="retro-box text-center">
-                        <p class="mb-2" style="font-size:0.7rem;">This site is part of the<br><b>Hourtz Webring</b></p>
-                        <a href="#" class="webring-btn"><< Prev</a>
-                        <a href="#" class="webring-btn">Random</a>
-                        <a href="#" class="webring-btn">Next >></a>
-                    </div>
-                </section>
-                
-                <section class="mb-4">
                     <div class="d-flex flex-wrap gap-2 justify-content-center justify-content-lg-start">
-                        <div class="button-88x31" style="border-color: #f0f; color: #f0f; background: #000;">BEST VIEWED<br>ON NETSCAPE</div>
-                        <div class="button-88x31" style="border-color: #ff0; color: #ff0; background: #000;">POWERED BY<br>JAVASCRIPT</div>
-                        <div class="button-88x31" style="border-color: #0ff; color: #0ff; background: #000;">HTML 3.2<br>VALID</div>
+                        <div class="p-1 border border-dark text-center" style="width:88px; height:31px; background:#111; color:#f0f; font-size:8px; font-weight:bold;">BEST VIEWED<br>ON NETSCAPE</div>
+                        <div class="p-1 border border-dark text-center" style="width:88px; height:31px; background:#111; color:#ff0; font-size:8px; font-weight:bold;">POWERED BY<br>JAVASCRIPT</div>
                     </div>
                 </section>
             </div>
@@ -542,9 +296,7 @@
                                     <img :src="cancion.imagen" :alt="cancion.titulo" class="carousel-img">
                                     <h6 class="carousel-title" x-text="cancion.titulo"></h6>
                                     <small class="carousel-artist" x-text="cancion.artista"></small>
-                                    <button class="carousel-play-btn" @click="reproducirCancion(cancion, true)">
-                                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393z"/></svg>
-                                    </button>
+                                    <button class="carousel-play-btn" @click="reproducirCancion(cancion, true)">▶</button>
                                 </div>
                             </div>
                         </template>
@@ -558,13 +310,9 @@
                         <div class="yotsuba-post">
                             <div class="yotsuba-info">Anonymous 11/29/26(Sun)03:14:15 No. 12345678</div>
                             <div class="mt-2">
-                                <img src="/img/Trollface.png" alt="Trollface" class="yotsuba-img" style="background: #fff;">
+                                <img src="../img/Trollface.png" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/4/4e/Trollface.svg'" class="yotsuba-img" style="background:#fff;">
                                 <div class="yotsuba-greentext">
-                                    >be me<br>
-                                    >coding a music app for school<br>
-                                    >accidentally adds Nyan Cat and Doom<br>
-                                    >teacher asks why there's a 4chan board<br>
-                                    >just web 1.0 things.jpg
+                                    >be me<br>>coding a music app for school<br>>accidentally adds Nyan Cat and Doom<br>>teacher asks why there's a 4chan board<br>>just web 1.0 things.jpg
                                 </div>
                             </div>
                             <div class="clearfix"></div>
@@ -572,44 +320,14 @@
                         <div class="yotsuba-post">
                             <div class="yotsuba-info">Anonymous 11/29/26(Sun)03:15:00 No. 12345679</div>
                             <div class="mt-2">
-                                <span class="yotsuba-quote">>>12345678</span><br>
-                                Based and redpilled. Check the ZA WARUDO button.
+                                <span class="yotsuba-quote">>>12345678</span><br>Based and redpilled. Check the ZA WARUDO button.
                             </div>
                         </div>
                     </div>
                 </section>
 
-                <section class="mb-5">
-                    <h4 class="fw-bold font-monospace text-cyan mb-2 fs-6">FORO DE LA COMUNIDAD</h4>
-                    <div class="phpbb-forum">
-                        <div class="phpbb-header">Hourtz Community Forum</div>
-                        <div class="phpbb-row">
-                            <span>📌 Reglas del foro</span>
-                            <span>12 Temas</span>
-                        </div>
-                        <div class="phpbb-row">
-                            <span>🎵 Recomendaciones</span>
-                            <span>89 Temas</span>
-                        </div>
-                        <div class="phpbb-row">
-                            <span>💻 Soporte técnico</span>
-                            <span>34 Temas</span>
-                        </div>
-                        <div class="phpbb-row">
-                            <span>💬 Off-topic</span>
-                            <span>999+ Temas</span>
-                        </div>
-                    </div>
-                </section>
-
-                <section class="mb-4">
-                    <h4 class="fw-bold font-monospace text-cyan mb-2 fs-6">NEVER GONNA GIVE YOU UP</h4>
-                    <div class="retro-box-dark text-center" style="font-size: 0.8rem;">
-                        <p class="mb-1">We're no strangers to love</p>
-                        <p class="mb-1">You know the rules and so do I</p>
-                        <p class="mb-1">A full commitment's what I'm thinking of</p>
-                        <p class="mb-0">You wouldn't get this from any other guy</p>
-                    </div>
+                <section>
+                    <button class="btn btn-danger w-100 fw-bold font-monospace" @click="bsodVisible = true">SIMULAR BSOD</button>
                 </section>
             </div>
 
@@ -632,9 +350,7 @@
                             <span x-show="reproduciendo" class="blink">▶</span>
                             <span x-show="!reproduciendo">■</span>
                         </div>
-                        <div class="winamp-progress-bg">
-                            <div class="winamp-progress-fill" :style="`width: ${progreso}%;`"></div>
-                        </div>
+                        <div class="winamp-progress-bg"><div class="winamp-progress-fill" :style="`width: ${progreso}%;`"></div></div>
                         <div class="d-flex justify-content-between text-secondary" style="font-size: 0.7rem;">
                             <span x-text="formatearTiempo(tiempoActual)"></span>
                             <span x-text="formatearTiempo(duracion)"></span>
@@ -642,44 +358,52 @@
                     </div>
                 </section>
 
+                <!-- POLL FUNCIONAL -->
                 <section class="mb-4">
                     <h4 class="fw-bold font-monospace text-cyan mb-2 fs-6">POLL</h4>
                     <div class="poll-box">
                         <p class="mb-2 fw-bold" style="font-size: 0.9rem;">¿Cuál es el mejor navegador?</p>
-                        <div class="form-check mb-1">
-                            <input class="form-check-input" type="radio" name="browser" id="b1">
-                            <label class="form-check-label" for="b1" style="font-size: 0.8rem;">Netscape Navigator</label>
+                        
+                        <div x-show="!poll.voted">
+                            <template x-for="opt in poll.options" :key="opt.id">
+                                <div class="form-check mb-1">
+                                    <input class="form-check-input" type="radio" :name="'poll_'+opt.id" :id="opt.id" @click="poll.selected = opt.id">
+                                    <label class="form-check-label" :for="opt.id" style="font-size: 0.8rem;" x-text="opt.name"></label>
+                                </div>
+                            </template>
+                            <button class="btn btn-sm btn-secondary w-100 mt-2" style="font-size: 0.7rem;" @click="votar()" :disabled="!poll.selected">VOTAR</button>
                         </div>
-                        <div class="form-check mb-1">
-                            <input class="form-check-input" type="radio" name="browser" id="b2">
-                            <label class="form-check-label" for="b2" style="font-size: 0.8rem;">Internet Explorer 6</label>
+
+                        <div x-show="poll.voted" x-transition>
+                            <template x-for="opt in poll.options" :key="opt.id">
+                                <div class="mb-1">
+                                    <div class="d-flex justify-content-between" style="font-size: 0.75rem;">
+                                        <span x-text="opt.name"></span>
+                                        <span x-text="`${calcularPorcentaje(opt.votes)}%`"></span>
+                                    </div>
+                                    <div class="progress" style="height: 5px;">
+                                        <div class="progress-bar bg-success" role="progressbar" :style="`width: ${calcularPorcentaje(opt.votes)}%`"></div>
+                                    </div>
+                                </div>
+                            </template>
+                            <p class="text-success mt-2 mb-0 fw-bold" style="font-size: 0.7rem;">¡Gracias por votar!</p>
                         </div>
-                        <div class="form-check mb-2">
-                            <input class="form-check-input" type="radio" name="browser" id="b3">
-                            <label class="form-check-label" for="b3" style="font-size: 0.8rem;">Google Chrome</label>
-                        </div>
-                        <button class="btn btn-sm btn-secondary w-100" style="font-size: 0.7rem;">VOTAR</button>
                     </div>
                 </section>
 
+                <!-- GUESTBOOK FUNCIONAL -->
                 <section class="mb-4">
                     <h4 class="fw-bold font-monospace text-cyan mb-2 fs-6">GUESTBOOK</h4>
                     <div class="retro-box">
-                        <div class="mb-2 border-bottom border-secondary pb-2">
-                            <b class="text-warning">MetalFan99:</b> <br>
-                            <small>Esta página es la mejor que he visto. Sigue así!</small>
-                        </div>
-                        <div class="mb-2 border-bottom border-secondary pb-2">
-                            <b class="text-warning">Neo_Chile:</b> <br>
-                            <small>Me encanta el nuevo reproductor. Muy futurista.</small>
-                        </div>
-                        <textarea class="w-100 bg-dark text-white border-secondary" rows="2" placeholder="Sign my guestbook..." style="font-size:0.7rem;"></textarea>
-                        <button class="btn btn-sm btn-outline-success w-100 mt-1" style="font-size:0.7rem;" @click="alert('Gracias por firmar!')">SUBMIT</button>
+                        <template x-for="(entry, i) in guestbook" :key="i">
+                            <div class="mb-2 border-bottom border-secondary pb-1">
+                                <b class="text-warning" x-text="entry.name + ':'"></b> <br>
+                                <small x-text="entry.msg"></small>
+                            </div>
+                        </template>
+                        <textarea class="w-100 bg-dark text-white border-secondary" rows="2" placeholder="Sign my guestbook..." x-model="newGuestMsg" style="font-size:0.7rem;"></textarea>
+                        <button class="btn btn-sm btn-outline-success w-100 mt-1" style="font-size:0.7rem;" @click="firmarGuestbook()">SUBMIT</button>
                     </div>
-                </section>
-
-                <section class="mb-4">
-                    <button class="btn btn-danger w-100 fw-bold font-monospace" @click="bsodVisible = true">SIMULAR BSOD</button>
                 </section>
             </div>
         </div>
@@ -691,7 +415,7 @@
         <p class="mb-0 px-2">Proyecto de Desarrollo Web · <a href="https://github.com/n1kog0d/ProyectoDesarrolloWeb-" target="_blank">Repositorio GitHub</a></p>
     </footer>
 
-    <!-- MINI REPRODUCTOR FLOTANTE -->
+    <!-- MINI REPRODUCTOR Y OFFCANVAS PRO -->
     <div class="quantum-mini-player" :class="{ 'show': reproduciendo }" @click="abrirOffcanvas()" style="z-index: 1040;">
         <img :src="cancionActual ? cancionActual.imagen : '../img/LogoHourtz.png'" class="mini-cover">
         <div class="mini-info">
@@ -706,39 +430,32 @@
         </div>
     </div>
 
-            <div class="offcanvas-body">
+    <div class="offcanvas offcanvas-end quantum-offcanvas text-light" tabindex="-1" id="reproductorLateral" style="z-index: 1055;">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title fw-bold font-monospace text-cyan">SYS.PLAYER_V.2</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body">
+            <!-- VISUALIZADOR ARREGLADO -->
             <div class="visualizer-container">
-                <canvas id="audioVisualizer" class="visualizer-canvas-full"></canvas>
+                <canvas id="audioVisualizer"></canvas>
                 <img :src="cancionActual ? cancionActual.imagen : '../img/LogoHourtz.png'" class="offcanvas-cover" :class="{ 'playing': reproduciendo }">
             </div>
             <div class="player-controls-pro">
                 <h5 class="fw-bold mb-1 text-center text-truncate" x-text="cancionActual ? cancionActual.titulo : 'Selecciona una pista'"></h5>
                 <p class="text-secondary text-center font-monospace small mb-4" x-text="cancionActual ? cancionActual.artista : '—'"></p>
-                
-                <!-- Barra de Progreso -->
                 <div class="progress-container">
                     <input type="range" class="pro-range" min="0" max="100" :value="progreso" @input="cambiarTiempo($event.target.value)" :style="`--progress: ${progreso}%`">
-                    <div class="time-labels">
-                        <span x-text="formatearTiempo(tiempoActual)"></span>
-                        <span x-text="formatearTiempo(duracion)"></span>
-                    </div>
+                    <div class="time-labels"><span x-text="formatearTiempo(tiempoActual)"></span><span x-text="formatearTiempo(duracion)"></span></div>
                 </div>
-
-                <!-- Controles -->
                 <div class="action-buttons">
-                    <button class="btn-action" @click="anterior()">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16"><path d="M.5 3.5A.5.5 0 0 1 1 4v8a.5.5 0 0 1-1 0V4a.5.5 0 0 1 .5-.5zm15 0A.5.5 0 0 1 16 4v8a.5.5 0 0 1-1 0V4a.5.5 0 0 1 .5-.5zm-7.5 0A.5.5 0 0 1 8.5 4v8a.5.5 0 0 1-.5.5 4.5 4.5 0 0 1-4.5-4.5V4.5A.5.5 0 0 1 8 4z"/></svg>
-                    </button>
+                    <button class="btn-action" @click="anterior()"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16"><path d="M.5 3.5A.5.5 0 0 1 1 4v8a.5.5 0 0 1-1 0V4a.5.5 0 0 1 .5-.5zm15 0A.5.5 0 0 1 16 4v8a.5.5 0 0 1-1 0V4a.5.5 0 0 1 .5-.5zm-7.5 0A.5.5 0 0 1 8.5 4v8a.5.5 0 0 1-.5.5 4.5 4.5 0 0 1-4.5-4.5V4.5A.5.5 0 0 1 8 4z"/></svg></button>
                     <button class="btn-play-main" @click="togglePlay()">
                         <svg x-show="!reproduciendo" xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393z"/></svg>
                         <svg x-show="reproduciendo" xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16"><path d="M5.5 3.5A1.5 1.5 0 0 1 7 5v6a1.5 1.5 0 0 1-3 0V5a1.5 1.5 0 0 1 1.5-1.5zm5 0A1.5 1.5 0 0 1 12 5v6a1.5 1.5 0 0 1-3 0V5a1.5 1.5 0 0 1 1.5-1.5z"/></svg>
                     </button>
-                    <button class="btn-action" @click="siguiente()">
-                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16"><path d="M15.5 3.5A.5.5 0 0 0 15 4v8a.5.5 0 0 0 1 0V4a.5.5 0 0 0-.5-.5zm-15 0A.5.5 0 0 0 0 4v8a.5.5 0 0 0 1 0V4a.5.5 0 0 0-.5-.5zm7.5 0a.5.5 0 0 0-.5.5v8a.5.5 0 0 0 .5.5 4.5 4.5 0 0 0 4.5-4.5V4.5a.5.5 0 0 0-.5-.5h-4z"/></svg>
-                    </button>
+                    <button class="btn-action" @click="siguiente()"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16"><path d="M15.5 3.5A.5.5 0 0 0 15 4v8a.5.5 0 0 0 1 0V4a.5.5 0 0 0-.5-.5zm-15 0A.5.5 0 0 0 0 4v8a.5.5 0 0 0 1 0V4a.5.5 0 0 0-.5-.5zm7.5 0a.5.5 0 0 0-.5.5v8a.5.5 0 0 0 .5.5 4.5 4.5 0 0 0 4.5-4.5V4.5a.5.5 0 0 0-.5-.5h-4z"/></svg></button>
                 </div>
-
-                <!-- VOLUMEN -->
                 <div class="d-flex align-items-center gap-2 mb-4 px-2">
                     <button class="btn-action text-white" @click="volumen = volumen > 0 ? 0 : 50; cambiarVolumen()">
                         <svg x-show="volumen > 0" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16"><path d="M11.536 14.01A8.47 8.47 0 0 0 14.026 8a8.47 8.47 0 0 0-2.49-6.01l-.708.707A7.48 7.48 0 0 1 13.025 8c0 2.071-.84 3.946-2.197 5.303l.708.707z"/><path d="M10.121 12.596A6.48 6.48 0 0 0 12.025 8a6.48 6.48 0 0 0-1.904-4.596l-.707.707A5.48 5.48 0 0 1 11.025 8a5.48 5.48 0 0 1-1.61 3.89l.706.706z"/><path d="M8.707 11.182A4.49 4.49 0 0 0 10.025 8a4.49 4.49 0 0 0-1.318-3.182L8 5.525A3.5 3.5 0 0 1 9.025 8 3.5 3.5 0 0 1 8 10.475l.707.707zM6.717 3.55A.5.5 0 0 1 7 4v8a.5.5 0 0 1-.812.39L3.825 10.5H1.5A.5.5 0 0 1 1 10V6a.5.5 0 0 1 .5-.5h2.325l2.363-1.89a.5.5 0 0 1 .529-.06z"/></svg>
@@ -746,22 +463,16 @@
                     </button>
                     <input type="range" class="pro-range" min="0" max="100" x-model="volumen" @input="cambiarVolumen()" :style="`--progress: ${volumen}%`">
                 </div>
-
                 <!-- COLA -->
                 <div class="queue-section mt-2">
-                    <div class="queue-header d-flex justify-content-between text-secondary font-monospace mb-2" style="font-size: 0.8rem;">
-                        <span>COLA DE REPRODUCCIÓN</span>
-                        <span x-text="`${cola.length} PISTAS`"></span>
-                    </div>
+                    <div class="queue-header d-flex justify-content-between text-secondary font-monospace mb-2" style="font-size: 0.8rem;"><span>COLA DE REPRODUCCIÓN</span><span x-text="`${cola.length} PISTAS`"></span></div>
                     <div class="queue-list" style="max-height: 200px; overflow-y: auto;">
                         <template x-for="(c, idx) in cola" :key="`${c.id}-${idx}`">
                             <div class="queue-item d-flex align-items-center gap-2 mb-2 p-1" :class="{ 'bg-secondary bg-opacity-25': indiceActual === idx }" @click="seleccionarDeCola(idx, false)" style="cursor:pointer; border-bottom: 1px solid #222;">
                                 <img :src="c.imagen" class="rounded" style="width: 35px; height: 35px; object-fit:cover;">
-                                <div class="flex-grow-1 overflow-hidden">
-                                    <div class="text-white text-truncate" style="font-size: 0.85rem;" x-text="c.titulo"></div>
-                                    <div class="text-secondary text-truncate" style="font-size: 0.7rem;" x-text="c.artista"></div>
-                                </div>
-                                <button class="btn btn-sm text-danger" @click.stop="cola.splice(idx, 1)">✕</button>
+                                <div class="flex-grow-1 overflow-hidden"><div class="text-white text-truncate" style="font-size: 0.85rem;" x-text="c.titulo"></div><div class="text-secondary text-truncate" style="font-size: 0.7rem;" x-text="c.artista"></div></div>
+                                <!-- BOTÓN DE ELIMINAR CORREGIDO -->
+                                <button class="btn btn-sm text-danger" @click.stop="quitarDeCola(idx)">✕</button>
                             </div>
                         </template>
                         <div x-show="cola.length === 0" class="text-secondary text-center small py-3">Cola vacía</div>
@@ -769,10 +480,10 @@
                 </div>
             </div>
         </div>
+    </div>
 
-    <!-- DOOM EASTER EGG -->
+    <!-- DOOM -->
     <div class="position-fixed bottom-0 end-0 m-2" style="width: 40px; height: 40px; opacity: 0.01; z-index: 1060;" @click="procesarClicSecreto()"></div>
-
     <div x-show="doomAbierto" x-transition.opacity.duration.300ms x-cloak class="position-fixed top-0 start-0 w-100 h-100" style="z-index: 99999; background: #000;">
         <div class="d-flex flex-column h-100">
             <div class="d-flex justify-content-between align-items-center p-2" style="background: #1a0000; border-bottom: 2px solid #8b0000;">
@@ -785,82 +496,41 @@
 
     <!-- SCRIPTS -->
     <script>
-                        usuariosEncontrados: [],
-                async buscarUsuarios(q) {
-                    const token = sessionStorage.getItem('token');
-                    if(!token) return;
-                    try {
-                        const res = await fetch(`/api/auth/usuarios?q=${q}`, {
-                            headers: { "Authorization": `Bearer ${token}` }
-                        });
-                        if (res.ok) {
-                            this.usuariosEncontrados = await res.json();
-                        }
-                    } catch(e) {}
-                },
-                async seguir(id) {
-                    const token = sessionStorage.getItem('token');
-                    const res = await fetch(`http://184.197.72.83/api/auth/seguir/${id}`, {
-                        method: 'POST',
-                        headers: { "Authorization": `Bearer ${token}` }
-                    });
-                    if (res.ok) {
-                        alert('Cambio de seguimiento guardado');
-                        this.buscarUsuarios(this.busquedaNav); // Refrescar
-                    }
-                },
-
         function homeApp() {
             return {
                 mouse: { x: -100, y: -100 },
-                catalogo: [], 
-                playlists: [], 
-                usuario: null, 
-                cargando: true, 
-                busquedaNav: '',
+                catalogo: [], playlists: [], usuario: null, cargando: true, busquedaNav: '', usuariosEncontrados: [],
+                cola: [], audio: null, indiceActual: -1, reproduciendo: false, aleatorio: false,
+                tiempoActual: 0, duracion: 0, progreso: 0, volumen: 25, volumenPrevio: 25,
+                isTimeStopped: false, bsodVisible: false, clippyVisible: true,
+                clicsSecretos: 0, ultimoClicTiempo: 0, doomAbierto: false, doomIniciado: false,
+                audioContext: null, analyser: null, dataArray: null, sourceNode: null, animationFrameId: null,
                 
-                cola: [], 
-                audio: null, 
-                indiceActual: -1, 
-                reproduciendo: false, 
-                aleatorio: false,
-                tiempoActual: 0, 
-                duracion: 0, 
-                progreso: 0, 
-                volumen: 25,
-                
-                isTimeStopped: false,
-                popupVisible: false,
-                bsodVisible: false,
-                clippyVisible: true,
-                
-                clicsSecretos: 0, 
-                ultimoClicTiempo: 0, 
-                doomAbierto: false, 
-                doomIniciado: false,
-                
-                audioContext: null, 
-                analyser: null, 
-                dataArray: null, 
-                sourceNode: null, 
-                animationFrameId: null,
+                // Variables para el Poll y Guestbook
+                poll: {
+                    options: [
+                        { id: 'netscape', name: 'Netscape', votes: 42 },
+                        { id: 'ie', name: 'Internet Explorer 6', votes: 87 },
+                        { id: 'chrome', name: 'Google Chrome', votes: 12 }
+                    ],
+                    selected: null,
+                    voted: false
+                },
+                guestbook: [
+                    { name: 'MetalFan99', msg: 'Esta página es la mejor!' },
+                    { name: 'Neo_Chile', msg: 'Me encanta el nuevo reproductor.' }
+                ],
+                newGuestMsg: '',
 
                 get resultadosNav() {
                     const t = this.busquedaNav.toLowerCase().trim();
                     if (!t) return [];
-                    return this.catalogo.filter(c => (c.titulo || '').toLowerCase().includes(t) || (c.artista || '').toLowerCase().includes(t)).slice(0, 6);
+                    return this.catalogo.filter(c => (c.titulo || '').toLowerCase().includes(t) || (c.artista || '').toLowerCase().includes(t)).slice(0, 5);
                 },
-                
-                get cancionActual() { 
-                    return (this.indiceActual >= 0 && this.indiceActual < this.cola.length) ? this.cola[this.indiceActual] : null; 
-                },
+                get cancionActual() { return (this.indiceActual >= 0 && this.indiceActual < this.cola.length) ? this.cola[this.indiceActual] : null; },
 
                 async init() {
-                    window.addEventListener('mousemove', (e) => { 
-                        this.mouse.x = e.clientX; 
-                        this.mouse.y = e.clientY; 
-                    });
-                    
+                    window.addEventListener('mousemove', (e) => { this.mouse.x = e.clientX; this.mouse.y = e.clientY; });
                     this.initSpaceCanvas();
                     this.initStarryBackground();
                     this.initDragToScroll();
@@ -868,23 +538,16 @@
                     this.initNyanCat();
                     this.listenKonamiCode();
 
-                    setTimeout(() => {
-                        this.popupVisible = true;
-                    }, 5000);
-
                     try {
                         const res = await fetch('../Json/datos.json');
                         const data = await res.json();
-                        this.catalogo = data.canciones || [];
+                        this.catalogo = data.canciones || data.generos || []; 
+                        
                         if (typeof obtenerUsuarioCompleto === 'function') {
                             this.usuario = await obtenerUsuarioCompleto();
                             this.playlists = this.usuario?.playlists || [];
                         }
-                    } catch (e) { 
-                        console.error('Error loading data:', e); 
-                    } finally { 
-                        this.cargando = false; 
-                    }
+                    } catch (e) { console.error(e); } finally { this.cargando = false; }
 
                     this.audio = new Audio();
                     this.audio.volume = 0.25;
@@ -900,63 +563,19 @@
                     const offcanvasEl = document.getElementById('reproductorLateral');
                     offcanvasEl.addEventListener('show.bs.offcanvas', () => document.body.classList.add('offcanvas-open'));
                     offcanvasEl.addEventListener('hide.bs.offcanvas', () => document.body.classList.remove('offcanvas-open'));
-
-                    // Al final de tu función init()
-document.querySelectorAll('a, button, input, textarea, select').forEach(el => {
-    el.addEventListener('mouseenter', () => {
-        document.querySelector('.quantum-cursor-aura').classList.add('hovering');
-    });
-    el.addEventListener('mouseleave', () => {
-        document.querySelector('.quantum-cursor-aura').classList.remove('hovering');
-    });
-});
                 },
 
-
-                initStarryBackground() {
-                    const bg = document.getElementById('starryBg');
-                    for (let i = 0; i < 150; i++) {
-                        const star = document.createElement('div');
-                        star.classList.add('star');
-                        const size = Math.random() * 3 + 1;
-                        star.style.width = `${size}px`;
-                        star.style.height = `${size}px`;
-                        star.style.left = `${Math.random() * 100}vw`;
-                        star.style.top = `${Math.random() * 100}vh`;
-                        star.style.animationDelay = `${Math.random() * 2}s`;
-                        bg.appendChild(star);
-                    }
-                },
-
-                initNyanCat() {
-                    const nyan = document.getElementById('nyanBg');
-                    let posX = -300;
-                    const speed = 3;
-                    
-                    const moveNyan = () => {
-                        posX += speed;
-                        if (posX > window.innerWidth) {
-                            posX = -300;
-                        }
-                        nyan.style.transform = `translateX(${posX}px)`;
-                        requestAnimationFrame(moveNyan);
-                    };
-                    moveNyan();
-                },
-
+                // Buscar usuarios en el backend
                 async buscarUsuarios(q) {
                     if (q.length < 2) { this.usuariosEncontrados = []; return; }
-                    const token = sessionStorage.getItem('token'); // Asegúrate de guardar el token aquí en el login
+                    const token = sessionStorage.getItem('token');
                     if (!token) return;
-                    
                     try {
                         const res = await fetch(`/api/auth/usuarios?q=${q}`, {
                             headers: { "Authorization": `Bearer ${token}` }
                         });
-                        if (res.ok) {
-                            this.usuariosEncontrados = await res.json();
-                        }
-                    } catch(e) { console.error('Error buscando usuarios', e); }
+                        if (res.ok) this.usuariosEncontrados = await res.json();
+                    } catch(e) { console.error(e); }
                 },
 
                 async seguir(id) {
@@ -966,40 +585,66 @@ document.querySelectorAll('a, button, input, textarea, select').forEach(el => {
                             method: 'POST',
                             headers: { "Authorization": `Bearer ${token}` }
                         });
-                        if (res.ok) {
-                            alert('Usuario seguido/dejado de seguir');
-                            this.buscarUsuarios(this.busquedaNav);
-                        }
+                        if (res.ok) { alert('Cambio guardado'); this.buscarUsuarios(this.busquedaNav); }
                     } catch(e) { console.error(e); }
+                },
+
+                // Logica Poll
+                votar() {
+                    if (!this.poll.selected) return;
+                    const opt = this.poll.options.find(o => o.id === this.poll.selected);
+                    if (opt) opt.votes++;
+                    this.poll.voted = true;
+                },
+                calcularPorcentaje(votes) {
+                    const total = this.poll.options.reduce((acc, curr) => acc + curr.votes, 0);
+                    return Math.round((votes / total) * 100);
+                },
+
+                // Logica Guestbook
+                firmarGuestbook() {
+                    if (!this.newGuestMsg.trim()) return;
+                    const nombre = this.usuario?.nombre || 'Anónimo';
+                    this.guestbook.push({ name: nombre, msg: this.newGuestMsg });
+                    this.newGuestMsg = '';
+                },
+
+                // Resto de las funciones visuales (Nyan Cat, DVD, Konami, etc.)
+                initStarryBackground() {
+                    const bg = document.getElementById('starryBg');
+                    for (let i = 0; i < 150; i++) {
+                        const star = document.createElement('div');
+                        star.classList.add('star');
+                        const size = Math.random() * 3 + 1;
+                        star.style.width = `${size}px`; star.style.height = `${size}px`;
+                        star.style.left = `${Math.random() * 100}vw`; star.style.top = `${Math.random() * 100}vh`;
+                        star.style.animationDelay = `${Math.random() * 2}s`;
+                        bg.appendChild(star);
+                    }
+                },
+
+                initNyanCat() {
+                    const nyan = document.getElementById('nyanBg');
+                    let posX = -300;
+                    const moveNyan = () => {
+                        posX += 3;
+                        if (posX > window.innerWidth) posX = -300;
+                        nyan.style.transform = `translateX(${posX}px)`;
+                        requestAnimationFrame(moveNyan);
+                    };
+                    moveNyan();
                 },
 
                 initDragToScroll() {
                     const slider = document.getElementById('dragCarousel');
                     if (!slider) return;
                     let isDown = false, startX, scrollLeft;
-                    
-                    slider.addEventListener('mousedown', (e) => { 
-                        isDown = true; 
-                        slider.classList.add('active'); 
-                        startX = e.pageX - slider.offsetLeft; 
-                        scrollLeft = slider.scrollLeft; 
-                    });
-                    
-                    slider.addEventListener('mouseleave', () => { 
-                        isDown = false; 
-                        slider.classList.remove('active'); 
-                    });
-                    
-                    slider.addEventListener('mouseup', () => { 
-                        isDown = false; 
-                        slider.classList.remove('active'); 
-                    });
-                    
+                    slider.addEventListener('mousedown', (e) => { isDown = true; slider.classList.add('active'); startX = e.pageX - slider.offsetLeft; scrollLeft = slider.scrollLeft; });
+                    slider.addEventListener('mouseleave', () => { isDown = false; slider.classList.remove('active'); });
+                    slider.addEventListener('mouseup', () => { isDown = false; slider.classList.remove('active'); });
                     slider.addEventListener('mousemove', (e) => {
-                        if (!isDown) return; 
-                        e.preventDefault();
-                        const x = e.pageX - slider.offsetLeft; 
-                        const walk = (x - startX) * 2;
+                        if (!isDown) return; e.preventDefault();
+                        const x = e.pageX - slider.offsetLeft; const walk = (x - startX) * 2;
                         slider.scrollLeft = scrollLeft - walk;
                     });
                 },
@@ -1009,24 +654,11 @@ document.querySelectorAll('a, button, input, textarea, select').forEach(el => {
                     if (!logo) return;
                     let x = Math.random() * (window.innerWidth - 100), y = Math.random() * (window.innerHeight - 100);
                     let dx = 3, dy = 3;
-                    
                     const move = () => {
                         x += dx; y += dy;
-                        
-                        if (x <= 0 || x >= window.innerWidth - 100) { 
-                            dx *= -1; 
-                            x = x <= 0 ? 0 : window.innerWidth - 100; 
-                            logo.style.filter = `hue-rotate(${Math.random()*360}deg)`; 
-                        }
-                        
-                        if (y <= 0 || y >= window.innerHeight - 100) { 
-                            dy *= -1; 
-                            y = y <= 0 ? 0 : window.innerHeight - 100; 
-                            logo.style.filter = `hue-rotate(${Math.random()*360}deg)`; 
-                        }
-                        
-                        logo.style.left = `${x}px`; 
-                        logo.style.top = `${y}px`;
+                        if (x <= 0 || x >= window.innerWidth - 100) { dx *= -1; x = x <= 0 ? 0 : window.innerWidth - 100; logo.style.filter = `hue-rotate(${Math.random()*360}deg)`; }
+                        if (y <= 0 || y >= window.innerHeight - 100) { dy *= -1; y = y <= 0 ? 0 : window.innerHeight - 100; logo.style.filter = `hue-rotate(${Math.random()*360}deg)`; }
+                        logo.style.left = `${x}px`; logo.style.top = `${y}px`;
                         requestAnimationFrame(move);
                     };
                     move();
@@ -1035,279 +667,145 @@ document.querySelectorAll('a, button, input, textarea, select').forEach(el => {
                 listenKonamiCode() {
                     let buffer = [];
                     const konami = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
-                    
                     window.addEventListener('keydown', (e) => {
-                        buffer.push(e.key);
-                        if (buffer.length > 10) buffer.shift();
-                        
+                        buffer.push(e.key); if (buffer.length > 10) buffer.shift();
                         if (buffer.join(',') === konami.join(',')) {
-                            alert("KONAMI CODE ACTIVATED: SYS.OVERLOAD");
-                            document.body.classList.add('the-world'); 
+                            alert("KONAMI CODE ACTIVATED"); document.body.classList.add('the-world');
                             setTimeout(() => document.body.classList.remove('the-world'), 3000);
                         }
                     });
                 },
 
+                // Visualizador Corregido (Círculo Perfecto)
                 initAudioContext() {
                     if (!this.audioContext) {
                         this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
-                        this.analyser = this.audioContext.createAnalyser();
-                        this.analyser.fftSize = 256;
+                        this.analyser = this.audioContext.createAnalyser(); this.analyser.fftSize = 256;
                         this.dataArray = new Uint8Array(this.analyser.frequencyBinCount);
                         this.sourceNode = this.audioContext.createMediaElementSource(this.audio);
-                        this.sourceNode.connect(this.analyser);
-                        this.analyser.connect(this.audioContext.destination);
+                        this.sourceNode.connect(this.analyser); this.analyser.connect(this.audioContext.destination);
                     }
                 },
 
                 renderVisualizer() {
                     const canvas = document.getElementById('audioVisualizer');
-                    if (!canvas) return;
+                    if (!canvas) return; 
                     const ctx = canvas.getContext('2d');
-                    canvas.width = canvas.offsetWidth; 
-                    canvas.height = canvas.offsetHeight;
-                    const centerX = canvas.width / 2; 
-                    const centerY = canvas.height / 2;
                     
+                    // Forzar un cuadrado perfecto basado en el contenedor
+                    const size = Math.min(canvas.offsetWidth, canvas.offsetHeight);
+                    canvas.width = size;
+                    canvas.height = size;
+                    
+                    const centerX = size / 2;
+                    const centerY = size / 2;
+                    const baseRadius = size * 0.35; // El radio empieza en el borde de la imagen
+
                     const draw = () => {
                         if (!this.reproduciendo || this.isTimeStopped) return;
                         this.animationFrameId = requestAnimationFrame(draw);
                         this.analyser.getByteFrequencyData(this.dataArray);
-                        ctx.clearRect(0, 0, canvas.width, canvas.height);
-                        
-                        for (let i = 0; i < this.dataArray.length; i++) {
-                            const angle = (i / this.dataArray.length) * Math.PI * 2;
+                        ctx.clearRect(0, 0, size, size);
+
+                        const numBars = this.dataArray.length;
+                        for (let i = 0; i < numBars; i++) {
+                            const angle = (i / numBars) * Math.PI * 2 - Math.PI / 2; // Inicia arriba
                             const value = this.dataArray[i] / 255;
-                            const r = 100 + (value * 40); 
+                            const r = baseRadius + (value * 60); // Longitud de las barras
+                            
                             const x = centerX + Math.cos(angle) * r;
                             const y = centerY + Math.sin(angle) * r;
                             
-                            ctx.fillStyle = `rgba(0, 240, 255, ${value})`;
-                            ctx.beginPath(); 
-                            ctx.arc(x, y, 2 + (value * 3), 0, Math.PI * 2); 
+                            ctx.fillStyle = `rgba(0, 240, 255, ${Math.max(0.2, value)})`;
+                            ctx.beginPath();
+                            ctx.arc(x, y, 2 + (value * 4), 0, Math.PI * 2);
                             ctx.fill();
                         }
-                    };
+                    }; 
                     draw();
                 },
 
                 triggerZaWarudo() {
                     if (this.isTimeStopped) return;
-                    
-                    if (this.audio) { 
-                        this.audio.pause(); 
-                        this.audio.currentTime = 0; 
-                        this.reproduciendo = false; 
-                        cancelAnimationFrame(this.animationFrameId); 
-                    }
-                    
-                    const offcanvasEl = document.getElementById('reproductorLateral');
-                    const bsOffcanvas = bootstrap.Offcanvas.getInstance(offcanvasEl);
-                    
-                    if (bsOffcanvas) {
-                        bsOffcanvas.hide();
-                    }
-                    
-                    document.body.classList.remove('offcanvas-open');
-
-                    const sound = new Audio('../audios/zawarudo.mp3'); 
-                    sound.volume = 1.0; 
-                    sound.play().catch(()=>{});
-                    
-                    this.isTimeStopped = true;
-                    setTimeout(() => { 
-                        this.isTimeStopped = false; 
-                    }, 4000);
+                    if (this.audio) { this.audio.pause(); this.audio.currentTime = 0; this.reproduciendo = false; cancelAnimationFrame(this.animationFrameId); }
+                    const offcanvasEl = document.getElementById('reproductorLateral'); const bsOffcanvas = bootstrap.Offcanvas.getInstance(offcanvasEl);
+                    if (bsOffcanvas) bsOffcanvas.hide(); document.body.classList.remove('offcanvas-open');
+                    const sound = new Audio('../audios/zawarudo.mp3'); sound.volume = 1.0; sound.play().catch(()=>{});
+                    this.isTimeStopped = true; setTimeout(() => { this.isTimeStopped = false; }, 4000);
                 },
 
                 procesarClicSecreto() {
-                    const ahora = Date.now(); 
-                    if (ahora - this.ultimoClicTiempo > 1500) this.clicsSecretos = 0;
-                    this.ultimoClicTiempo = ahora; 
-                    this.clicsSecretos++;
-                    if (this.clicsSecretos === 3) { 
-                        this.clicsSecretos = 0; 
-                        this.abrirDoom(); 
-                    }
+                    const ahora = Date.now(); if (ahora - this.ultimoClicTiempo > 1500) this.clicsSecretos = 0;
+                    this.ultimoClicTiempo = ahora; this.clicsSecretos++;
+                    if (this.clicsSecretos === 3) { this.clicsSecretos = 0; this.abrirDoom(); }
                 },
-                
                 abrirDoom() {
-                    this.doomAbierto = true; 
-                    if (this.audio) this.audio.pause(); 
-                    this.reproduciendo = false;
+                    this.doomAbierto = true; if (this.audio) this.audio.pause(); this.reproduciendo = false;
                     if (this.doomIniciado) return;
-                    
                     const contenedor = document.getElementById('doom-container');
-                    if (contenedor) {
-                        contenedor.innerHTML = `<iframe src="https://archive.org/embed/doom1-sw1" frameborder="0" webkitallowfullscreen="true" mozallowfullscreen="true" allowfullscreen></iframe>`;
-                        this.doomIniciado = true;
-                    }
+                    if (contenedor) { contenedor.innerHTML = `<iframe src="https://archive.org/embed/doom1-sw1" frameborder="0" allowfullscreen></iframe>`; this.doomIniciado = true; }
                 },
-                
-                cerrarDoom() {
-                    this.doomAbierto = false; 
-                    const contenedor = document.getElementById('doom-container');
-                    if (contenedor) contenedor.innerHTML = ''; 
-                    this.doomIniciado = false;
-                },
+                cerrarDoom() { this.doomAbierto = false; const contenedor = document.getElementById('doom-container'); if (contenedor) contenedor.innerHTML = ''; this.doomIniciado = false; },
 
                 seleccionarDeCola(idx, abrir = false) {
                     if (this.isTimeStopped || idx < 0 || idx >= this.cola.length) return;
                     this.initAudioContext();
-                    
-                    if (this.indiceActual === idx) { 
-                        this.togglePlay(); 
-                        return; 
-                    }
-                    
-                    this.indiceActual = idx; 
-                    this.audio.src = this.cola[idx].audio; 
-                    this.audio.play(); 
-                    this.renderVisualizer();
-                    
+                    if (this.indiceActual === idx) { this.togglePlay(); return; }
+                    this.indiceActual = idx; this.audio.src = this.cola[idx].audio; this.audio.play(); this.renderVisualizer();
                     if (abrir) this.abrirOffcanvas();
                 },
-                
                 reproducirCancion(cancion, abrir = false) {
                     if (this.isTimeStopped) return;
                     let idx = this.cola.findIndex(c => c.id === cancion.id);
-                    
-                    if (idx === -1) { 
-                        this.cola.push(cancion); 
-                        idx = this.cola.length - 1; 
-                    }
+                    if (idx === -1) { this.cola.push(cancion); idx = this.cola.length - 1; }
                     this.seleccionarDeCola(idx, abrir);
                 },
-                
                 reproducirPlaylist(pl) {
                     if (this.isTimeStopped) return;
                     if (!pl.canciones || pl.canciones.length === 0) return alert('Playlist vacía');
-                    this.cola = this.catalogo.filter(c => pl.canciones.includes(c.id));
+                    this.cola = this.catalogo.filter(c => pl.canciones.map(pc => pc.id).includes(c.id));
                     this.seleccionarDeCola(0, true);
                 },
-                
                 togglePlay() {
                     if (this.isTimeStopped) return;
-                    if (this.indiceActual === -1 && this.cola.length > 0) { 
-                        this.seleccionarDeCola(0, false); 
-                        return; 
+                    if (this.indiceActual === -1 && this.cola.length > 0) { this.seleccionarDeCola(0, false); return; }
+                    if (this.audio.paused) { this.audio.play(); this.renderVisualizer(); } else { this.audio.pause(); }
+                },
+                siguiente() { if (!this.isTimeStopped && this.cola.length) this.seleccionarDeCola((this.indiceActual + 1) % this.cola.length, false); },
+                anterior() { if (!this.isTimeStopped && this.cola.length) this.seleccionarDeCola((this.indiceActual - 1 + this.cola.length) % this.cola.length, false); },
+                cambiarTiempo(val) { if (!this.isTimeStopped && this.duracion) this.audio.currentTime = (val / 100) * this.duracion; },
+                cambiarVolumen() { if (this.audio) this.audio.volume = this.volumen / 100; },
+                
+                // BUG ARREGLADO: Eliminar de la cola detiene la música si es la que suena
+                quitarDeCola(idx) {
+                    if (idx === this.indiceActual) {
+                        this.audio.pause();
+                        this.audio.currentTime = 0;
+                        this.reproduciendo = false;
+                        this.indiceActual = -1;
+                        cancelAnimationFrame(this.animationFrameId);
+                    } else if (idx < this.indiceActual) {
+                        this.indiceActual--;
                     }
-                    
-                    if (this.audio.paused) { 
-                        this.audio.play(); 
-                        this.renderVisualizer(); 
-                    } else { 
-                        this.audio.pause(); 
-                    }
-                },
-                
-                siguiente() { 
-                    if (!this.isTimeStopped && this.cola.length) 
-                        this.seleccionarDeCola((this.indiceActual + 1) % this.cola.length, false); 
-                },
-                
-                anterior() { 
-                    if (!this.isTimeStopped && this.cola.length) 
-                        this.seleccionarDeCola((this.indiceActual - 1 + this.cola.length) % this.cola.length, false); 
-                },
-                
-                cambiarTiempo(val) { 
-                    if (!this.isTimeStopped && this.duracion) 
-                        this.audio.currentTime = (val / 100) * this.duracion; 
-                },
-                
-                                cambiarVolumen() { 
-                    if (this.audio) this.audio.volume = this.volumen / 100; 
-                },
-                agregarACola(cancion) {
-                    if (!this.cola.find(c => c.id === cancion.id)) {
-                        this.cola.push(cancion);
-                        alert('Añadido a la cola');
-                    }
-                },
-                
-                toggleMute() { 
-                    if (this.volumen > 0) { 
-                        this.volumenPrevio = this.volumen; 
-                        this.volumen = 0; 
-                    } else { 
-                        this.volumen = this.volumenPrevio || 25; 
-                    } 
-                    this.cambiarVolumen(); 
+                    this.cola.splice(idx, 1);
                 },
 
-                formatearTiempo(seg) { 
-                    if (!seg || isNaN(seg)) return '0:00'; 
-                    const m = Math.floor(seg/60); 
-                    const s = Math.floor(seg%60); 
-                    return `${m}:${s<10?'0':''}${s}`; 
-                },
-                
-                colorPlaylist(n) { 
-                    return `hsl(${n.length * 40 % 360}, 70%, 60%)`; 
-                },
-                
-                totalCanciones(pl) { 
-                    return pl.canciones?.length || 0; 
-                },
-                
-                saludo() { 
-                    const h = new Date().getHours(); 
-                    return h < 12 ? 'BUENOS DÍAS' : h < 20 ? 'BUENAS TARDES' : 'BUENAS NOCHES'; 
-                },
-                
-                abrirOffcanvas() { 
-                    if(!this.isTimeStopped) 
-                        bootstrap.Offcanvas.getOrCreateInstance(document.getElementById('reproductorLateral')).show(); 
-                },
+                formatearTiempo(seg) { if (!seg || isNaN(seg)) return '0:00'; const m = Math.floor(seg/60); const s = Math.floor(seg%60); return `${m}:${s<10?'0':''}${s}`; },
+                colorPlaylist(n) { return `hsl(${n.length * 40 % 360}, 70%, 60%)`; },
+                totalCanciones(pl) { return pl.canciones?.length || 0; },
+                saludo() { const h = new Date().getHours(); return h < 12 ? 'BUENOS DÍAS' : h < 20 ? 'BUENAS TARDES' : 'BUENAS NOCHES'; },
+                abrirOffcanvas() { if(!this.isTimeStopped) bootstrap.Offcanvas.getOrCreateInstance(document.getElementById('reproductorLateral')).show(); },
 
                 initSpaceCanvas() {
-                    const canvas = document.getElementById('spaceCanvas'); 
-                    const ctx = canvas.getContext('2d');
-                    let p = []; 
-                    
-                    const r = () => { 
-                        canvas.width = innerWidth; 
-                        canvas.height = innerHeight; 
-                    }; 
-                    
-                    window.addEventListener('resize', r); 
-                    r();
-                    
-                    class P { 
-                        constructor() { 
-                            this.x = Math.random() * canvas.width; 
-                            this.y = Math.random() * canvas.height; 
-                            this.vx = (Math.random()-0.5)*0.3; 
-                            this.vy = (Math.random()-0.5)*0.3; 
-                        } 
-                        u() { 
-                            this.x+=this.vx; 
-                            this.y+=this.vy; 
-                            if(this.x<0||this.x>canvas.width)this.vx*=-1; 
-                            if(this.y<0||this.y>canvas.height)this.vy*=-1; 
-                        } 
-                        d() { 
-                            ctx.fillStyle='rgba(255,255,255,0.1)'; 
-                            ctx.beginPath(); 
-                            ctx.arc(this.x,this.y,1,0,7); 
-                            ctx.fill(); 
-                        } 
-                    }
-                    
+                    const canvas = document.getElementById('spaceCanvas'); const ctx = canvas.getContext('2d');
+                    let p = []; const r = () => { canvas.width = innerWidth; canvas.height = innerHeight; }; window.addEventListener('resize', r); r();
+                    class P { constructor() { this.x = Math.random() * canvas.width; this.y = Math.random() * canvas.height; this.vx = (Math.random()-0.5)*0.3; this.vy = (Math.random()-0.5)*0.3; } u() { this.x+=this.vx; this.y+=this.vy; if(this.x<0||this.x>canvas.width)this.vx*=-1; if(this.y<0||this.y>canvas.height)this.vy*=-1; } d() { ctx.fillStyle='rgba(255,255,255,0.1)'; ctx.beginPath(); ctx.arc(this.x,this.y,1,0,7); ctx.fill(); } }
                     for(let i=0;i<100;i++) p.push(new P());
-                    
-                    const a = () => { 
-                        ctx.clearRect(0,0,canvas.width,canvas.height); 
-                        p.forEach(x=>{x.u();x.d();}); 
-                        requestAnimationFrame(a); 
-                    }; 
-                    a();
+                    const a = () => { ctx.clearRect(0,0,canvas.width,canvas.height); p.forEach(x=>{x.u();x.d();}); requestAnimationFrame(a); }; a();
                 }
             };
         }
     </script>
-
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
     <script src="../javascript/funciones.js"></script>

@@ -7,6 +7,18 @@
     <title>Hourtz — Playlists</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="../css/estilos.css">
+        <!-- GUARD DE SEGURIDAD (Protección de Ruta) -->
+    <script>
+        (function() {
+            const token = sessionStorage.getItem('token');
+            const usuario = sessionStorage.getItem('usuarioActivo');
+            
+            // Si no existe el token o el usuario, redirigir inmediatamente
+            if (!token || !usuario) {
+                window.location.replace('index_notLogged.html');
+            }
+        })();
+    </script>
 </head>
 <body x-data="playlistApp()" x-init="init()" class="d-flex flex-column min-vh-100" style="background-color: #050505;">
 
