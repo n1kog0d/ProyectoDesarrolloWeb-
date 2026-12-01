@@ -78,10 +78,15 @@ function emailValido(email) {
 }
 
 function guardarSesion(data, token) {
-    if (token) {
-        sessionStorage.setItem('token', token);
+    const authToken = token || data?.token;
+    if (authToken) {
+        sessionStorage.setItem('token', authToken);
     }
-    const rawUser = data?.usuario ? data.usuario : data;
+
+    const rawUser = (data?.usuario && typeof data.usuario === 'object')
+        ? data.usuario
+        : data;
+
     if (rawUser && typeof rawUser === 'object') {
         const usuarioNormalizado = {
             ...rawUser,
@@ -166,7 +171,7 @@ async function obtenerUsuarioCompleto() {
         });
         if (res.ok) {
             const data = await res.json();
-            const usuario = data.usuario || data;
+            const usuario = (data?.usuario && typeof data.usuario === 'object') ? data.usuario : data;
             sessionStorage.setItem('usuarioActivo', JSON.stringify(usuario));
             return usuario;
         }
@@ -193,7 +198,7 @@ async function guardarPerfilUsuario(datos) {
         const data = await res.json().catch(() => ({}));
 
         if (res.ok) {
-            const usuario = data.usuario || data;
+            const usuario = (data?.usuario && typeof data.usuario === 'object') ? data.usuario : data;
             sessionStorage.setItem('usuarioActivo', JSON.stringify(usuario));
             return { ok: true, usuario };
         }

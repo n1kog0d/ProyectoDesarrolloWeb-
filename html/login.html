@@ -12,7 +12,7 @@
             const token = sessionStorage.getItem('token');
             const usuario = sessionStorage.getItem('usuarioActivo');
             if (token && usuario) {
-                window.location.replace('index_logged.html');
+                window.location.replace('Index_logged.html');
             }
         })();
     </script>
@@ -21,7 +21,6 @@
         *, *::before, *::after { cursor: none !important; }
         body, html { overflow-x: hidden; background-color: #050505; }
 
-        /* Cursor Personalizado (Sincronizado con funciones.js) */
         .quantum-cursor-dot { 
             position: fixed; left: 0; top: 0; 
             width: 8px; height: 8px; background: #fff; 
