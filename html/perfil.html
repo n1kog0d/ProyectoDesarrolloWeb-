@@ -7,22 +7,14 @@
     <title>Hourtz — Perfil</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="../css/estilos.css">
-        <!-- GUARD DE SEGURIDAD (Protección de Ruta) -->
     <script>
         (function() {
-            const token = sessionStorage.getItem('token');
-            const usuario = sessionStorage.getItem('usuarioActivo');
-            
-            // Si no existe el token o el usuario, redirigir inmediatamente
-            if (!token || !usuario) {
-                window.location.replace('index_notLogged.html');
-            }
+            if (!sessionStorage.getItem('token')) window.location.replace('index_notLogged.html');
         })();
     </script>
 </head>
 <body x-data="perfilApp()" x-init="init()" class="d-flex flex-column min-vh-100">
 
-    <!-- Cursor Personalizado -->
     <div class="quantum-cursor-dot" :style="`left: ${mouse.x}px; top: ${mouse.y}px;`"></div>
     <div class="quantum-cursor-aura" :style="`left: ${mouse.x}px; top: ${mouse.y}px;`"></div>
 
@@ -39,76 +31,62 @@
     </nav>
 
     <main class="container py-5 flex-grow-1 position-relative z-2">
-        <div class="row g-4">
+        <!-- Spinner de carga -->
+        <div x-show="cargando" class="text-center py-5">
+            <div class="spinner-border text-cyan" role="status"></div>
+        </div>
+
+        <div class="row g-4" x-show="!cargando">
+            <!-- Tarjeta principal del perfil -->
             <div class="col-lg-4">
                 <div class="quantum-card p-4 text-center h-100">
-                    <img :src="usuario?.avatar || '../img/usuario-sin-foto.jpg'" alt="Avatar" class="rounded-circle mb-3 mx-auto d-block" style="width: 150px; height: 150px; object-fit: cover; border: 3px solid var(--cyan);">
-                    <h2 class="fw-bold mb-1 text-cyan" x-text="usuario?.nombre || 'Usuario'"></h2>
-                    <p class="text-secondary font-monospace mb-3" x-text="'@' + (usuario?.usuario || 'invitado')"></p>
-                    <p class="text-light opacity-75 mb-4" x-text="usuario?.sobreMi || 'Sin descripción aún.'"></p>
-                    <button class="quantum-btn w-100" @click="abrirModal()">EDITAR PERFIL</button>
+                    <img :src="perfilData?.avatar || '../img/usuario-sin-foto.jpg'" alt="Avatar" class="rounded-circle mb-3 mx-auto d-block" style="width: 150px; height: 150px; object-fit: cover; border: 3px solid var(--cyan);">
+                    <h2 class="fw-bold mb-1 text-cyan" x-text="perfilData?.nombre || 'Usuario'"></h2>
+                    <p class="text-secondary font-monospace mb-3" x-text="'@' + (perfilData?.usuario || 'invitado')"></p>
+                    <p class="text-light opacity-75 mb-4" x-text="perfilData?.sobreMi || 'Sin descripción aún.'"></p>
+                    
+                    <!-- Botón de Editar (Solo si es tu perfil) -->
+                    <button x-show="esMiPerfil" class="quantum-btn w-100" @click="abrirModal()">EDITAR PERFIL</button>
+                    
+                    <!-- Botón de Seguir (Solo si es perfil ajeno) -->
+                    <button x-show="!esMiPerfil" class="quantum-btn w-100" @click="toggleSeguir()" :class="{'btn-success': !loSigo, 'btn-outline-danger': loSigo}" x-text="loSigo ? 'DEJAR DE SEGUIR' : 'SEGUIR USUARIO'"></button>
                 </div>
             </div>
 
+            <!-- Estadísticas y actividad -->
             <div class="col-lg-8">
                 <div class="row g-3 mb-4">
                     <div class="col-6">
                         <div class="quantum-card p-3 text-center">
-                            <h3 class="fw-bold text-cyan mb-0" x-text="usuario?.playlists?.length || 0"></h3>
+                            <h3 class="fw-bold text-cyan mb-0" x-text="perfilData?.playlists?.length || 0"></h3>
                             <small class="text-secondary font-monospace">PLAYLISTS</small>
                         </div>
                     </div>
                     <div class="col-6">
                         <div class="quantum-card p-3 text-center">
-                            <h3 class="fw-bold text-cyan mb-0" x-text="usuario?.seguidores || 0"></h3>
+                            <h3 class="fw-bold text-cyan mb-0" x-text="perfilData?.seguidores?.length || 0"></h3>
                             <small class="text-secondary font-monospace">SEGUIDORES</small>
                         </div>
                     </div>
                 </div>
 
-                <h4 class="fw-bold font-monospace text-cyan mb-3">MI ACTIVIDAD MUSICAL</h4>
+                <h4 class="fw-bold font-monospace text-cyan mb-3">ACTIVIDAD MUSICAL</h4>
                 <div class="row g-3">
                     <div class="col-md-6">
                         <div class="quantum-card p-3 h-100">
                             <h6 class="text-secondary font-monospace mb-2">GÉNEROS</h6>
                             <ul class="list-unstyled mb-0">
-                                <template x-for="g in (usuario?.generos || [])" :key="g">
-                                    <li class="mb-1 text-light" x-text="g"></li>
-                                </template>
-                                <li x-show="!usuario?.generos?.length" class="text-secondary small">Sin datos</li>
+                                <template x-for="g in (perfilData?.generos || [])" :key="g"><li class="mb-1 text-light" x-text="g"></li></template>
+                                <li x-show="!perfilData?.generos?.length" class="text-secondary small">Sin datos</li>
                             </ul>
                         </div>
                     </div>
                     <div class="col-md-6">
                         <div class="quantum-card p-3 h-100">
-                            <h6 class="text-secondary font-monospace mb-2">ARTISTAS</h6>
+                            <h6 class="text-secondary font-monospace mb-2">PLAYLISTS PÚBLICAS</h6>
                             <ul class="list-unstyled mb-0">
-                                <template x-for="a in (usuario?.artistas_favoritos || [])" :key="a">
-                                    <li class="mb-1 text-light" x-text="a"></li>
-                                </template>
-                                <li x-show="!usuario?.artistas_favoritos?.length" class="text-secondary small">Sin datos</li>
-                            </ul>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="quantum-card p-3 h-100">
-                            <h6 class="text-secondary font-monospace mb-2">MÁS ESCUCHADAS</h6>
-                            <ul class="list-unstyled mb-0">
-                                <template x-for="m in (usuario?.mas_escuchadas || [])" :key="m">
-                                    <li class="mb-1 text-light" x-text="m"></li>
-                                </template>
-                                <li x-show="!usuario?.mas_escuchadas?.length" class="text-secondary small">Sin datos</li>
-                            </ul>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="quantum-card p-3 h-100">
-                            <h6 class="text-secondary font-monospace mb-2">PLAYLISTS</h6>
-                            <ul class="list-unstyled mb-0">
-                                <template x-for="p in (usuario?.playlists || [])" :key="p.id">
-                                    <li class="mb-1 text-light" x-text="p.nombre"></li>
-                                </template>
-                                <li x-show="!usuario?.playlists?.length" class="text-secondary small">Sin datos</li>
+                                <template x-for="p in (perfilData?.playlists || [])" :key="p.id"><li class="mb-1 text-light" x-text="p.nombre"></li></template>
+                                <li x-show="!perfilData?.playlists?.length" class="text-secondary small">Sin datos</li>
                             </ul>
                         </div>
                     </div>
@@ -117,8 +95,8 @@
         </div>
     </main>
 
-    <!-- MODAL EDITAR PERFIL -->
-    <div class="modal fade" id="modalEditar" tabindex="-1">
+    <!-- MODAL EDITAR PERFIL (Solo para ti) -->
+    <div class="modal fade" id="modalEditar" tabindex="-1" x-show="esMiPerfil">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content quantum-card p-4" style="background: #0a0a0a; border: 1px solid var(--cyan);">
                 <div class="modal-header border-0">
@@ -134,14 +112,10 @@
                         <label class="form-label text-secondary small">SOBRE MÍ</label>
                         <textarea class="form-control quantum-input" rows="3" x-model="form.sobreMi"></textarea>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label text-secondary small">NUEVA FOTO (URL)</label>
-                        <input type="url" class="form-control quantum-input" x-model="form.avatar">
-                    </div>
                 </div>
                 <div class="modal-footer border-0">
                     <button class="btn btn-outline-secondary" data-bs-dismiss="modal">CANCELAR</button>
-                    <button class="quantum-btn" @click="guardar()">GUARDAR CAMBIOS</button>
+                    <button class="quantum-btn" @click="guardar()">GUARDAR</button>
                 </div>
             </div>
         </div>
@@ -149,50 +123,85 @@
 
     <footer class="quantum-footer">
         <p class="mb-1">© 2026 Hourtz — Desarrollado por Rafael Garrido, Alberto Arriagada y Nicolás Zambrano.</p>
-        <p class="mb-0">Proyecto de Desarrollo Web · <a href="https://github.com/n1kog0d/ProyectoDesarrolloWeb-" target="_blank">Repositorio GitHub</a></p>
     </footer>
 
     <script>
         function perfilApp() {
             return {
-                mouse: { x: -100, y: -100 }, // <-- Variable para el cursor
-                usuario: null,
-                form: { nombre: '', sobreMi: '', avatar: '' },
-                init() {
-                    // Listener para el cursor
-                    window.addEventListener('mousemove', (e) => { 
-                        this.mouse.x = e.clientX; 
-                        this.mouse.y = e.clientY; 
-                    });
-                    
-                    this.cargarUsuario();
+                mouse: { x: -100, y: -100 },
+                cargando: true,
+                esMiPerfil: true,
+                perfilData: null,
+                miUsuarioId: null,
+                loSigo: false,
+                form: { nombre: '', sobreMi: '' },
 
-                    // Al final de tu función init()
-document.querySelectorAll('a, button, input, textarea, select').forEach(el => {
-    el.addEventListener('mouseenter', () => {
-        document.querySelector('.quantum-cursor-aura').classList.add('hovering');
-    });
-    el.addEventListener('mouseleave', () => {
-        document.querySelector('.quantum-cursor-aura').classList.remove('hovering');
-    });
-});
+                async init() {
+                    window.addEventListener('mousemove', (e) => { this.mouse.x = e.clientX; this.mouse.y = e.clientY; });
+                    
+                    const token = sessionStorage.getItem('token');
+                    const sesion = JSON.parse(sessionStorage.getItem('usuarioActivo'));
+                    this.miUsuarioId = sesion ? sesion._id : null;
+
+                    // Detectar si la URL tiene un ?id=
+                    const urlParams = new URLSearchParams(window.location.search);
+                    const visitadoId = urlParams.get('id');
+
+                    if (visitadoId && visitadoId !== this.miUsuarioId) {
+                        // ES EL PERFIL DE OTRO USUARIO
+                        this.esMiPerfil = false;
+                        await this.cargarPerfilAjeno(visitadoId, token);
+                    } else {
+                        // ES MI PROPIO PERFIL
+                        this.esMiPerfil = true;
+                        await this.cargarMiPerfil();
+                    }
+                    this.cargando = false;
                 },
-                async cargarUsuario() {
-                    this.usuario = await obtenerUsuarioCompleto();
-                    this.form = { nombre: this.usuario?.nombre || '', sobreMi: this.usuario?.sobreMi || '', avatar: this.usuario?.avatar || '' };
+
+                async cargarMiPerfil() {
+                    this.perfilData = await obtenerUsuarioCompleto();
+                    this.form = { nombre: this.perfilData?.nombre || '', sobreMi: this.perfilData?.sobreMi || '' };
                 },
-                abrirModal() {
-                    new bootstrap.Modal(document.getElementById('modalEditar')).show();
+
+                async cargarPerfilAjeno(id, token) {
+                    try {
+                        const res = await fetch(`/api/auth/perfil/${id}`, {
+                            headers: { "Authorization": `Bearer ${token}` }
+                        });
+                        if (res.ok) {
+                            this.perfilData = await res.json();
+                            // Comprobar si ya lo sigo
+                            this.loSigo = this.perfilData.seguidores.some(s => s._id === this.miUsuarioId);
+                        }
+                    } catch(e) { console.error(e); }
                 },
+
+                async toggleSeguir() {
+                    const token = sessionStorage.getItem('token');
+                    try {
+                        const res = await fetch(`/api/auth/seguir/${this.perfilData._id}`, {
+                            method: 'POST',
+                            headers: { "Authorization": `Bearer ${token}` }
+                        });
+                        if (res.ok) {
+                            const data = await res.json();
+                            this.loSigo = data.siguiendo;
+                            // Recargar los datos para actualizar el contador de seguidores
+                            await this.cargarPerfilAjeno(this.perfilData._id, token);
+                        }
+                    } catch(e) { console.error(e); }
+                },
+
+                abrirModal() { new bootstrap.Modal(document.getElementById('modalEditar')).show(); },
+                
                 async guardar() {
                     const res = await guardarPerfilUsuario(this.form);
                     if (res.ok) {
-                        this.usuario = res.usuario;
+                        this.perfilData = res.usuario;
                         bootstrap.Modal.getInstance(document.getElementById('modalEditar')).hide();
                         alert('Perfil actualizado');
-                    } else {
-                        alert(res.mensaje);
-                    }
+                    } else { alert(res.mensaje); }
                 }
             };
         }

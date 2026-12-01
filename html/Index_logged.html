@@ -192,19 +192,19 @@
                             </div>
                         </template>
                         <!-- Usuarios -->
-                        <div class="px-2 py-1 bg-dark text-secondary font-monospace border-top border-secondary" style="font-size: 0.7rem;" x-show="usuariosEncontrados.length > 0">USUARIOS</div>
-                        <template x-for="u in usuariosEncontrados" :key="u._id">
-                            <div class="list-group-item bg-transparent text-light border-bottom border-secondary d-flex align-items-center justify-content-between">
-                                <div class="d-flex align-items-center gap-2">
-                                    <img :src="u.avatar || '../img/usuario-sin-foto.jpg'" class="rounded-circle" style="width: 30px; height: 30px; object-fit: cover;">
-                                    <div class="text-truncate" style="max-width: 150px;">
-                                        <div class="fw-bold small text-white" x-text="u.nombre"></div>
-                                        <div class="text-secondary" style="font-size: 0.7rem;" x-text="'@' + u.usuario"></div>
-                                    </div>
-                                </div>
-                                <button class="btn btn-sm btn-outline-success py-0" @click="seguir(u._id)">Seguir</button>
-                            </div>
-                        </template>
+    <div class="px-2 py-1 bg-dark text-secondary font-monospace border-top border-secondary" style="font-size: 0.7rem;" x-show="usuariosEncontrados.length > 0">USUARIOS</div>
+    <template x-for="u in usuariosEncontrados" :key="u._id">
+        <div class="list-group-item bg-transparent text-light border-bottom border-secondary d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center gap-2" style="cursor: pointer;" @click="window.location.href = 'perfil.html?id=' + u._id">
+                <img :src="u.avatar || '../img/usuario-sin-foto.jpg'" class="rounded-circle" style="width: 30px; height: 30px; object-fit: cover;">
+                <div class="text-truncate" style="max-width: 150px;">
+                 <div class="fw-bold small text-white" x-text="u.nombre"></div>
+                 <div class="text-secondary" style="font-size: 0.7rem;" x-text="'@' + u.usuario"></div>
+                </div>
+            </div>
+            <button class="btn btn-sm btn-outline-success py-0" @click="seguir(u._id)">Seguir</button>
+        </div>
+    </template>
                         <div class="p-2 text-center text-secondary small" x-show="resultadosNav.length === 0 && usuariosEncontrados.length === 0">Sin resultados...</div>
                     </div>
                 </form>
