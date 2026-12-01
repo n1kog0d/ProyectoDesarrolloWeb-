@@ -67,13 +67,39 @@ const API_URL = 'http://184.197.72.83/api/auth';
 })();
 
 /* =========================================================================
-   2. GESTIÓN DE SESIÓN Y NAVBAR EN VISTAS PÚBLICAS / HÍBRIDAS
+   2. UTILIDADES DE VALIDACIÓN Y SESIÓN
+   ========================================================================= */
+function normalizarEmail(email) {
+    return (email || '').trim().toLowerCase();
+}
+
+function emailValido(email) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+}
+
+function guardarSesion(data, token) {
+    if (token) {
+        sessionStorage.setItem('token', token);
+    }
+    const rawUser = data?.usuario ? data.usuario : data;
+    if (rawUser && typeof rawUser === 'object') {
+        const usuarioNormalizado = {
+            ...rawUser,
+            id: rawUser.id || rawUser._id
+        };
+        delete usuarioNormalizado.token;
+        sessionStorage.setItem('usuarioActivo', JSON.stringify(usuarioNormalizado));
+    }
+}
+
+/* =========================================================================
+   3. GESTIÓN DE SESIÓN Y NAVBAR EN VISTAS PÚBLICAS / HÍBRIDAS
    ========================================================================= */
 document.addEventListener('DOMContentLoaded', () => {
-    actualizarNavbarSesion();
+    actualizarNavbar();
 });
 
-function actualizarNavbarSesion() {
+function actualizarNavbar() {
     const token = sessionStorage.getItem('token');
     const usuarioStr = sessionStorage.getItem('usuarioActivo');
     const usuario = usuarioStr ? JSON.parse(usuarioStr) : null;
@@ -101,6 +127,10 @@ function actualizarNavbarSesion() {
     }
 }
 
+function actualizarNavbarSesion() {
+    actualizarNavbar();
+}
+
 function obtenerHeadersAuth() {
     const token = sessionStorage.getItem('token');
     const headers = { 'Content-Type': 'application/json' };
@@ -111,54 +141,8 @@ function obtenerHeadersAuth() {
 }
 
 /* =========================================================================
-   3. AUTENTICACIÓN (LOGIN, REGISTRO Y CIERRE DE SESIÓN)
+   4. CIERRE DE SESIÓN
    ========================================================================= */
-async function iniciarSesion(credenciales) {
-    try {
-        const res = await fetch(`${API_URL}/login`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(credenciales)
-        });
-        const data = await res.json().catch(() => ({}));
-
-        if (res.ok && data.token) {
-            sessionStorage.setItem('token', data.token);
-            sessionStorage.setItem('usuarioActivo', JSON.stringify(data.usuario || {}));
-            window.location.replace('index_logged.html');
-            return { ok: true, data };
-        }
-        return { ok: false, mensaje: data.mensaje || 'Credenciales incorrectas.' };
-    } catch (e) {
-        console.error('Error en iniciarSesion:', e);
-        return { ok: false, mensaje: 'No se pudo conectar con el servidor.' };
-    }
-}
-
-async function registrarUsuario(datosUsuario) {
-    try {
-        const res = await fetch(`${API_URL}/register`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(datosUsuario)
-        });
-        const data = await res.json().catch(() => ({}));
-
-        if (res.ok) {
-            if (data.token) {
-                sessionStorage.setItem('token', data.token);
-                sessionStorage.setItem('usuarioActivo', JSON.stringify(data.usuario || {}));
-                window.location.replace('index_logged.html');
-            }
-            return { ok: true, data };
-        }
-        return { ok: false, mensaje: data.mensaje || 'No se pudo completar el registro.' };
-    } catch (e) {
-        console.error('Error en registrarUsuario:', e);
-        return { ok: false, mensaje: 'Error de red al registrar usuario.' };
-    }
-}
-
 function cerrarSesion(event) {
     if (event) event.preventDefault();
     sessionStorage.removeItem('token');
@@ -167,7 +151,7 @@ function cerrarSesion(event) {
 }
 
 /* =========================================================================
-   4. SINCRONIZACIÓN DE PERFIL, PLAYLISTS Y USUARIOS CON EL BACKEND
+   5. SINCRONIZACIÓN DE PERFIL, PLAYLISTS Y USUARIOS CON EL BACKEND
    ========================================================================= */
 async function obtenerUsuarioCompleto() {
     const token = sessionStorage.getItem('token');
@@ -246,4 +230,136 @@ async function guardarPlaylistsUsuario(playlists) {
         console.error('Error en guardarPlaylistsUsuario:', e);
         return { ok: false, mensaje: 'Error de red al guardar las playlists.' };
     }
+}
+
+// ============================================================
+// 7. LOGIN
+// ============================================================
+
+async function mostrarAlertalogin(event) {
+  if (event) event.preventDefault();
+
+  const emailInput = document.getElementById("email");
+  const passInput =
+    document.getElementById("password") ||
+    document.querySelector('#login input[type="password"]') ||
+    document.querySelector('input[type="password"]');
+
+  if (!emailInput || !passInput) {
+    alert("No se encontraron los campos del formulario.");
+    return;
+  }
+
+  const identificador = normalizarEmail(emailInput.value);
+  const password = passInput.value;
+
+  if (!identificador || !password) {
+    alert("Completa el correo/usuario y la contraseña.");
+    return;
+  }
+
+  try {
+    const res = await fetch(`${API_URL}/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ identificador, password })
+    });
+
+    const data = await res.json().catch(() => ({}));
+
+    if (!res.ok) {
+      alert(data.mensaje || "Credenciales inválidas.");
+      return;
+    }
+
+    // Guardar sesión + token (el backend devuelve _id, nombre, usuario, email, rol, token)
+    guardarSesion(data, data.token);
+    actualizarNavbar();
+
+    const toastHTML = document.getElementById("alertaExitologin");
+    if (toastHTML) new bootstrap.Toast(toastHTML).show();
+
+    setTimeout(() => {
+      window.location.href = "index_logged.html";
+    }, 1200);
+
+  } catch (error) {
+    console.error("Error de login:", error);
+    alert("No se pudo conectar con el servidor.");
+  }
+}
+
+// ============================================================
+// 8. REGISTRO
+// ============================================================
+
+async function mostrarAlertaregister(event) {
+  if (event) event.preventDefault();
+
+  const nombre = document.getElementById("nombre")?.value.trim();
+  const usuario = document.getElementById("user")?.value.trim();
+  const email = normalizarEmail(document.getElementById("email")?.value);
+  const telefono = document.getElementById("telefono")?.value.trim() || "";
+  const pass = document.getElementById("contraseña")?.value;
+  const passC = document.getElementById("contraseñaC")?.value;
+
+  if (!nombre || !usuario || !email || !pass || !passC) {
+    alert("Faltan campos obligatorios.");
+    return;
+  }
+
+  if (nombre.length < 3) {
+    alert("El nombre debe tener al menos 3 caracteres.");
+    return;
+  }
+
+  if (usuario.length < 3) {
+    alert("El nombre de usuario debe tener al menos 3 caracteres.");
+    return;
+  }
+
+  if (!emailValido(email)) {
+    alert("El correo no tiene un formato válido.");
+    return;
+  }
+
+  if (pass.length < 8) {
+    alert("La contraseña debe tener al menos 8 caracteres.");
+    return;
+  }
+
+  if (pass !== passC) {
+    alert("Las contraseñas no coinciden.");
+    return;
+  }
+
+  try {
+    const res = await fetch(`${API_URL}/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ nombre, usuario, email, password: pass, telefono })
+    });
+
+    const data = await res.json().catch(() => ({}));
+
+    if (!res.ok) {
+      alert(data.mensaje || "No se pudo completar el registro.");
+      return;
+    }
+
+    // Registro exitoso → login automático con el token que devuelve el backend
+    guardarSesion(data, data.token);
+    actualizarNavbar();
+
+    const toastHTML = document.getElementById("alertaExitoregister");
+    if (toastHTML) new bootstrap.Toast(toastHTML).show();
+
+    setTimeout(() => {
+      window.location.href = "index_logged.html";
+    }, 1200);
+
+  } catch (error) {
+    console.error("Error de registro:", error);
+    alert("No se pudo conectar con el servidor.");
+  }
 }

@@ -78,6 +78,18 @@
         </div>
     </nav>
 
+    <!-- TOAST DE ÉXITO -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1080;">
+        <div id="alertaExitoregister" class="toast align-items-center text-bg-dark border-info" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body font-monospace text-cyan">
+                    Registro exitoso. Conectando a la red...
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
+
     <!-- FORMULARIO DE REGISTRO -->
     <main class="container py-5 flex-grow-1 d-flex align-items-center justify-content-center position-relative z-2">
         <div class="quantum-card p-4 p-md-5 w-100" style="max-width: 500px;">
@@ -87,27 +99,26 @@
                 <p class="text-secondary font-monospace small mb-0">Registra un nuevo nodo en la matriz Hourtz</p>
             </div>
 
-            <div class="alert alert-danger font-monospace small py-2" x-show="error" x-text="error" x-cloak></div>
-
-            <form @submit.prevent="enviar()">
+            <form @submit.prevent="procesarRegistro($event)">
                 <!-- 1. NOMBRE COMPLETO -->
                 <div class="mb-3">
-                    <label class="form-label text-secondary font-monospace small">NOMBRE COMPLETO</label>
-                    <input type="text" class="form-control quantum-input" placeholder="Ej: Alberto Isaac Arriagada Osorio" x-model="form.nombre" required>
+                    <label for="nombre" class="form-label text-secondary font-monospace small">NOMBRE COMPLETO</label>
+                    <input type="text" id="nombre" class="form-control quantum-input" placeholder="Ej: Alberto Isaac Arriagada Osorio" minlength="3" required>
                 </div>
 
                 <!-- 2. USUARIO -->
                 <div class="mb-3">
-                    <label class="form-label text-secondary font-monospace small">USUARIO</label>
-                    <input type="text" class="form-control quantum-input" placeholder="ej_usuario" x-model="form.usuario" required>
+                    <label for="user" class="form-label text-secondary font-monospace small">USUARIO</label>
+                    <input type="text" id="user" class="form-control quantum-input" placeholder="ej_usuario" minlength="3" required>
                 </div>
 
                 <!-- 3. TELÉFONO (PREFIJO 9 + 8 DÍGITOS: 9 1234 1234) -->
                 <div class="mb-3">
-                    <label class="form-label text-secondary font-monospace small">TELÉFONO</label>
+                    <label for="telefonoVisible" class="form-label text-secondary font-monospace small">TELÉFONO</label>
                     <div class="input-group">
                         <span class="input-group-text quantum-prefix">9</span>
                         <input type="tel"
+                               id="telefonoVisible"
                                class="form-control quantum-input"
                                placeholder="1234 1234"
                                maxlength="9"
@@ -115,47 +126,48 @@
                                @input="formatearTelefono()"
                                required>
                     </div>
+                    <!-- Campo oculto con id="telefono" leído por mostrarAlertaregister() -->
+                    <input type="hidden" id="telefono" :value="telefonoCompleto">
                     <small class="text-secondary font-monospace" style="font-size: 0.72rem;">Formato: 9 + 8 dígitos personales (ej: 9 1234 1234)</small>
                 </div>
 
                 <!-- 4. CORREO ELECTRÓNICO -->
                 <div class="mb-3">
-                    <label class="form-label text-secondary font-monospace small">CORREO ELECTRÓNICO</label>
-                    <input type="email" class="form-control quantum-input" placeholder="usuario@hourtz.cl" x-model="form.correo" required>
+                    <label for="email" class="form-label text-secondary font-monospace small">CORREO ELECTRÓNICO</label>
+                    <input type="email" id="email" class="form-control quantum-input" placeholder="usuario@hourtz.cl" required>
                 </div>
 
                 <!-- 5. CONTRASEÑA (8 CARACTERES) -->
                 <div class="mb-3">
-                    <label class="form-label text-secondary font-monospace small">CONTRASEÑA (MÍN. 8 CARACTERES)</label>
+                    <label for="contraseña" class="form-label text-secondary font-monospace small">CONTRASEÑA (MÍN. 8 CARACTERES)</label>
                     <input type="password"
+                           id="contraseña"
                            class="form-control quantum-input"
                            placeholder="Mínimo 8 caracteres"
                            minlength="8"
-                           x-model="form.contrasena"
+                           x-model="pass"
                            required>
                 </div>
 
                 <!-- 6. CONFIRMAR CONTRASEÑA -->
                 <div class="mb-4">
-                    <label class="form-label text-secondary font-monospace small">CONFIRMAR CONTRASEÑA</label>
+                    <label for="contraseñaC" class="form-label text-secondary font-monospace small">CONFIRMAR CONTRASEÑA</label>
                     <input type="password"
+                           id="contraseñaC"
                            class="form-control quantum-input"
                            placeholder="Repite tu contraseña"
                            minlength="8"
-                           x-model="form.confirmarContrasena"
+                           x-model="passC"
                            required>
                     <small class="text-danger font-monospace d-block mt-1"
                            style="font-size: 0.72rem;"
-                           x-show="form.confirmarContrasena.length > 0 && form.contrasena !== form.confirmarContrasena"
+                           x-show="passC.length > 0 && pass !== passC"
                            x-cloak>
                         Las contraseñas no coinciden.
                     </small>
                 </div>
 
-                <button type="submit" class="quantum-btn w-100" :disabled="cargando">
-                    <span x-show="!cargando">CREAR CUENTA</span>
-                    <span x-show="cargando" x-cloak>REGISTRANDO...</span>
-                </button>
+                <button type="submit" class="quantum-btn w-100">CREAR CUENTA</button>
             </form>
 
             <div class="text-center mt-4 pt-3 border-top border-secondary border-opacity-25">
@@ -175,16 +187,9 @@
         function registerApp() {
             return {
                 telefonoDisplay: '',
-                form: {
-                    nombre: '',
-                    usuario: '',
-                    telefono: '',
-                    correo: '',
-                    contrasena: '',
-                    confirmarContrasena: ''
-                },
-                cargando: false,
-                error: '',
+                telefonoCompleto: '',
+                pass: '',
+                passC: '',
 
                 init() {
                     this.initSpaceCanvas();
@@ -192,7 +197,7 @@
 
                 formatearTelefono() {
                     const soloDigitos = this.telefonoDisplay.replace(/\D/g, '').slice(0, 8);
-                    this.form.telefono = soloDigitos ? `9${soloDigitos}` : '';
+                    this.telefonoCompleto = soloDigitos.length === 8 ? `9${soloDigitos}` : '';
                     if (soloDigitos.length > 4) {
                         this.telefonoDisplay = `${soloDigitos.slice(0, 4)} ${soloDigitos.slice(4)}`;
                     } else {
@@ -200,44 +205,14 @@
                     }
                 },
 
-                async enviar() {
-                    this.error = '';
-
+                async procesarRegistro(event) {
                     const digitos = this.telefonoDisplay.replace(/\D/g, '');
                     if (digitos.length !== 8) {
-                        this.error = 'El teléfono debe tener exactamente 8 dígitos después del prefijo 9.';
+                        alert('El teléfono debe tener exactamente 8 dígitos después del prefijo 9.');
                         return;
                     }
-
-                    if (this.form.contrasena.length < 8) {
-                        this.error = 'La contraseña debe tener al menos 8 caracteres.';
-                        return;
-                    }
-
-                    if (this.form.contrasena !== this.form.confirmarContrasena) {
-                        this.error = 'Las contraseñas no coinciden.';
-                        return;
-                    }
-
-                    const payload = {
-                        nombre: this.form.nombre.trim(),
-                        usuario: this.form.usuario.trim(),
-                        telefono: `9${digitos}`,
-                        correo: this.form.correo.trim(),
-                        contrasena: this.form.contrasena,
-                        confirmarContrasena: this.form.confirmarContrasena
-                    };
-
-                    this.cargando = true;
-                    const res = await registrarUsuario(payload);
-                    if (res.ok) {
-                        if (!sessionStorage.getItem('token')) {
-                            window.location.replace('login.html');
-                        }
-                    } else {
-                        this.error = res.mensaje;
-                        this.cargando = false;
-                    }
+                    this.telefonoCompleto = `9${digitos}`;
+                    await mostrarAlertaregister(event);
                 },
 
                 initSpaceCanvas() {

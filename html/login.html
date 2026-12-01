@@ -69,6 +69,18 @@
         </div>
     </nav>
 
+    <!-- TOAST DE ÉXITO -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" style="z-index: 1080;">
+        <div id="alertaExitologin" class="toast align-items-center text-bg-dark border-info" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+                <div class="toast-body font-monospace text-cyan">
+                    Sesión iniciada. Conectando a la red...
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        </div>
+    </div>
+
     <!-- FORMULARIO DE INICIO DE SESIÓN -->
     <main class="container py-5 flex-grow-1 d-flex align-items-center justify-content-center position-relative z-2">
         <div class="quantum-card p-4 p-md-5 w-100" style="max-width: 440px;">
@@ -78,23 +90,18 @@
                 <p class="text-secondary font-monospace small mb-0">Ingresa tus credenciales de frecuencia</p>
             </div>
 
-            <div class="alert alert-danger font-monospace small py-2" x-show="error" x-text="error" x-cloak></div>
-
-            <form @submit.prevent="enviar()">
+            <form id="login" @submit.prevent="mostrarAlertalogin($event)">
                 <div class="mb-3">
-                    <label class="form-label text-secondary font-monospace small">CORREO O USUARIO</label>
-                    <input type="text" class="form-control quantum-input" placeholder="usuario@mail.com" x-model="form.correo" required>
+                    <label for="email" class="form-label text-secondary font-monospace small">CORREO O USUARIO</label>
+                    <input type="text" id="email" class="form-control quantum-input" placeholder="usuario@hourtz.cl" required>
                 </div>
 
                 <div class="mb-4">
-                    <label class="form-label text-secondary font-monospace small">CONTRASEÑA</label>
-                    <input type="password" class="form-control quantum-input" placeholder="••••••••" x-model="form.contrasena" required>
+                    <label for="password" class="form-label text-secondary font-monospace small">CONTRASEÑA</label>
+                    <input type="password" id="password" class="form-control quantum-input" placeholder="••••••••" required>
                 </div>
 
-                <button type="submit" class="quantum-btn w-100" :disabled="cargando">
-                    <span x-show="!cargando">INICIAR SESIÓN</span>
-                    <span x-show="cargando" x-cloak>CONECTANDO...</span>
-                </button>
+                <button type="submit" class="quantum-btn w-100">INICIAR SESIÓN</button>
             </form>
 
             <div class="text-center mt-4 pt-3 border-top border-secondary border-opacity-25">
@@ -113,22 +120,8 @@
     <script>
         function loginApp() {
             return {
-                form: { correo: '', contrasena: '' },
-                cargando: false,
-                error: '',
-
                 init() {
                     this.initSpaceCanvas();
-                },
-
-                async enviar() {
-                    this.error = '';
-                    this.cargando = true;
-                    const res = await iniciarSesion(this.form);
-                    if (!res.ok) {
-                        this.error = res.mensaje;
-                        this.cargando = false;
-                    }
                 },
 
                 initSpaceCanvas() {
