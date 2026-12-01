@@ -32,6 +32,11 @@
         .quantum-cursor-aura.hovering {
             width: 60px; height: 60px; background: rgba(0, 240, 255, 0.1); border-color: var(--cyan);
         }
+
+        @media (max-width: 991px) {
+            .quantum-cursor-dot, .quantum-cursor-aura { display: none !important; }
+            *, *::before, *::after { cursor: auto !important; }
+        }
     </style>
 </head>
 <body x-data="perfilApp()" x-init="init()" class="d-flex flex-column min-vh-100">
@@ -71,16 +76,16 @@
 
                         <!-- Resultados de usuarios -->
                         <div class="px-2 py-1 bg-dark text-secondary font-monospace border-top border-secondary" style="font-size: 0.7rem;" x-show="usuariosEncontrados.length > 0">USUARIOS</div>
-                        <template x-for="u in usuariosEncontrados" :key="u._id">
+                        <template x-for="u in usuariosEncontrados" :key="u._id || u.id">
                             <div class="list-group-item bg-transparent text-light border-bottom border-secondary d-flex align-items-center justify-content-between">
-                                <a :href="'perfil.html?id=' + u._id" class="d-flex align-items-center gap-2 text-decoration-none overflow-hidden">
+                                <a :href="'perfil.html?id=' + (u._id || u.id)" class="d-flex align-items-center gap-2 text-decoration-none overflow-hidden">
                                     <img :src="u.avatar || '../img/usuario-sin-foto.jpg'" class="rounded-circle flex-shrink-0" style="width: 30px; height: 30px; object-fit: cover;">
                                     <div class="text-truncate" style="max-width: 150px;">
                                         <div class="fw-bold small text-white text-truncate" x-text="u.nombre"></div>
                                         <div class="text-secondary text-truncate" style="font-size: 0.7rem;" x-text="'@' + u.usuario"></div>
                                     </div>
                                 </a>
-                                <a :href="'perfil.html?id=' + u._id" class="btn btn-sm btn-outline-info py-0">Ver</a>
+                                <a :href="'perfil.html?id=' + (u._id || u.id)" class="btn btn-sm btn-outline-info py-0">Ver</a>
                             </div>
                         </template>
 
@@ -149,7 +154,7 @@
                         <div class="quantum-card p-3 h-100">
                             <h6 class="text-secondary font-monospace mb-2">PLAYLISTS PÚBLICAS</h6>
                             <ul class="list-unstyled mb-0">
-                                <template x-for="p in (perfilData?.playlists || [])" :key="p.id || p"><li class="mb-1 text-light" x-text="p.nombre || p"></li></template>
+                                <template x-for="p in (perfilData?.playlists || [])" :key="p.id || p._id || p.nombre || p"><li class="mb-1 text-light" x-text="p.nombre || p"></li></template>
                                 <li x-show="!perfilData?.playlists?.length" class="text-secondary small">Sin datos</li>
                             </ul>
                         </div>
@@ -221,21 +226,26 @@
                 },
 
                 async init() {
-                    const token = sessionStorage.getItem('token');
-                    const sesion = JSON.parse(sessionStorage.getItem('usuarioActivo') || 'null');
-                    this.miUsuarioId = sesion ? sesion.id : null;
+                    try {
+                        const token = sessionStorage.getItem('token');
+                        const sesion = JSON.parse(sessionStorage.getItem('usuarioActivo') || 'null');
+                        this.miUsuarioId = sesion ? (sesion.id || sesion._id) : null;
 
-                    const urlParams = new URLSearchParams(window.location.search);
-                    const visitadoId = urlParams.get('id');
+                        const urlParams = new URLSearchParams(window.location.search);
+                        const visitadoId = urlParams.get('id');
 
-                    if (visitadoId && visitadoId !== this.miUsuarioId) {
-                        this.esMiPerfil = false;
-                        await this.cargarPerfilAjeno(visitadoId, token);
-                    } else {
-                        this.esMiPerfil = true;
-                        await this.cargarMiPerfil();
+                        if (visitadoId && visitadoId !== this.miUsuarioId) {
+                            this.esMiPerfil = false;
+                            await this.cargarPerfilAjeno(visitadoId, token);
+                        } else {
+                            this.esMiPerfil = true;
+                            await this.cargarMiPerfil(sesion, token);
+                        }
+                    } catch (e) {
+                        console.error('Error inicializando perfil:', e);
+                    } finally {
+                        this.cargando = false;
                     }
-                    this.cargando = false;
                 },
 
                 async buscarUsuarios(q) {
@@ -255,13 +265,46 @@
                     }
                 },
 
-                async cargarMiPerfil() {
-                    if (typeof obtenerUsuarioCompleto === 'function') {
-                        this.perfilData = await obtenerUsuarioCompleto();
-                        this.form = { 
-                            nombre: this.perfilData?.nombre || '', 
-                            sobreMi: this.perfilData?.sobreMi || '' 
+                async cargarMiPerfil(sesionLocal, token) {
+                    // 1. Cargar de inmediato los datos locales para evitar pantallas vacías
+                    if (sesionLocal) {
+                        this.perfilData = sesionLocal;
+                        this.form = {
+                            nombre: sesionLocal.nombre || '',
+                            sobreMi: sesionLocal.sobreMi || ''
                         };
+                    }
+
+                    if (!token) return;
+
+                    // 2. Sincronizar con el servidor (con timeout de 5s para no colgar la carga)
+                    const controller = new AbortController();
+                    const timer = setTimeout(() => controller.abort(), 5000);
+
+                    try {
+                        const res = await fetch(`${this.getBaseUrl()}/perfil`, {
+                            headers: { 'Authorization': `Bearer ${token}` },
+                            signal: controller.signal
+                        });
+                        clearTimeout(timer);
+
+                        if (res.ok) {
+                            const data = await res.json();
+                            const usuario = (data?.usuario && typeof data.usuario === 'object') ? data.usuario : data;
+                            if (usuario && typeof usuario === 'object') {
+                                this.perfilData = usuario;
+                                sessionStorage.setItem('usuarioActivo', JSON.stringify(usuario));
+                                this.form = {
+                                    nombre: usuario.nombre || '',
+                                    sobreMi: usuario.sobreMi || ''
+                                };
+                            }
+                        } else if (res.status === 401 && typeof cerrarSesion === 'function') {
+                            cerrarSesion();
+                        }
+                    } catch (e) {
+                        clearTimeout(timer);
+                        console.warn('Usando datos en caché de sessionStorage para perfil:', e);
                     }
                 },
 
@@ -271,11 +314,14 @@
                             headers: { 'Authorization': `Bearer ${token}` }
                         });
                         if (res.ok) {
-                            this.perfilData = await res.json();
+                            const data = await res.json();
+                            this.perfilData = (data?.usuario && typeof data.usuario === 'object') ? data.usuario : data;
                             const seguidores = this.perfilData?.seguidores || [];
                             this.loSigo = Array.isArray(seguidores) && seguidores.some(s => (s._id || s) === this.miUsuarioId);
                         }
-                    } catch (e) { console.error(e); }
+                    } catch (e) {
+                        console.error(e);
+                    }
                 },
 
                 async toggleSeguir() {
@@ -288,20 +334,58 @@
                             method: 'POST',
                             headers: { 'Authorization': `Bearer ${token}` }
                         });
-                        
                         const data = await res.json().catch(() => ({}));
 
                         if (res.ok) {
                             this.loSigo = data.siguiendo;
                             await this.cargarPerfilAjeno(targetId, token);
                         } else {
-                            alert("Error del servidor: " + (data.mensaje || "No se pudo completar la acción."));
+                            alert('Error del servidor: ' + (data.mensaje || 'No se pudo completar la acción.'));
                         }
-                    } catch (e) { 
-                        console.error(e); 
-                        alert("Error de red al intentar seguir al usuario.");
+                    } catch (e) {
+                        console.error(e);
+                        alert('Error de red al intentar seguir al usuario.');
                     }
                 },
 
-                abrirModal() { 
+                abrirModal() {
                     new bootstrap.Modal(document.getElementById('modalEditar')).show();
+                },
+
+                async guardar() {
+                    const token = sessionStorage.getItem('token');
+                    if (!token) return;
+
+                    try {
+                        const res = await fetch(`${this.getBaseUrl()}/perfil`, {
+                            method: 'PUT',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${token}`
+                            },
+                            body: JSON.stringify(this.form)
+                        });
+                        const data = await res.json().catch(() => ({}));
+
+                        if (res.ok) {
+                            const usuario = (data?.usuario && typeof data.usuario === 'object') ? data.usuario : { ...this.perfilData, ...this.form };
+                            this.perfilData = usuario;
+                            sessionStorage.setItem('usuarioActivo', JSON.stringify(usuario));
+                            bootstrap.Modal.getInstance(document.getElementById('modalEditar'))?.hide();
+                            alert('Perfil actualizado');
+                        } else {
+                            alert(data.mensaje || 'No se pudo actualizar el perfil.');
+                        }
+                    } catch (e) {
+                        console.error(e);
+                        alert('Error de red al guardar el perfil.');
+                    }
+                }
+            };
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <script defer src="../javascript/funciones.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+</body>
+</html>
