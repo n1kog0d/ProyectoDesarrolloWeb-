@@ -239,20 +239,53 @@
         <div class="row g-4">
             <!-- COLUMNA IZQUIERDA -->
             <div class="col-12 col-lg-3">
-                <section class="mb-4">
+                                <section class="mb-4">
                     <h4 class="fw-bold font-monospace text-cyan mb-3 fs-6">TUS PLAYLISTS</h4>
                     <div class="d-flex flex-column gap-2">
                         <template x-for="pl in playlists" :key="pl.id">
-                            <div class="retro-box d-flex align-items-center gap-2" style="cursor:pointer;" @click="reproducirPlaylist(pl)">
-                                <div class="rounded d-flex align-items-center justify-content-center flex-shrink-0" :style="`width: 30px; height: 30px; background: ${colorPlaylist(pl.nombre)};`">
-                                    <span class="fw-bold text-dark" style="font-size:12px;" x-text="(pl.nombre || '?').charAt(0)"></span>
+                            <!-- Tarjeta de la Playlist -->
+                            <div class="quantum-card p-3" style="background: rgba(10, 10, 15, 0.7); border: 1px solid rgba(255,255,255,0.05);">
+                                
+                                <!-- Cabecera (Clickeable para desplegar) -->
+                                <div class="d-flex align-items-center justify-content-between" style="cursor: pointer;" @click="expandirPlaylist(pl.id)">
+                                    <div class="d-flex align-items-center gap-3">
+                                        <div class="rounded d-flex align-items-center justify-content-center flex-shrink-0" :style="`width: 40px; height: 40px; background: ${colorPlaylist(pl.nombre)};`">
+                                            <span class="fw-bold text-dark" x-text="(pl.nombre || '?').charAt(0)"></span>
+                                        </div>
+                                        <div>
+                                            <h6 class="fw-bold mb-0 text-white" x-text="pl.nombre"></h6>
+                                            <small class="text-secondary font-monospace" x-text="`${totalCanciones(pl)} pistas`"></small>
+                                        </div>
+                                    </div>
+                                    <!-- Botón de play rápido -->
+                                    <button class="btn btn-sm btn-outline-info border-0" @click.stop="reproducirPlaylist(pl)">▶</button>
                                 </div>
-                                <div class="overflow-hidden">
-                                    <div class="text-truncate" style="font-size: 0.85rem;" x-text="pl.nombre"></div>
-                                    <small class="text-secondary" style="font-size: 0.7rem;" x-text="`${totalCanciones(pl)} pistas`"></small>
+                                
+                                <!-- Lista Desplegable de Canciones -->
+                                <div x-show="playlistExpandida === pl.id" x-collapse x-cloak class="mt-3 border-top border-secondary pt-2">
+                                    <template x-if="pl.canciones && pl.canciones.length > 0">
+                                        <div class="d-flex flex-column gap-1">
+                                            <template x-for="(c, idx) in pl.canciones" :key="c.id">
+                                                <!-- Fila de canción dentro de la playlist -->
+                                                <div class="d-flex justify-content-between align-items-center p-1 rounded hover-bg-dark" style="cursor:pointer;" @click="buscarYReproducir(c.id)">
+                                                    <div class="text-truncate">
+                                                        <div class="text-white small text-truncate" x-text="`${idx + 1}. ${c.titulo}`"></div>
+                                                        <div class="text-secondary" style="font-size: 0.65rem;" x-text="c.artista"></div>
+                                                    </div>
+                                                    <span class="text-cyan small">▶</span>
+                                                </div>
+                                            </template>
+                                        </div>
+                                    </template>
+                                    <template x-if="!pl.canciones || pl.canciones.length === 0">
+                                        <div class="text-secondary small text-center py-2">Playlist vacía</div>
+                                    </template>
+                                    <!-- Enlace a la vista completa de playlists -->
+                                    <a href="playlist.html" class="btn btn-sm btn-outline-secondary w-100 mt-2" style="font-size: 0.7rem;">ADMINISTRAR PLAYLIST</a>
                                 </div>
                             </div>
                         </template>
+                        
                         <div x-show="playlists.length === 0" class="retro-box text-center text-secondary"><small>No playlists</small></div>
                     </div>
                 </section>
@@ -505,6 +538,7 @@
                 isTimeStopped: false, bsodVisible: false, clippyVisible: true,
                 clicsSecretos: 0, ultimoClicTiempo: 0, doomAbierto: false, doomIniciado: false,
                 audioContext: null, analyser: null, dataArray: null, sourceNode: null, animationFrameId: null,
+                playlistExpandida: null, // <--- AÑADE ESTA LÍNEA AQUÍ
                 
                 // Variables para el Poll y Guestbook
                 poll: {
@@ -563,6 +597,18 @@
                     const offcanvasEl = document.getElementById('reproductorLateral');
                     offcanvasEl.addEventListener('show.bs.offcanvas', () => document.body.classList.add('offcanvas-open'));
                     offcanvasEl.addEventListener('hide.bs.offcanvas', () => document.body.classList.remove('offcanvas-open'));
+                },
+                expandirPlaylist(id) {
+                    this.playlistExpandida = this.playlistExpandida === id ? null : id;
+                },
+                buscarYReproducir(cancionId) {
+                    // Busca la canción en el catálogo global por su ID y la reproduce
+                    const cancion = this.catalogo.find(c => c.id === cancionId);
+                    if (cancion) {
+                        this.reproducirCancion(cancion, true);
+                    } else {
+                        alert("No se encontró la canción en el catálogo.");
+                    }
                 },
 
                 // Buscar usuarios en el backend
