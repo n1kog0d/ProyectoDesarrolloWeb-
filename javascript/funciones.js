@@ -116,14 +116,14 @@ function actualizarNavbar() {
         if (navRegister) navRegister.classList.add('d-none');
         if (navLogout) navLogout.classList.remove('d-none');
         if (userName) userName.textContent = usuario.nombre || 'Perfil';
-        if (brandHome) brandHome.setAttribute('href', 'index_logged.html');
-        if (navHome) navHome.setAttribute('href', 'index_logged.html');
+        if (brandHome) brandHome.setAttribute('href', 'Index_logged.html');
+        if (navHome) navHome.setAttribute('href', 'Index_logged.html');
     } else {
         if (navLogin) navLogin.classList.remove('d-none');
         if (navRegister) navRegister.classList.remove('d-none');
         if (navLogout) navLogout.classList.add('d-none');
-        if (brandHome) brandHome.setAttribute('href', 'index_notLogged.html');
-        if (navHome) navHome.setAttribute('href', 'index_notLogged.html');
+        if (brandHome) brandHome.setAttribute('href', 'Index_notLogged.html');
+        if (navHome) navHome.setAttribute('href', 'Index_notLogged.html');
     }
 }
 
@@ -147,7 +147,7 @@ function cerrarSesion(event) {
     if (event) event.preventDefault();
     sessionStorage.removeItem('token');
     sessionStorage.removeItem('usuarioActivo');
-    window.location.replace('index_notLogged.html');
+    window.location.replace('Index_notLogged.html');
 }
 
 /* =========================================================================
@@ -280,7 +280,7 @@ async function mostrarAlertalogin(event) {
     if (toastHTML) new bootstrap.Toast(toastHTML).show();
 
     setTimeout(() => {
-      window.location.href = "index_logged.html";
+      window.location.href = "Index_logged.html";
     }, 1200);
 
   } catch (error) {
@@ -355,7 +355,7 @@ async function mostrarAlertaregister(event) {
     if (toastHTML) new bootstrap.Toast(toastHTML).show();
 
     setTimeout(() => {
-      window.location.href = "index_logged.html";
+      window.location.href = "Index_logged.html";
     }, 1200);
 
   } catch (error) {
