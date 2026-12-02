@@ -492,6 +492,7 @@
                     { nombre: 'Mis Playlists', url: 'playlist.html', keywords: 'playlist listas canciones' },
                     { nombre: 'Mi Perfil', url: 'perfil.html', keywords: 'perfil cuenta usuario editar' }
                 ],
+
                 cola: [], audio: null, indiceActual: -1, reproduciendo: false, aleatorio: false,
                 tiempoActual: 0, duracion: 0, progreso: 0, volumen: 25, volumenPrevio: 25,
                 isTimeStopped: false, bsodVisible: false, clippyVisible: true,
@@ -508,6 +509,7 @@
                     selected: null,
                     voted: false
                 },
+                
                 guestbook: [
                     { name: 'MetalFan99', msg: 'Esta página es la mejor!' },
                     { name: 'Neo_Chile', msg: 'Me encanta el nuevo reproductor.' }
@@ -521,6 +523,7 @@
                         p.nombre.toLowerCase().includes(t) || p.keywords.includes(t)
                     );
                 },
+                
                 get resultadosNav() {
                     const t = this.busquedaNav.toLowerCase().trim();
                     if (!t) return [];
@@ -746,12 +749,18 @@
                     if (contenedor) { contenedor.innerHTML = `<iframe src="https://archive.org/embed/doom1-sw1" frameborder="0" allowfullscreen></iframe>`; this.doomIniciado = true; }
                 },
                 cerrarDoom() { this.doomAbierto = false; const contenedor = document.getElementById('doom-container'); if (contenedor) contenedor.innerHTML = ''; this.doomIniciado = false; },
-
+                
                 seleccionarDeCola(idx, abrir = false) {
                     if (this.isTimeStopped || idx < 0 || idx >= this.cola.length) return;
                     this.initAudioContext();
-                    if (this.indiceActual === idx) { this.togglePlay(); return; }
-                    this.indiceActual = idx; this.audio.src = this.cola[idx].audio; this.audio.play(); this.renderVisualizer();
+                    if (this.indiceActual === idx && this.audio.src) {
+                        this.togglePlay();
+                        return;
+                    }
+                    this.indiceActual = idx;
+                    this.audio.src = this.cola[idx].audio;
+                    this.audio.play().catch(e => console.error('Error al reproducir:', e));
+                    this.renderVisualizer();
                     if (abrir) this.abrirOffcanvas();
                 },
                 reproducirCancion(cancion, abrir = false) {
@@ -784,8 +793,48 @@
                         this.audio.pause();
                     }
                 },
-                siguiente() { if (!this.isTimeStopped && this.cola.length) this.seleccionarDeCola((this.indiceActual + 1) % this.cola.length, false); },
-                anterior() { if (!this.isTimeStopped && this.cola.length) this.seleccionarDeCola((this.indiceActual - 1 + this.cola.length) % this.cola.length, false); },
+                siguiente() {
+                    if (this.isTimeStopped || !this.cola.length) return;
+
+                    if (this.indiceActual >= 0 && this.indiceActual < this.cola.length) {
+                        this.cola.splice(this.indiceActual, 1);
+                    }
+
+                    if (this.cola.length === 0) {
+                        this.audio.pause();
+                        this.audio.currentTime = 0;
+                        this.audio.removeAttribute('src');
+                        this.reproduciendo = false;
+                        this.indiceActual = -1;
+                        this.tiempoActual = 0;
+                        this.duracion = 0;
+                        this.progreso = 0;
+                        cancelAnimationFrame(this.animationFrameId);
+                        return;
+                    }
+
+                    const siguienteIdx = this.indiceActual >= this.cola.length ? 0 : this.indiceActual;
+                    this.indiceActual = -1;
+                    this.seleccionarDeCola(siguienteIdx, false);
+                },
+                anterior() {
+                    if (this.isTimeStopped || !this.cola.length || !this.audio) return;
+
+                    if (this.indiceActual === -1) {
+                        this.seleccionarDeCola(0, false);
+                        return;
+                    }
+
+                    this.initAudioContext();
+                    this.audio.currentTime = 0;
+                    this.tiempoActual = 0;
+                    this.progreso = 0;
+
+                    if (this.audio.paused) {
+                        this.audio.play().catch(e => console.error('Error al reiniciar:', e));
+                        this.renderVisualizer();
+                    }
+                },
                 cambiarTiempo(val) { if (!this.isTimeStopped && this.duracion) this.audio.currentTime = (val / 100) * this.duracion; },
                 cambiarVolumen() { if (this.audio) this.audio.volume = Number(this.volumen) / 100; },
                 
