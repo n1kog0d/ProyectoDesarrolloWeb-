@@ -57,6 +57,16 @@
             padding-bottom: 100px;
         }
 
+        .playlist-cover-hero {
+            width: 130px;
+            height: 130px;
+            object-fit: cover;
+            border-radius: 10px;
+            border: 2px solid var(--cyan);
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.2);
+            flex-shrink: 0;
+        }
+
         .song-row {
             border-bottom: 1px solid rgba(255, 255, 255, 0.05);
             transition: background 0.2s;
@@ -79,6 +89,11 @@
             border: 1px solid var(--cyan);
             max-height: 300px;
             overflow-y: auto;
+        }
+
+        @media (max-width: 991px) {
+            .quantum-cursor-dot, .quantum-cursor-aura { display: none !important; }
+            *, *::before, *::after { cursor: auto !important; }
         }
     </style>
 </head>
@@ -120,12 +135,18 @@
                 <div class="d-flex flex-column gap-2">
                     <template x-for="pl in playlists" :key="pl.id">
                         <div class="playlist-item p-3 rounded" :class="{ 'active': playlistActual?.id === pl.id }" @click="seleccionarPlaylist(pl)">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <div class="overflow-hidden">
-                                    <h6 class="mb-1 text-white fw-bold text-truncate" x-text="pl.nombre"></h6>
-                                    <small class="text-secondary font-monospace" x-text="`${pl.canciones?.length || 0} canciones`"></small>
+                            <div class="d-flex justify-content-between align-items-center gap-2">
+                                <div class="d-flex align-items-center gap-2 overflow-hidden">
+                                    <img :src="pl.imagen || '../img/LogoHourtz.png'"
+                                         alt="Portada"
+                                         class="rounded flex-shrink-0"
+                                         style="width: 40px; height: 40px; object-fit: cover; border: 1px solid rgba(0, 240, 255, 0.3);">
+                                    <div class="overflow-hidden">
+                                        <h6 class="mb-1 text-white fw-bold text-truncate" x-text="pl.nombre"></h6>
+                                        <small class="text-secondary font-monospace" x-text="`${pl.canciones?.length || 0} canciones`"></small>
+                                    </div>
                                 </div>
-                                <button class="btn btn-sm text-danger" @click.stop="eliminarPlaylist(pl.id)">🗑</button>
+                                <button class="btn btn-sm text-danger flex-shrink-0" @click.stop="eliminarPlaylist(pl.id)">🗑</button>
                             </div>
                         </div>
                     </template>
@@ -138,19 +159,32 @@
             <!-- PANEL DERECHO -->
             <div class="col-12 col-md-8 col-lg-9 main-playlist-panel p-4">
                 
-                <div x-show="!playlistActual" class="h-100 d-flex flex-column justify-content-center align-items-center text-secondary font-monospace">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="currentColor" class="mb-3 opacity-50" viewBox="0 0 16 16"><path d="M11 6.5a.5.5 0 0 1 .5-.5h1.5a.5.5 0 0 1 0 1H11.5a.5.5 0 0 1-.5-.5zm-.5 1.5a.5.5 0 0 0 0 1h1.5a.5.5 0 0 0 0-1H10.5zm.5-3.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5z"/><path d="M3.5 1a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1h-9zM3 2.5a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 .5.5v12a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V2.5z"/><path d="M6.5 5.5a.5.5 0 0 0-1 0v4.793L4.354 9.146a.5.5 0 1 0-.708.708l2 2a.5.5 0 0 0 .708 0l2-2a.5.5 0 0 0-.708-.708L6.5 10.293V5.5z"/></svg>
-                    <p>Selecciona una playlist de la izquierda para ver sus canciones.</p>
-                </div>
+                <template x-if="!playlistActual">
+                    <div class="h-100 d-flex flex-column justify-content-center align-items-center text-secondary font-monospace">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" fill="currentColor" class="mb-3 opacity-50" viewBox="0 0 16 16"><path d="M11 6.5a.5.5 0 0 1 .5-.5h1.5a.5.5 0 0 1 0 1H11.5a.5.5 0 0 1-.5-.5zm-.5 1.5a.5.5 0 0 0 0 1h1.5a.5.5 0 0 0 0-1H10.5zm.5-3.5a.5.5 0 0 1 .5-.5h2a.5.5 0 0 1 0 1h-2a.5.5 0 0 1-.5-.5z"/><path d="M3.5 1a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1h-9zM3 2.5a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 .5.5v12a.5.5 0 0 1-.5.5h-9a.5.5 0 0 1-.5-.5V2.5z"/><path d="M6.5 5.5a.5.5 0 0 0-1 0v4.793L4.354 9.146a.5.5 0 1 0-.708.708l2 2a.5.5 0 0 0 .708 0l2-2a.5.5 0 0 0-.708-.708L6.5 10.293V5.5z"/></svg>
+                        <p>Selecciona una playlist de la izquierda para ver sus canciones.</p>
+                    </div>
+                </template>
 
                 <div x-show="playlistActual" x-cloak>
-                    <div class="d-flex justify-content-between align-items-end mb-4 border-bottom border-secondary pb-3">
-                        <div>
-                            <span class="quantum-badge mb-2">PLAYLIST ACTIVA</span>
-                            <h1 class="display-5 fw-bolder text-white mb-0" x-text="playlistActual?.nombre"></h1>
-                            <p class="text-secondary font-monospace mt-2 mb-0" x-text="`${playlistActual?.canciones?.length || 0} canciones en total`"></p>
+                    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end gap-3 mb-4 border-bottom border-secondary pb-4">
+                        <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-3">
+                            <img :src="playlistActual?.imagen || '../img/LogoHourtz.png'"
+                                 alt="Portada de playlist"
+                                 class="playlist-cover-hero">
+                            <div>
+                                <span class="quantum-badge mb-2">PLAYLIST ACTIVA</span>
+                                <h1 class="display-5 fw-bolder text-white mb-1" x-text="playlistActual?.nombre"></h1>
+                                <p class="text-light opacity-75 mb-2"
+                                   style="max-width: 600px;"
+                                   x-text="playlistActual?.descripcion || 'Sin descripción aún.'"></p>
+                                <p class="text-secondary font-monospace mb-0 small" x-text="`${playlistActual?.canciones?.length || 0} canciones en total`"></p>
+                            </div>
                         </div>
-                        <button class="quantum-btn" @click="reproducirPlaylistCompleta()">▶ REPRODUCIR TODO</button>
+                        <div class="d-flex flex-wrap gap-2 flex-shrink-0">
+                            <button type="button" class="btn btn-outline-info font-monospace fw-bold" @click="abrirModalEditar()">EDITAR PLAYLIST</button>
+                            <button type="button" class="quantum-btn" @click="reproducirPlaylistCompleta()">▶ REPRODUCIR TODO</button>
+                        </div>
                     </div>
 
                     <div class="d-flex flex-column">
@@ -197,6 +231,74 @@
         </div>
     </div>
 
+    <!-- MODAL EDITAR PLAYLIST -->
+    <div class="modal fade" id="modalEditarPlaylist" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content quantum-card p-4" style="background: #0a0a0f; border: 1px solid var(--cyan);">
+                <div class="modal-header border-0 pb-2">
+                    <h5 class="modal-title text-cyan font-monospace">EDITAR PLAYLIST</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- Vista previa y carga de portada -->
+                    <div class="text-center mb-3">
+                        <img :src="formPlaylist.imagen || '../img/LogoHourtz.png'"
+                             alt="Vista previa de portada"
+                             class="rounded mb-2 mx-auto d-block"
+                             style="width: 120px; height: 120px; object-fit: cover; border: 2px solid var(--cyan);">
+                        <div class="d-flex justify-content-center gap-2 mt-2">
+                            <label for="inputPortadaPlaylist" class="btn btn-sm btn-outline-info font-monospace mb-0">
+                                SUBIR IMAGEN
+                            </label>
+                            <button type="button"
+                                    class="btn btn-sm btn-outline-secondary font-monospace"
+                                    x-show="formPlaylist.imagen"
+                                    @click="quitarImagenPlaylist()">
+                                QUITAR
+                            </button>
+                        </div>
+                        <input type="file"
+                               id="inputPortadaPlaylist"
+                               class="d-none"
+                               accept="image/*"
+                               @change="procesarImagenPlaylist($event)">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-secondary font-monospace small">URL DE PORTADA (OPCIONAL)</label>
+                        <input type="text"
+                               class="form-control quantum-input"
+                               placeholder="https://... o sube una imagen arriba"
+                               x-model="formPlaylist.imagen">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label text-secondary font-monospace small">NOMBRE DE LA PLAYLIST</label>
+                        <input type="text"
+                               class="form-control quantum-input"
+                               placeholder="Nombre de la playlist"
+                               x-model="formPlaylist.nombre">
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label text-secondary font-monospace small">DESCRIPCIÓN</label>
+                        <textarea class="form-control quantum-input"
+                                  rows="3"
+                                  placeholder="Describe el estilo, ambiente o propósito de esta playlist..."
+                                  x-model="formPlaylist.descripcion"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-2">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">CANCELAR</button>
+                    <button type="button" class="quantum-btn" :disabled="guardandoPlaylist" @click="guardarEdicionPlaylist()">
+                        <span x-show="!guardandoPlaylist">GUARDAR CAMBIOS</span>
+                        <span x-show="guardandoPlaylist" x-cloak>GUARDANDO...</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- MINI REPRODUCTOR -->
     <div class="quantum-mini-player" :class="{ 'show': reproduciendo }" style="z-index: 1040; position: fixed; bottom: 20px; right: 20px;">
         <img :src="cancionActual ? cancionActual.imagen : '../img/LogoHourtz.png'" class="mini-cover">
@@ -222,6 +324,13 @@
                 cancionActual: null,
                 reproduciendo: false,
 
+                guardandoPlaylist: false,
+                formPlaylist: {
+                    nombre: '',
+                    descripcion: '',
+                    imagen: ''
+                },
+
                 get cancionesParaAgregar() {
                     if (!this.busquedaAgregar.trim()) return [];
                     const t = this.busquedaAgregar.toLowerCase();
@@ -245,7 +354,12 @@
 
                         if (usuario) {
                             this.usuario = usuario;
-                            this.playlists = usuario.playlists || [];
+                            this.playlists = (usuario.playlists || []).map(pl => ({
+                                ...pl,
+                                descripcion: pl.descripcion || '',
+                                imagen: pl.imagen || '',
+                                canciones: Array.isArray(pl.canciones) ? pl.canciones : []
+                            }));
                             if (this.playlists.length > 0) this.seleccionarPlaylist(this.playlists[0]);
                         }
                     } catch (e) { 
@@ -265,17 +379,110 @@
 
                 async guardarEnBackend() {
                     if (typeof guardarPlaylistsUsuario === 'function') {
-                        await guardarPlaylistsUsuario(this.playlists);
+                        return await guardarPlaylistsUsuario(this.playlists);
                     }
+                    return { ok: true };
                 },
 
                 async crearPlaylist() {
                     const nombre = prompt("Nombre de la nueva playlist:");
                     if (!nombre || !nombre.trim()) return;
-                    const nueva = { id: Date.now().toString(), nombre: nombre.trim(), canciones: [] };
+                    const nueva = {
+                        id: Date.now().toString(),
+                        nombre: nombre.trim(),
+                        descripcion: '',
+                        imagen: '',
+                        canciones: []
+                    };
                     this.playlists.push(nueva);
                     await this.guardarEnBackend();
                     this.seleccionarPlaylist(nueva);
+                },
+
+                abrirModalEditar() {
+                    if (!this.playlistActual) return;
+                    this.formPlaylist = {
+                        nombre: this.playlistActual.nombre || '',
+                        descripcion: this.playlistActual.descripcion || '',
+                        imagen: this.playlistActual.imagen || ''
+                    };
+                    const inputFile = document.getElementById('inputPortadaPlaylist');
+                    if (inputFile) inputFile.value = '';
+                    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalEditarPlaylist')).show();
+                },
+
+                procesarImagenPlaylist(event) {
+                    const file = event.target.files?.[0];
+                    if (!file) return;
+
+                    if (!file.type.startsWith('image/')) {
+                        alert('Selecciona un archivo de imagen válido.');
+                        return;
+                    }
+
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        const img = new Image();
+                        img.onload = () => {
+                            const maxDim = 400;
+                            let width = img.width;
+                            let height = img.height;
+
+                            if (width > maxDim || height > maxDim) {
+                                if (width > height) {
+                                    height = Math.round((height * maxDim) / width);
+                                    width = maxDim;
+                                } else {
+                                    width = Math.round((width * maxDim) / height);
+                                    height = maxDim;
+                                }
+                            }
+
+                            const canvas = document.createElement('canvas');
+                            canvas.width = width;
+                            canvas.height = height;
+                            const ctx = canvas.getContext('2d');
+                            ctx.drawImage(img, 0, 0, width, height);
+                            this.formPlaylist.imagen = canvas.toDataURL('image/jpeg', 0.82);
+                        };
+                        img.src = e.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                },
+
+                quitarImagenPlaylist() {
+                    this.formPlaylist.imagen = '';
+                    const inputFile = document.getElementById('inputPortadaPlaylist');
+                    if (inputFile) inputFile.value = '';
+                },
+
+                async guardarEdicionPlaylist() {
+                    if (!this.playlistActual) return;
+                    const nombreLimpio = (this.formPlaylist.nombre || '').trim();
+                    if (!nombreLimpio) {
+                        alert('El nombre de la playlist no puede estar vacío.');
+                        return;
+                    }
+
+                    this.guardandoPlaylist = true;
+                    try {
+                        this.playlistActual.nombre = nombreLimpio;
+                        this.playlistActual.descripcion = (this.formPlaylist.descripcion || '').trim();
+                        this.playlistActual.imagen = (this.formPlaylist.imagen || '').trim();
+
+                        const res = await this.guardarEnBackend();
+                        if (res && res.ok === false) {
+                            alert(res.mensaje || 'No se pudieron guardar los cambios de la playlist.');
+                            return;
+                        }
+
+                        bootstrap.Modal.getInstance(document.getElementById('modalEditarPlaylist'))?.hide();
+                    } catch (e) {
+                        console.error(e);
+                        alert('Error de red al actualizar la playlist.');
+                    } finally {
+                        this.guardandoPlaylist = false;
+                    }
                 },
 
                 async eliminarPlaylist(id) {

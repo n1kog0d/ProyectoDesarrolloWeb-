@@ -488,11 +488,14 @@
                     <button class="btn-action" @click="siguiente()"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16"><path d="M15.5 3.5A.5.5 0 0 0 15 4v8a.5.5 0 0 0 1 0V4a.5.5 0 0 0-.5-.5zm-15 0A.5.5 0 0 0 0 4v8a.5.5 0 0 0 1 0V4a.5.5 0 0 0-.5-.5zm7.5 0a.5.5 0 0 0-.5.5v8a.5.5 0 0 0 .5.5 4.5 4.5 0 0 0 4.5-4.5V4.5a.5.5 0 0 0-.5-.5h-4z"/></svg></button>
                 </div>
                 <div class="d-flex align-items-center gap-2 mb-4 px-2">
-                    <button class="btn-action text-white" @click="volumen = volumen > 0 ? 0 : 50; cambiarVolumen()">
-                        <svg x-show="volumen > 0" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16"><path d="M11.536 14.01A8.47 8.47 0 0 0 14.026 8a8.47 8.47 0 0 0-2.49-6.01l-.708.707A7.48 7.48 0 0 1 13.025 8c0 2.071-.84 3.946-2.197 5.303l.708.707z"/><path d="M10.121 12.596A6.48 6.48 0 0 0 12.025 8a6.48 6.48 0 0 0-1.904-4.596l-.707.707A5.48 5.48 0 0 1 11.025 8a5.48 5.48 0 0 1-1.61 3.89l.706.706z"/><path d="M8.707 11.182A4.49 4.49 0 0 0 10.025 8a4.49 4.49 0 0 0-1.318-3.182L8 5.525A3.5 3.5 0 0 1 9.025 8 3.5 3.5 0 0 1 8 10.475l.707.707zM6.717 3.55A.5.5 0 0 1 7 4v8a.5.5 0 0 1-.812.39L3.825 10.5H1.5A.5.5 0 0 1 1 10V6a.5.5 0 0 1 .5-.5h2.325l2.363-1.89a.5.5 0 0 1 .529-.06z"/></svg>
-                        <svg x-show="volumen === 0" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16"><path d="M6.717 3.55A.5.5 0 0 1 7 4v8a.5.5 0 0 1-.812.39L3.825 10.5H1.5A.5.5 0 0 1 1 10V6a.5.5 0 0 1 .5-.5h2.325l2.363-1.89a.5.5 0 0 1 .529-.06zM10.146 4.146a.5.5 0 0 1 .708 0L12 5.293l1.146-1.147a.5.5 0 0 1 .708.708L12.707 6l1.147 1.146a.5.5 0 0 1-.708.708L12 6.707l-1.146 1.147a.5.5 0 0 1-.708-.708L11.293 6l-1.147-1.146a.5.5 0 0 1 0-.708z"/></svg>
+                    <button type="button"
+                            class="btn-action text-white d-inline-flex align-items-center justify-content-center flex-shrink-0"
+                            style="width: 28px; height: 28px;"
+                            @click="if (Number(volumen) > 0) { volumenPrevio = Number(volumen); volumen = 0; } else { volumen = volumenPrevio || 50; } cambiarVolumen()">
+                        <svg x-show="Number(volumen) > 0" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16"><path d="M11.536 14.01A8.47 8.47 0 0 0 14.026 8a8.47 8.47 0 0 0-2.49-6.01l-.708.707A7.48 7.48 0 0 1 13.025 8c0 2.071-.84 3.946-2.197 5.303l.708.707z"/><path d="M10.121 12.596A6.48 6.48 0 0 0 12.025 8a6.48 6.48 0 0 0-1.904-4.596l-.707.707A5.48 5.48 0 0 1 11.025 8a5.48 5.48 0 0 1-1.61 3.89l.706.706z"/><path d="M8.707 11.182A4.49 4.49 0 0 0 10.025 8a4.49 4.49 0 0 0-1.318-3.182L8 5.525A3.5 3.5 0 0 1 9.025 8 3.5 3.5 0 0 1 8 10.475l.707.707zM6.717 3.55A.5.5 0 0 1 7 4v8a.5.5 0 0 1-.812.39L3.825 10.5H1.5A.5.5 0 0 1 1 10V6a.5.5 0 0 1 .5-.5h2.325l2.363-1.89a.5.5 0 0 1 .529-.06z"/></svg>
+                        <svg x-show="Number(volumen) <= 0" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16"><path d="M6.717 3.55A.5.5 0 0 1 7 4v8a.5.5 0 0 1-.812.39L3.825 10.5H1.5A.5.5 0 0 1 1 10V6a.5.5 0 0 1 .5-.5h2.325l2.363-1.89a.5.5 0 0 1 .529-.06zM10.146 4.146a.5.5 0 0 1 .708 0L12 5.293l1.146-1.147a.5.5 0 0 1 .708.708L12.707 6l1.147 1.146a.5.5 0 0 1-.708.708L12 6.707l-1.146 1.147a.5.5 0 0 1-.708-.708L11.293 6l-1.147-1.146a.5.5 0 0 1 0-.708z"/></svg>
                     </button>
-                    <input type="range" class="pro-range" min="0" max="100" x-model="volumen" @input="cambiarVolumen()" :style="`--progress: ${volumen}%`">
+                    <input type="range" class="pro-range" min="0" max="100" x-model.number="volumen" @input="cambiarVolumen()" :style="`--progress: ${Number(volumen)}%`">
                 </div>
                 <div class="queue-section mt-2">
                     <div class="queue-header d-flex justify-content-between text-secondary font-monospace mb-2" style="font-size: 0.8rem;"><span>COLA DE REPRODUCCIÓN</span><span x-text="`${cola.length} PISTAS`"></span></div>
@@ -815,7 +818,7 @@
                 siguiente() { if (!this.isTimeStopped && this.cola.length) this.seleccionarDeCola((this.indiceActual + 1) % this.cola.length, false); },
                 anterior() { if (!this.isTimeStopped && this.cola.length) this.seleccionarDeCola((this.indiceActual - 1 + this.cola.length) % this.cola.length, false); },
                 cambiarTiempo(val) { if (!this.isTimeStopped && this.duracion) this.audio.currentTime = (val / 100) * this.duracion; },
-                cambiarVolumen() { if (this.audio) this.audio.volume = this.volumen / 100; },
+                cambiarVolumen() { if (this.audio) this.audio.volume = Number(this.volumen) / 100; },
                 
                 quitarDeCola(idx) {
                     if (idx === this.indiceActual) {
