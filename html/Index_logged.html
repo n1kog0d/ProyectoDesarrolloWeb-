@@ -764,7 +764,7 @@
                         if (!this.reproduciendo || this.isTimeStopped) return;
                         this.animationFrameId = requestAnimationFrame(draw);
                         this.analyser.getByteFrequencyData(this.dataArray);
-                        ctx.clearRect(0, 0, size, size);
+                        ctx.clearRect(1, 0, size, size);
 
                         const numBars = this.dataArray.length;
                         for (let i = 0; i < numBars; i++) {
