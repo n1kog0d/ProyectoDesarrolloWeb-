@@ -261,8 +261,8 @@
     <div class="quantum-mini-player" :class="{ 'show': cancionActual }" @click="abrirOffcanvas()" style="z-index: 1040;">
         <img :src="cancionActual ? cancionActual.imagen : '../img/LogoHourtz.png'" class="mini-cover">
         <div class="mini-info">
-            <div class="mini-title" x-text="cancionActual ? cancionActual.titulo : 'SYS.AUDIO'"></div>
-            <div class="mini-artist" x-text="cancionActual ? cancionActual.artista : 'STANDBY'"></div>
+            <div class="mini-title" x-text="cancionActual ? (cancionActual.titulo || cancionActual.nombre) : 'SYS.AUDIO'"></div>
+            <div class="mini-artist" x-text="cancionActual ? (cancionActual.artista || cancionActual.descripcion || 'STANDBY') : 'STANDBY'"></div>
         </div>
         <div class="mini-controls">
             <button class="btn-mini" @click.stop="togglePlay()">
@@ -283,8 +283,8 @@
                 <img :src="cancionActual ? cancionActual.imagen : '../img/LogoHourtz.png'" class="offcanvas-cover" :class="{ 'playing': reproduciendo }">
             </div>
             <div class="player-controls-pro">
-                <h5 class="fw-bold mb-1 text-center text-truncate" x-text="cancionActual ? cancionActual.titulo : 'Selecciona una pista'"></h5>
-                <p class="text-secondary text-center font-monospace small mb-4" x-text="cancionActual ? cancionActual.artista : '—'"></p>
+                <h5 class="fw-bold mb-1 text-center text-truncate" x-text="cancionActual ? (cancionActual.titulo || cancionActual.nombre) : 'Selecciona una pista'"></h5>
+                <p class="text-secondary text-center font-monospace small mb-4" x-text="cancionActual ? (cancionActual.artista || cancionActual.descripcion || '—') : '—'"></p>
                 <div class="progress-container">
                     <input type="range" class="pro-range" min="0" max="100" :value="progreso" @input="cambiarTiempo($event.target.value)" :style="`--progress: ${progreso}%`">
                     <div class="time-labels"><span x-text="formatearTiempo(tiempoActual)"></span><span x-text="formatearTiempo(duracion)"></span></div>
@@ -310,7 +310,7 @@
                         <template x-for="(c, idx) in cola" :key="`${c.id}-${idx}`">
                             <div class="queue-item d-flex align-items-center gap-2 mb-2 p-1" :class="{ 'bg-secondary bg-opacity-25': indiceActual === idx }" @click="seleccionarDeCola(idx, false)" style="cursor:pointer; border-bottom: 1px solid #222;">
                                 <img :src="c.imagen" class="rounded" style="width: 35px; height: 35px; object-fit:cover;">
-                                <div class="flex-grow-1 overflow-hidden"><div class="text-white text-truncate" style="font-size: 0.85rem;" x-text="c.titulo"></div><div class="text-secondary text-truncate" style="font-size: 0.7rem;" x-text="c.artista"></div></div>
+                                <div class="flex-grow-1 overflow-hidden"><div class="text-white text-truncate" style="font-size: 0.85rem;" x-text="c.titulo || c.nombre"></div><div class="text-secondary text-truncate" style="font-size: 0.7rem;" x-text="c.artista || c.descripcion"></div></div>
                                 <button class="btn btn-sm text-danger" @click.stop="quitarDeCola(idx)">✕</button>
                             </div>
                         </template>
@@ -465,6 +465,16 @@
                     return 0;
                 },
 
+                normalizarPistaAudius(track) {
+                    if (!track) return null;
+                    const audioUrl = track.audio || (track.id ? `https://api.audius.co/v1/tracks/${track.id}/stream?app_name=Hourtz` : '');
+                    if (!audioUrl) return null;
+                    return {
+                        ...track,
+                        audio: audioUrl
+                    };
+                },
+
                 async init() {
                     try {
                         const token = sessionStorage.getItem('token');
@@ -495,8 +505,41 @@
                         this.progreso = this.duracion ? (this.tiempoActual / this.duracion) * 100 : 0;
                     });
                     this.audio.addEventListener('ended', () => this.siguiente());
-                    this.audio.addEventListener('play', () => this.reproduciendo = true);
+                    this.audio.addEventListener('play', () => {
+                        this.reproduciendo = true;
+                        this.renderVisualizer();
+                    });
                     this.audio.addEventListener('pause', () => this.reproduciendo = false);
+                    this.audio.addEventListener('error', async () => {
+                        const actual = this.cancionActual;
+                        if (!actual) return;
+
+                        if (Array.isArray(actual.mirrors) && actual.mirrors.length > 0) {
+                            this.audio.src = actual.mirrors.shift();
+                            this.audio.load();
+                            this.audio.play().catch(() => {});
+                            return;
+                        }
+
+                        if (!actual._buscoNodo && actual.id && String(actual.audio).startsWith('http')) {
+                            actual._buscoNodo = true;
+                            try {
+                                const res = await fetch(`https://api.audius.co/v1/tracks/${actual.id}?app_name=Hourtz`);
+                                if (res.ok) {
+                                    const { data } = await res.json();
+                                    const nodos = [data?.stream?.url, ...(data?.stream?.mirrors || [])].filter(u => u && u !== this.audio.src);
+                                    if (nodos.length > 0) {
+                                        actual.mirrors = nodos.slice(1);
+                                        this.audio.src = nodos[0];
+                                        this.audio.load();
+                                        this.audio.play().catch(() => {});
+                                    }
+                                }
+                            } catch (e) {
+                                console.error('No se pudo recuperar nodo alternativo:', e);
+                            }
+                        }
+                    });
 
                     const offcanvasEl = document.getElementById('reproductorLateral');
                     if (offcanvasEl) {
@@ -507,21 +550,10 @@
                     await setupPlayerPersistence(this);
                 },
 
-                initAudioContext() {
-                    if (!this.audioContext) {
-                        this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
-                        this.analyser = this.audioContext.createAnalyser();
-                        this.analyser.fftSize = 256;
-                        this.dataArray = new Uint8Array(this.analyser.frequencyBinCount);
-                        this.sourceNode = this.audioContext.createMediaElementSource(this.audio);
-                        this.sourceNode.connect(this.analyser);
-                        this.analyser.connect(this.audioContext.destination);
-                    }
-                },
-
                 renderVisualizer() {
                     const canvas = document.getElementById('audioVisualizer');
                     if (!canvas) return; 
+                    cancelAnimationFrame(this.animationFrameId);
                     const ctx = canvas.getContext('2d');
                     const size = Math.min(canvas.offsetWidth, canvas.offsetHeight);
                     canvas.width = size;
@@ -533,20 +565,17 @@
                     const draw = () => {
                         if (!this.reproduciendo || this.isTimeStopped) return;
                         this.animationFrameId = requestAnimationFrame(draw);
-                        this.analyser.getByteFrequencyData(this.dataArray);
                         ctx.clearRect(0, 0, size, size);
 
-                        const numBars = this.dataArray.length;
-                        const halfBars = numBars / 2; 
-                        const activeBars = Math.floor(numBars * 0.65);
+                        const numBars = 64;
+                        const t = this.audio ? this.audio.currentTime * 6 : 0;
                         for (let i = 0; i < numBars; i++) {
-                            const dataIndex = i < halfBars ? i : (numBars - 1 - i);
                             const angle = (i / numBars) * Math.PI * 2 - Math.PI / 2;
-                            const value = this.dataArray[dataIndex] / 255;
-                            const r = baseRadius + (value * 10);
+                            const value = Math.abs(Math.sin(t + i * 0.35) * Math.cos(t * 0.7 - i * 0.2));
+                            const r = baseRadius + (value * 14);
                             const x = centerX + Math.cos(angle) * r;
                             const y = centerY + Math.sin(angle) * r;
-                            ctx.fillStyle = `rgba(0, 240, 255, ${Math.max(0.2, value)})`;
+                            ctx.fillStyle = `rgba(0, 240, 255, ${Math.max(0.25, value)})`;
                             ctx.beginPath();
                             ctx.arc(x, y, 2 + (value * 4), 0, Math.PI * 2);
                             ctx.fill();
@@ -571,7 +600,9 @@
                 },
 
                 reproducirPlaylist(p) {
-                    const canciones = (p.canciones || []).filter(c => c.audio);
+                    const canciones = (p.canciones || [])
+                        .map(c => this.normalizarPistaAudius(c))
+                        .filter(Boolean);
                     if (!canciones.length) return alert('Esta playlist no tiene canciones reproducibles.');
                     this.cola = canciones;
                     this.playlistAbiertaId = p.id || p._id || p.nombre;
@@ -579,30 +610,39 @@
                 },
 
                 reproducirCancion(c, p) {
-                    if (!c.audio) return alert('Esta canción no tiene audio disponible.');
-                    if (this.cancionActual?.id === c.id) { this.togglePlay(); return; }
-                    const origen = (p?.canciones || []).filter(x => x.audio);
+                    const pista = this.normalizarPistaAudius(c);
+                    if (!pista) return alert('Esta canción no tiene audio disponible.');
+                    if (this.cancionActual?.id === pista.id) { this.togglePlay(); return; }
+                    const origen = (p?.canciones || [])
+                        .map(x => this.normalizarPistaAudius(x))
+                        .filter(Boolean);
                     if (origen.length) {
-                        const idx = origen.findIndex(x => x.id === c.id);
+                        const idx = origen.findIndex(x => x.id === pista.id);
                         if (idx >= 0) { this.cola = origen; this.seleccionarDeCola(idx, false); return; }
                     }
-                    this.cola = [c];
+                    this.cola = [pista];
                     this.seleccionarDeCola(0, false);
                 },
 
                 seleccionarDeCola(idx, abrir = false) {
                     if (idx < 0 || idx >= this.cola.length) return;
-                    this.initAudioContext();
                     if (this.indiceActual === idx && this.audio.src) { this.togglePlay(); return; }
                     this.indiceActual = idx;
-                    this.audio.src = this.cola[idx].audio;
+                    let srcAudio = this.cola[idx].audio || '';
+                    if (!srcAudio && this.cola[idx].id) {
+                        srcAudio = `https://api.audius.co/v1/tracks/${this.cola[idx].id}/stream?app_name=Hourtz`;
+                    }
+                    if (srcAudio.includes('discoveryprovider.audius.co')) {
+                        srcAudio = srcAudio.replace('discoveryprovider.audius.co', 'api.audius.co');
+                    }
+                    this.audio.pause();
+                    this.audio.src = srcAudio;
+                    this.audio.load();
                     this.audio.play().catch(e => console.error('Error al reproducir:', e));
                     this.renderVisualizer();
                     if (abrir) this.abrirOffcanvas();
                 },
 
-                
-                                
                 togglePlay() {
                     if (this.indiceActual === -1 && this.cola.length > 0) { this.seleccionarDeCola(0, false); return; }
                     if (!this.audio) return;

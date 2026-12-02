@@ -60,10 +60,10 @@
 
             <div class="collapse navbar-collapse" id="navbarNav">
                 <form class="d-flex mt-3 mt-lg-0 ms-lg-3 position-relative w-100" style="max-width: 340px;" @submit.prevent @click.outside="buscadorActivo = false">
-                    <input class="form-control me-2 quantum-input" type="search" placeholder="> Ir a página, protocolo o usuario..."
+                    <input class="form-control me-2 quantum-input" type="search" placeholder="> Ir a página, protocolo, canción o usuario..."
                            x-model="busquedaNav" @focus="buscadorActivo = true"
-                           @input.debounce.350ms="buscadorActivo = true; buscarUsuarios(busquedaNav)"
-                           @keydown.escape="busquedaNav = ''; usuariosEncontrados = []; buscadorActivo = false">
+                           @input.debounce.350ms="buscadorActivo = true; buscarUsuarios(busquedaNav); buscarCancionesAudius(busquedaNav)"
+                           @keydown.escape="busquedaNav = ''; usuariosEncontrados = []; resultadosAudius = []; buscadorActivo = false">
 
                     <div class="list-group position-absolute w-100 shadow"
                          style="top: 100%; left: 0; z-index: 1050; background: #08080a; border: 1px solid var(--cyan); max-height: 400px; overflow-y: auto;"
@@ -82,7 +82,19 @@
                             <div class="list-group-item bg-transparent text-light border-bottom border-secondary d-flex align-items-center gap-2">
                                 <img :src="g.imagen" class="rounded" style="width: 30px; height: 30px; object-fit: cover;">
                                 <div class="flex-grow-1 overflow-hidden"><div class="fw-bold small text-cyan text-truncate" x-text="g.nombre"></div></div>
-                                <button type="button" class="btn btn-sm btn-outline-info py-0" @click="reproducir(g); busquedaNav = ''; buscadorActivo = false">▶</button>
+                                <button type="button" class="btn btn-sm btn-outline-info py-0" @click="reproducir(g); busquedaNav = ''; resultadosAudius = []; buscadorActivo = false">▶</button>
+                            </div>
+                        </template>
+
+                        <div class="px-2 py-1 bg-dark text-secondary font-monospace border-top border-secondary" style="font-size: 0.7rem;" x-show="resultadosAudius.length > 0">CANCIONES</div>
+                        <template x-for="c in resultadosAudius" :key="c.id">
+                            <div class="list-group-item bg-transparent text-light border-bottom border-secondary d-flex align-items-center gap-2">
+                                <img :src="c.imagen" class="rounded" style="width: 30px; height: 30px; object-fit: cover;">
+                                <div class="flex-grow-1 overflow-hidden">
+                                    <div class="fw-bold small text-cyan text-truncate" x-text="c.titulo"></div>
+                                    <div class="text-secondary text-truncate" style="font-size: 0.65rem;" x-text="c.artista"></div>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-info py-0" @click="reproducir(c); busquedaNav = ''; resultadosAudius = []; buscadorActivo = false">▶</button>
                             </div>
                         </template>
 
@@ -100,7 +112,7 @@
                             </div>
                         </template>
 
-                        <div class="p-2 text-center text-secondary small" x-show="paginasFiltradas.length === 0 && resultadosNav.length === 0 && usuariosEncontrados.length === 0">Sin resultados...</div>
+                        <div class="p-2 text-center text-secondary small" x-show="paginasFiltradas.length === 0 && resultadosNav.length === 0 && resultadosAudius.length === 0 && usuariosEncontrados.length === 0">Sin resultados...</div>
                     </div>
                 </form>
 
@@ -131,7 +143,7 @@
             <div class="w-100 mt-4 mt-lg-0 font-monospace" style="max-width: 350px;">
                 <label class="text-secondary mb-1" style="font-size: 0.7rem;">> INPUT_QUERY:</label>
                 <div class="position-relative">
-                    <input type="text" class="form-control bg-transparent text-cyan border-0 border-bottom border-secondary rounded-0 px-0 shadow-none ps-3" placeholder="Escribe para buscar..." x-model.debounce.200ms="busqueda" style="font-size: 1rem;">
+                    <input type="text" class="form-control bg-transparent text-cyan border-0 border-bottom border-secondary rounded-0 px-0 shadow-none ps-3" placeholder="Escribe para buscar..." x-model.debounce.200ms="busqueda" @input.debounce.350ms="buscarCatalogoAudius(busqueda)" style="font-size: 1rem;">
                     <span class="position-absolute text-secondary" style="top: 0px; left: 0;">$</span>
                 </div>
             </div>
@@ -166,6 +178,35 @@
                     </div>
                 </div>
             </template>
+        </div>
+
+        <div class="mt-5" x-show="busqueda.trim().length >= 2 && cancionesAudiusCatalogo.length > 0" x-cloak>
+            <h4 class="fw-bold font-monospace text-cyan mb-4 fs-6">// RESULTADOS DE CANCIONES (API)</h4>
+            <div class="row g-4">
+                <template x-for="(track, index) in cancionesAudiusCatalogo" :key="track.id">
+                    <div class="col-12 col-md-6 col-lg-4">
+                        <div class="cyber-card" :class="{ 'is-playing': estaSonando(track) }" @mousemove="handleTilt($event, $el)" @mouseleave="resetTilt($el)">
+                            <div class="cyber-card-border"></div>
+                            <div class="cyber-card-content" style="position: relative; z-index: 2; height: 100%; transform: translateZ(30px);">
+                                <div class="cyber-img-container" style="position: relative; width: 100%; aspect-ratio: 1 / 1; overflow: hidden; background: #000; border-bottom: 1px solid rgba(255,255,255,0.1);">
+                                    <img :src="track.imagen" :alt="track.titulo" loading="lazy">
+                                    <div class="scanlines" style="position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,0) 50%, rgba(0,0,0,0.2) 50%, rgba(0,0,0,0.2)); background-size: 100% 4px; z-index: 2; pointer-events: none; opacity: 0.6;"></div>
+                                    <div class="vignette" style="position: absolute; inset: 0; box-shadow: inset 0 0 50px rgba(0,0,0,0.8); z-index: 3; pointer-events: none;"></div>
+                                    <div class="tech-label" style="position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.6); color: var(--cyan); font-family: monospace; font-size: 0.7rem; padding: 2px 6px; border: 1px solid var(--cyan); z-index: 4; letter-spacing: 1px; pointer-events: none;">TRACK_<span x-text="String(index + 1).padStart(3, '0')"></span></div>
+                                    <button class="cyber-play-btn" @click="reproducir(track)">
+                                        <svg x-show="!estaSonando(track)" xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393z"/></svg>
+                                        <div x-show="estaSonando(track)" class="equalizer"><span></span><span></span><span></span><span></span></div>
+                                    </button>
+                                </div>
+                                <div class="cyber-info p-3" style="background: linear-gradient(to top, #11181d 80%, transparent); flex-grow: 1;">
+                                    <h3 class="cyber-title text-truncate" style="color: #fff; font-size: 1.3rem; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.2rem;" x-text="track.titulo"></h3>
+                                    <p class="cyber-desc mb-0 text-truncate" style="color: #6c757d; font-size: 0.85rem; font-family: monospace;" x-text="track.artista"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </template>
+            </div>
         </div>
     </section>
 
@@ -241,6 +282,7 @@
             return {
                 generos: [], busqueda: '', cargando: true, error: null,
                 busquedaNav: '', buscadorActivo: false, usuariosEncontrados: [],
+                resultadosAudius: [], cancionesAudiusCatalogo: [],
 
                 cola: [], audio: null, indiceActual: -1, reproduciendo: false,
                 tiempoActual: 0, duracion: 0, progreso: 0,
@@ -280,6 +322,25 @@
                     return (this.indiceActual >= 0 && this.indiceActual < this.cola.length) ? this.cola[this.indiceActual] : null;
                 },
 
+                mapearAudius(tracks) {
+                    return (tracks || [])
+                        .filter(track => track.is_streamable !== false && track.access?.stream !== false)
+                        .map(track => {
+                            const streamDirecto = track.stream?.url || '';
+                            const mirrors = Array.isArray(track.stream?.mirrors) ? track.stream.mirrors : [];
+                            const fallbackApi = `https://api.audius.co/v1/tracks/${track.id}/stream?app_name=Hourtz`;
+                            return {
+                                id: String(track.id),
+                                titulo: track.title || 'Sin título',
+                                artista: track.user?.name || 'Artista',
+                                genero: track.genre || 'Música',
+                                imagen: track.artwork?.['480x480'] || track.artwork?.['150x150'] || '../img/LogoHourtz.png',
+                                audio: streamDirecto || fallbackApi,
+                                mirrors: [...mirrors, fallbackApi].filter((u, i, arr) => u && u !== streamDirecto && arr.indexOf(u) === i)
+                            };
+                        });
+                },
+
                 async init() {
                     this.initSpaceCanvas();
                     try {
@@ -297,8 +358,41 @@
                         this.progreso = this.duracion ? (this.tiempoActual / this.duracion) * 100 : 0;
                     });
                     this.audio.addEventListener('ended', () => this.siguiente());
-                    this.audio.addEventListener('play', () => this.reproduciendo = true);
+                    this.audio.addEventListener('play', () => {
+                        this.reproduciendo = true;
+                        this.renderVisualizer();
+                    });
                     this.audio.addEventListener('pause', () => this.reproduciendo = false);
+                    this.audio.addEventListener('error', async () => {
+                        const actual = this.cancionActual;
+                        if (!actual) return;
+
+                        if (Array.isArray(actual.mirrors) && actual.mirrors.length > 0) {
+                            this.audio.src = actual.mirrors.shift();
+                            this.audio.load();
+                            this.audio.play().catch(() => {});
+                            return;
+                        }
+
+                        if (!actual._buscoNodo && actual.id && String(actual.audio).startsWith('http')) {
+                            actual._buscoNodo = true;
+                            try {
+                                const res = await fetch(`https://api.audius.co/v1/tracks/${actual.id}?app_name=Hourtz`);
+                                if (res.ok) {
+                                    const { data } = await res.json();
+                                    const nodos = [data?.stream?.url, ...(data?.stream?.mirrors || [])].filter(u => u && u !== this.audio.src);
+                                    if (nodos.length > 0) {
+                                        actual.mirrors = nodos.slice(1);
+                                        this.audio.src = nodos[0];
+                                        this.audio.load();
+                                        this.audio.play().catch(() => {});
+                                    }
+                                }
+                            } catch (e) {
+                                console.error('No se pudo recuperar nodo alternativo:', e);
+                            }
+                        }
+                    });
 
                     const oc = document.getElementById('reproductorLateral');
                     if (oc) {
@@ -309,21 +403,32 @@
                     await setupPlayerPersistence(this);
                 },
 
-                initAudioContext() {
-                    if (!this.audioContext) {
-                        this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
-                        this.analyser = this.audioContext.createAnalyser();
-                        this.analyser.fftSize = 256;
-                        this.dataArray = new Uint8Array(this.analyser.frequencyBinCount);
-                        this.sourceNode = this.audioContext.createMediaElementSource(this.audio);
-                        this.sourceNode.connect(this.analyser);
-                        this.analyser.connect(this.audioContext.destination);
-                    }
+                async buscarCancionesAudius(q) {
+                    if (q.trim().length < 2) { this.resultadosAudius = []; return; }
+                    try {
+                        const res = await fetch(`https://api.audius.co/v1/tracks/search?query=${encodeURIComponent(q.trim())}&app_name=Hourtz&limit=8`);
+                        if (res.ok) {
+                            const json = await res.json();
+                            this.resultadosAudius = this.mapearAudius(json.data);
+                        }
+                    } catch (e) { console.error(e); }
+                },
+
+                async buscarCatalogoAudius(q) {
+                    if (q.trim().length < 2) { this.cancionesAudiusCatalogo = []; return; }
+                    try {
+                        const res = await fetch(`https://api.audius.co/v1/tracks/search?query=${encodeURIComponent(q.trim())}&app_name=Hourtz&limit=12`);
+                        if (res.ok) {
+                            const json = await res.json();
+                            this.cancionesAudiusCatalogo = this.mapearAudius(json.data);
+                        }
+                    } catch (e) { console.error(e); }
                 },
 
                 renderVisualizer() {
                     const canvas = document.getElementById('audioVisualizer');
                     if (!canvas) return; 
+                    cancelAnimationFrame(this.animationFrameId);
                     const ctx = canvas.getContext('2d');
                     const size = Math.min(canvas.offsetWidth, canvas.offsetHeight);
                     canvas.width = size;
@@ -335,20 +440,17 @@
                     const draw = () => {
                         if (!this.reproduciendo || this.isTimeStopped) return;
                         this.animationFrameId = requestAnimationFrame(draw);
-                        this.analyser.getByteFrequencyData(this.dataArray);
                         ctx.clearRect(0, 0, size, size);
 
-                        const numBars = this.dataArray.length;
-                        const halfBars = numBars / 2; 
-                        const activeBars = Math.floor(numBars * 0.65);
+                        const numBars = 64;
+                        const t = this.audio ? this.audio.currentTime * 6 : 0;
                         for (let i = 0; i < numBars; i++) {
-                            const dataIndex = i < halfBars ? i : (numBars - 1 - i);
                             const angle = (i / numBars) * Math.PI * 2 - Math.PI / 2;
-                            const value = this.dataArray[dataIndex] / 255;
-                            const r = baseRadius + (value * 10);
+                            const value = Math.abs(Math.sin(t + i * 0.35) * Math.cos(t * 0.7 - i * 0.2));
+                            const r = baseRadius + (value * 14);
                             const x = centerX + Math.cos(angle) * r;
                             const y = centerY + Math.sin(angle) * r;
-                            ctx.fillStyle = `rgba(0, 240, 255, ${Math.max(0.2, value)})`;
+                            ctx.fillStyle = `rgba(0, 240, 255, ${Math.max(0.25, value)})`;
                             ctx.beginPath();
                             ctx.arc(x, y, 2 + (value * 4), 0, Math.PI * 2);
                             ctx.fill();
@@ -363,10 +465,12 @@
                 },
 
                 reproducir(genero) {
-                    if (!genero.audio) return;
+                    const audioUrl = genero.audio || (genero.id ? `https://api.audius.co/v1/tracks/${genero.id}/stream?app_name=Hourtz` : '');
+                    if (!audioUrl) return;
                     if (this.cancionActual?.id === genero.id) { this.togglePlay(); return; }
                     const track = {
                         ...genero,
+                        audio: audioUrl,
                         titulo: genero.titulo || genero.nombre,
                         artista: genero.artista || genero.descripcion
                     };
@@ -377,16 +481,23 @@
 
                 seleccionarDeCola(idx, abrir = false) {
                     if (idx < 0 || idx >= this.cola.length) return;
-                    this.initAudioContext();
                     if (this.indiceActual === idx && this.audio.src) { this.togglePlay(); return; }
                     this.indiceActual = idx;
-                    this.audio.src = this.cola[idx].audio;
+                    let srcAudio = this.cola[idx].audio || '';
+                    if (!srcAudio && this.cola[idx].id) {
+                        srcAudio = `https://api.audius.co/v1/tracks/${this.cola[idx].id}/stream?app_name=Hourtz`;
+                    }
+                    if (srcAudio.includes('discoveryprovider.audius.co')) {
+                        srcAudio = srcAudio.replace('discoveryprovider.audius.co', 'api.audius.co');
+                    }
+                    this.audio.pause();
+                    this.audio.src = srcAudio;
+                    this.audio.load();
                     this.audio.play().catch(e => console.error('Error al reproducir:', e));
                     this.renderVisualizer();
                     if (abrir) this.abrirOffcanvas();
                 },
 
-                
                 togglePlay() {
                     if (this.indiceActual === -1 && this.cola.length > 0) { this.seleccionarDeCola(0, false); return; }
                     if (!this.audio) return;
