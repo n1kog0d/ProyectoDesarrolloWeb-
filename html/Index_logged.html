@@ -18,39 +18,39 @@
     </script>
     <style>
         .udp-ad-card {
-    background: linear-gradient(160deg, #101622 0%, #090c12 100%);
-    border: 1px solid rgba(0, 240, 255, 0.25);
-    border-radius: 10px;
-    padding: 12px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-}
-.udp-ad-badge {
-    font-size: 0.65rem;
-    letter-spacing: 1px;
-    color: #9fb3c8;
-    font-family: monospace;
-}
-.udp-ad-img {
-    width: 100%;
-    height: 150px;
-    object-fit: cover;
-    border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-}
-.udp-ad-cta {
-    background: var(--cyan, #00f0ff);
-    color: #050505;
-    font-weight: 700;
-    font-size: 0.8rem;
-    border-radius: 6px;
-    text-decoration: none;
-    transition: opacity 0.2s ease, transform 0.2s ease;
-}
-.udp-ad-cta:hover {
-    color: #050505;
-    opacity: 0.9;
-    transform: translateY(-1px);
-}
+            background: linear-gradient(160deg, #101622 0%, #090c12 100%);
+            border: 1px solid rgba(0, 240, 255, 0.25);
+            border-radius: 10px;
+            padding: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+        }
+        .udp-ad-badge {
+            font-size: 0.65rem;
+            letter-spacing: 1px;
+            color: #9fb3c8;
+            font-family: monospace;
+        }
+        .udp-ad-img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .udp-ad-cta {
+            background: var(--cyan, #00f0ff);
+            color: #050505;
+            font-weight: 700;
+            font-size: 0.8rem;
+            border-radius: 6px;
+            text-decoration: none;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+        .udp-ad-cta:hover {
+            color: #050505;
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
         [x-cloak] { display: none !important; }
         *, *::before, *::after { cursor: none !important; }
         body, html { overflow-x: hidden; background-color: #050505; }
@@ -171,8 +171,8 @@
                     <input class="form-control me-2 quantum-input" type="search" placeholder="> Ir a página, canción o usuario..." 
                            x-model="busquedaNav" 
                            @focus="buscadorActivo = true"
-                           @input.debounce.350ms="buscadorActivo = true; buscarUsuarios(busquedaNav)" 
-                           @keydown.escape="busquedaNav = ''; usuariosEncontrados = []; buscadorActivo = false">
+                           @input.debounce.350ms="buscadorActivo = true; buscarUsuarios(busquedaNav); buscarCancionesAudius(busquedaNav)" 
+                           @keydown.escape="busquedaNav = ''; usuariosEncontrados = []; resultadosAudius = []; buscadorActivo = false">
                     
                     <div class="list-group position-absolute w-100 shadow" 
                          style="top: 100%; left: 0; z-index: 1050; background: #08080a; border: 1px solid var(--cyan); max-height: 400px; overflow-y: auto;" 
@@ -190,8 +190,11 @@
                         <template x-for="c in resultadosNav" :key="c.id">
                             <div class="list-group-item bg-transparent text-light border-bottom border-secondary d-flex align-items-center gap-2">
                                 <img :src="c.imagen" class="rounded" style="width: 30px; height: 30px; object-fit: cover;">
-                                <div class="flex-grow-1 overflow-hidden"><div class="fw-bold small text-cyan text-truncate" x-text="c.titulo"></div></div>
-                                <button type="button" class="btn btn-sm btn-outline-info py-0" @click="reproducirCancion(c, true); busquedaNav = ''; buscadorActivo = false">▶</button>
+                                <div class="flex-grow-1 overflow-hidden">
+                                    <div class="fw-bold small text-cyan text-truncate" x-text="c.titulo"></div>
+                                    <div class="text-secondary text-truncate" style="font-size: 0.65rem;" x-text="c.artista"></div>
+                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-info py-0" @click="reproducirCancion(c, true); busquedaNav = ''; resultadosAudius = []; buscadorActivo = false">▶</button>
                             </div>
                         </template>
 
@@ -248,22 +251,19 @@
                         <template x-for="pl in playlists" :key="pl.id">
                             <div class="quantum-card p-3" style="background: rgba(10, 10, 15, 0.7); border: 1px solid rgba(255,255,255,0.05);">
                                 <div class="d-flex align-items-center justify-content-between" style="cursor: pointer;" @click="expandirPlaylist(pl.id)">
-                                    <div class="d-flex align-items-center gap-3">
-                                        <div class="d-flex align-items-center gap-3 overflow-hidden">
-    <template x-if="pl.imagen">
-        <img :src="pl.imagen" :alt="pl.nombre" @error="pl.imagen = ''" class="rounded flex-shrink-0" style="width: 40px; height: 40px; object-fit: cover;">
-    </template>
-    <template x-if="!pl.imagen">
-        <div class="rounded d-flex align-items-center justify-content-center flex-shrink-0" :style="`width: 40px; height: 40px; background: ${colorPlaylist(pl.nombre)};`">
-            <span class="fw-bold text-dark" x-text="(pl.nombre || '?').charAt(0)"></span>
-        </div>
-    </template>
-    <div class="overflow-hidden">
-        <h6 class="fw-bold mb-0 text-white text-truncate" x-text="pl.nombre"></h6>
-        <small class="text-secondary font-monospace" x-text="`${totalCanciones(pl)} pistas`"></small>
-    </div>
-</div>
-
+                                    <div class="d-flex align-items-center gap-3 overflow-hidden">
+                                        <template x-if="pl.imagen">
+                                            <img :src="pl.imagen" :alt="pl.nombre" @error="pl.imagen = ''" class="rounded flex-shrink-0" style="width: 40px; height: 40px; object-fit: cover;">
+                                        </template>
+                                        <template x-if="!pl.imagen">
+                                            <div class="rounded d-flex align-items-center justify-content-center flex-shrink-0" :style="`width: 40px; height: 40px; background: ${colorPlaylist(pl.nombre)};`">
+                                                <span class="fw-bold text-dark" x-text="(pl.nombre || '?').charAt(0)"></span>
+                                            </div>
+                                        </template>
+                                        <div class="overflow-hidden">
+                                            <h6 class="fw-bold mb-0 text-white text-truncate" x-text="pl.nombre"></h6>
+                                            <small class="text-secondary font-monospace" x-text="`${totalCanciones(pl)} pistas`"></small>
+                                        </div>
                                     </div>
                                     <button class="btn btn-sm btn-outline-info border-0" @click.stop="reproducirPlaylist(pl)">▶</button>
                                 </div>
@@ -272,7 +272,7 @@
                                     <template x-if="pl.canciones && pl.canciones.length > 0">
                                         <div class="d-flex flex-column gap-1">
                                             <template x-for="(c, idx) in pl.canciones" :key="c.id">
-                                                <div class="d-flex justify-content-between align-items-center p-1 rounded hover-bg-dark" style="cursor:pointer;" @click="buscarYReproducir(c.id)">
+                                                <div class="d-flex justify-content-between align-items-center p-1 rounded hover-bg-dark" style="cursor:pointer;" @click="buscarYReproducir(c)">
                                                     <div class="text-truncate">
                                                         <div class="text-white small text-truncate" x-text="`${idx + 1}. ${c.titulo}`"></div>
                                                         <div class="text-secondary" style="font-size: 0.65rem;" x-text="c.artista"></div>
@@ -317,26 +317,24 @@
                     </div>
                 </section>
                 <section class="mb-4">
-    <div class="udp-ad-card">
-        <div class="d-flex justify-content-between align-items-center mb-2">
-            <span class="udp-ad-badge">SPONSORED // CYBERCATÉ DESARROLLO WEB</span>
-            <span class="badge bg-dark text-info border border-info" style="font-size: 0.6rem;">AD</span>
-        </div>
-        <a href="http://18.213.223.195/" target="_blank" rel="noopener noreferrer" class="d-block mb-2">
-            <img src="../img/escudoUDP.jpg" alt="Universidad Diego Portales" class="udp-ad-img" loading="lazy">
-        </a>
-        <div class="fw-bold text-white small mb-1">CyberCaté</div>
-        <p class="text-secondary mb-3" style="font-size: 0.75rem; line-height: 1.35;">
-            Explora la mejor y más confiable página para jugar videojuegos, rentar un computador y tomar un cafecito con gatitos.
-        </p>
-        <a href="http://18.213.223.195/" target="_blank" rel="noopener noreferrer" class="btn udp-ad-cta w-100 py-2">
-            VISITAR SITIO →
-        </a>
-    </div>
-</section>
+                    <div class="udp-ad-card">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="udp-ad-badge">SPONSORED // CYBERCATÉ DESARROLLO WEB</span>
+                            <span class="badge bg-dark text-info border border-info" style="font-size: 0.6rem;">AD</span>
+                        </div>
+                        <a href="http://18.213.223.195/" target="_blank" rel="noopener noreferrer" class="d-block mb-2">
+                            <img src="../img/escudoUDP.jpg" alt="Universidad Diego Portales" class="udp-ad-img" loading="lazy">
+                        </a>
+                        <div class="fw-bold text-white small mb-1">CyberCaté</div>
+                        <p class="text-secondary mb-3" style="font-size: 0.75rem; line-height: 1.35;">
+                            Explora la mejor y más confiable página para jugar videojuegos, rentar un computador y tomar un cafecito con gatitos.
+                        </p>
+                        <a href="http://18.213.223.195/" target="_blank" rel="noopener noreferrer" class="btn udp-ad-cta w-100 py-2">
+                            VISITAR SITIO →
+                        </a>
+                    </div>
+                </section>
             </div>
-
-            
 
             <div class="col-12 col-lg-6">
                 <section class="mb-5">
@@ -345,7 +343,7 @@
                         <a href="catalogo.html" class="text-secondary font-monospace small text-decoration-none">VER TODO →</a>
                     </div>
                     <div class="horizontal-carousel" id="dragCarousel" x-show="!cargando">
-                        <template x-for="cancion in catalogo.slice(0, 10)" :key="cancion.id">
+                        <template x-for="cancion in catalogo.slice(0, 50)" :key="cancion.id">
                             <div class="carousel-item-custom">
                                 <div class="carousel-card">
                                     <img :src="cancion.imagen" :alt="cancion.titulo" class="carousel-img" loading="lazy">
@@ -547,7 +545,7 @@
         function homeApp() {
             return {
                 catalogo: [], playlists: [], usuario: null, cargando: true,
-                busquedaNav: '', buscadorActivo: false, usuariosEncontrados: [],
+                busquedaNav: '', buscadorActivo: false, usuariosEncontrados: [], resultadosAudius: [],
                 paginas: [
                     { nombre: 'Inicio — Web 1.0 Matrix', url: 'Index_logged.html', keywords: 'inicio home principal matrix' },
                     { nombre: 'Catálogo de Géneros', url: 'catalogo.html', keywords: 'catalogo catálogo generos musica explorar' },
@@ -589,9 +587,27 @@
                 get resultadosNav() {
                     const t = this.busquedaNav.toLowerCase().trim();
                     if (!t) return [];
-                    return this.catalogo.filter(c => (c.titulo || '').toLowerCase().includes(t) || (c.artista || '').toLowerCase().includes(t)).slice(0, 5);
+                    const locales = this.catalogo.filter(c =>
+                        (c.titulo || '').toLowerCase().includes(t) || (c.artista || '').toLowerCase().includes(t)
+                    );
+                    const combinados = [...this.resultadosAudius];
+                    locales.forEach(loc => {
+                        if (!combinados.some(item => item.id === loc.id)) combinados.push(loc);
+                    });
+                    return combinados.slice(0, 8);
                 },
                 get cancionActual() { return (this.indiceActual >= 0 && this.indiceActual < this.cola.length) ? this.cola[this.indiceActual] : null; },
+
+                mapearAudius(tracks) {
+                    return (tracks || []).map(track => ({
+                        id: String(track.id),
+                        titulo: track.title || 'Sin título',
+                        artista: track.user?.name || 'Artista',
+                        genero: track.genre || 'Música',
+                        imagen: track.artwork?.['480x480'] || track.artwork?.['150x150'] || '../img/LogoHourtz.png',
+                        audio: `https://discoveryprovider.audius.co/v1/tracks/${track.id}/stream?app_name=Hourtz`
+                    }));
+                },
 
                 async init() {
                     this.initSpaceCanvas();
@@ -601,12 +617,15 @@
                     this.listenKonamiCode();
 
                     try {
-                        const [resCatalogo, usuario] = await Promise.all([
+                        const [resCatalogo, resAudius, usuario] = await Promise.all([
                             fetch('../Json/datos.json').then(r => r.json()).catch(() => ({})),
+                            fetch('https://discoveryprovider.audius.co/v1/tracks/trending?app_name=Hourtz&limit=100').then(r => r.json()).catch(() => ({ data: [] })),
                             typeof obtenerUsuarioCompleto === 'function' ? obtenerUsuarioCompleto() : null
                         ]);
 
-                        this.catalogo = resCatalogo.canciones || resCatalogo.generos || [];
+                        const cancionesLocales = resCatalogo.canciones || resCatalogo.generos || [];
+                        const cancionesAudius = this.mapearAudius(resAudius.data);
+                        this.catalogo = [...cancionesAudius, ...cancionesLocales];
                         
                         if (usuario) {
                             this.usuario = usuario;
@@ -619,6 +638,7 @@
                     }
 
                     this.audio = new Audio();
+                    this.audio.crossOrigin = "anonymous";
                     this.audio.volume = 0.25;
                     this.audio.addEventListener('timeupdate', () => {
                         this.tiempoActual = this.audio.currentTime;
@@ -636,16 +656,28 @@
                     await setupPlayerPersistence(this);
                 },
 
+                async buscarCancionesAudius(q) {
+                    if (q.trim().length < 2) { this.resultadosAudius = []; return; }
+                    try {
+                        const res = await fetch(`https://discoveryprovider.audius.co/v1/tracks/search?query=${encodeURIComponent(q.trim())}&app_name=Hourtz&limit=8`);
+                        if (res.ok) {
+                            const json = await res.json();
+                            this.resultadosAudius = this.mapearAudius(json.data);
+                        }
+                    } catch (e) { console.error(e); }
+                },
+
                 expandirPlaylist(id) {
                     this.playlistExpandida = this.playlistExpandida === id ? null : id;
                 },
 
-                buscarYReproducir(cancionId) {
-                    const cancion = this.catalogo.find(c => c.id === cancionId);
+                buscarYReproducir(item) {
+                    const id = typeof item === 'object' ? item.id : item;
+                    const cancion = this.catalogo.find(c => c.id === id) || (typeof item === 'object' && item.audio ? item : null);
                     if (cancion) {
                         this.reproducirCancion(cancion, true);
                     } else {
-                        alert("No se encontró la canción en el catálogo.");
+                        alert("No se encontró el audio de la canción.");
                     }
                 },
 
@@ -775,12 +807,12 @@
                         ctx.clearRect(0, 0, size, size);
 
                         const numBars = this.dataArray.length;
-                        const halfBars = numBars /2; 
+                        const halfBars = numBars / 2; 
                         const activeBars = Math.floor(numBars * 0.65);
                         for (let i = 0; i < numBars; i++) {
-                            const dataIndex = i < halfBars ? i : (numBars -1 -i);
+                            const dataIndex = i < halfBars ? i : (numBars - 1 - i);
                             const angle = (i / numBars) * Math.PI * 2 - Math.PI / 2;
-                            const value = this.dataArray[dataIndex] / 255 ;
+                            const value = this.dataArray[dataIndex] / 255;
                             const r = baseRadius + (value * 10);
                             const x = centerX + Math.cos(angle) * r;
                             const y = centerY + Math.sin(angle) * r;
@@ -837,7 +869,11 @@
                 reproducirPlaylist(pl) {
                     if (this.isTimeStopped) return;
                     if (!pl.canciones || pl.canciones.length === 0) return alert('Playlist vacía');
-                    this.cola = this.catalogo.filter(c => pl.canciones.map(pc => pc.id).includes(c.id));
+                    const pistas = pl.canciones
+                        .map(pc => this.catalogo.find(c => c.id === pc.id) || pc)
+                        .filter(c => c && c.audio);
+                    if (!pistas.length) return alert('Esta playlist no tiene audios disponibles.');
+                    this.cola = pistas;
                     this.seleccionarDeCola(0, true);
                 },
                 

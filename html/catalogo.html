@@ -323,21 +323,29 @@
 
                 renderVisualizer() {
                     const canvas = document.getElementById('audioVisualizer');
-                    if (!canvas) return;
+                    if (!canvas) return; 
                     const ctx = canvas.getContext('2d');
                     const size = Math.min(canvas.offsetWidth, canvas.offsetHeight);
-                    canvas.width = size; canvas.height = size;
-                    const centerX = size / 2, centerY = size / 2, baseRadius = size * 0.35;
+                    canvas.width = size;
+                    canvas.height = size;
+                    const centerX = size / 2;
+                    const centerY = size / 2;
+                    const baseRadius = size * 0.35;
+
                     const draw = () => {
-                        if (!this.reproduciendo) return;
+                        if (!this.reproduciendo || this.isTimeStopped) return;
                         this.animationFrameId = requestAnimationFrame(draw);
                         this.analyser.getByteFrequencyData(this.dataArray);
                         ctx.clearRect(0, 0, size, size);
+
                         const numBars = this.dataArray.length;
+                        const halfBars = numBars / 2; 
+                        const activeBars = Math.floor(numBars * 0.65);
                         for (let i = 0; i < numBars; i++) {
+                            const dataIndex = i < halfBars ? i : (numBars - 1 - i);
                             const angle = (i / numBars) * Math.PI * 2 - Math.PI / 2;
-                            const value = this.dataArray[i] / 255;
-                            const r = baseRadius + (value * 60);
+                            const value = this.dataArray[dataIndex] / 255;
+                            const r = baseRadius + (value * 10);
                             const x = centerX + Math.cos(angle) * r;
                             const y = centerY + Math.sin(angle) * r;
                             ctx.fillStyle = `rgba(0, 240, 255, ${Math.max(0.2, value)})`;
@@ -345,7 +353,7 @@
                             ctx.arc(x, y, 2 + (value * 4), 0, Math.PI * 2);
                             ctx.fill();
                         }
-                    };
+                    }; 
                     draw();
                 },
 
