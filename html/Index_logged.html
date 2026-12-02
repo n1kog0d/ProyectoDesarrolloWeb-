@@ -112,7 +112,7 @@
 
         .visualizer-container { position: relative; width: 100%; height: 300px; background: #000; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid rgba(255,255,255,0.05); overflow: hidden; }
         #audioVisualizer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
-        .offcanvas-cover { width: 140px; height: 140px; border-radius: 50%; object-fit: cover; z-index: 2; border: 4px solid #08080a; box-shadow: 0 0 30px rgba(0,0,0,0.8); animation: spinSlow 10s linear infinite; animation-play-state: paused; }
+        .offcanvas-cover { width: 190px; height: 190px; border-radius: 50%; object-fit: cover; z-index: 2; border: 4px solid #08080a; box-shadow: 0 0 30px rgba(0,0,0,0.8); animation: spinSlow 10s linear infinite; animation-play-state: paused; }
         .offcanvas-cover.playing { animation-play-state: running; }
         @keyframes spinSlow { 100% { transform: rotate(360deg); } }
 
@@ -217,7 +217,7 @@
                     <li class="nav-item"><a class="nav-link nav-active text-white" href="Index_logged.html">Inicio</a></li>
                     <li class="nav-item"><a class="nav-link text-white" href="playlist.html">Playlist</a></li>
                     <li class="nav-item"><a class="nav-link text-white" href="catalogo.html">Catálogo</a></li>
-                    <li class="nav-item"><a class="nav-link text-white" href="perfil.html">Perfil</a></li>
+                    <li class="nav-item"><a class="nav-link text-white" href="perfil.html" id="userName">Perfil</a></li>
                     <li class="nav-item"><a class="nav-link text-danger" href="#" onclick="cerrarSesion(event)">Salir</a></li>
                     <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
                         <button class="quantum-btn btn-sm w-100" type="button" data-bs-toggle="offcanvas" data-bs-target="#reproductorLateral">🎵 REPRODUCTOR</button>
@@ -249,13 +249,21 @@
                             <div class="quantum-card p-3" style="background: rgba(10, 10, 15, 0.7); border: 1px solid rgba(255,255,255,0.05);">
                                 <div class="d-flex align-items-center justify-content-between" style="cursor: pointer;" @click="expandirPlaylist(pl.id)">
                                     <div class="d-flex align-items-center gap-3">
-                                        <div class="rounded d-flex align-items-center justify-content-center flex-shrink-0" :style="`width: 40px; height: 40px; background: ${colorPlaylist(pl.nombre)};`">
-                                            <span class="fw-bold text-dark" x-text="(pl.nombre || '?').charAt(0)"></span>
-                                        </div>
-                                        <div>
-                                            <h6 class="fw-bold mb-0 text-white" x-text="pl.nombre"></h6>
-                                            <small class="text-secondary font-monospace" x-text="`${totalCanciones(pl)} pistas`"></small>
-                                        </div>
+                                        <div class="d-flex align-items-center gap-3 overflow-hidden">
+    <template x-if="pl.imagen">
+        <img :src="pl.imagen" :alt="pl.nombre" @error="pl.imagen = ''" class="rounded flex-shrink-0" style="width: 40px; height: 40px; object-fit: cover;">
+    </template>
+    <template x-if="!pl.imagen">
+        <div class="rounded d-flex align-items-center justify-content-center flex-shrink-0" :style="`width: 40px; height: 40px; background: ${colorPlaylist(pl.nombre)};`">
+            <span class="fw-bold text-dark" x-text="(pl.nombre || '?').charAt(0)"></span>
+        </div>
+    </template>
+    <div class="overflow-hidden">
+        <h6 class="fw-bold mb-0 text-white text-truncate" x-text="pl.nombre"></h6>
+        <small class="text-secondary font-monospace" x-text="`${totalCanciones(pl)} pistas`"></small>
+    </div>
+</div>
+
                                     </div>
                                     <button class="btn btn-sm btn-outline-info border-0" @click.stop="reproducirPlaylist(pl)">▶</button>
                                 </div>
@@ -764,13 +772,16 @@
                         if (!this.reproduciendo || this.isTimeStopped) return;
                         this.animationFrameId = requestAnimationFrame(draw);
                         this.analyser.getByteFrequencyData(this.dataArray);
-                        ctx.clearRect(1, 0, size, size);
+                        ctx.clearRect(0, 0, size, size);
 
                         const numBars = this.dataArray.length;
+                        const halfBars = numBars /2; 
+                        const activeBars = Math.floor(numBars * 0.65);
                         for (let i = 0; i < numBars; i++) {
+                            const dataIndex = i < halfBars ? i : (numBars -1 -i);
                             const angle = (i / numBars) * Math.PI * 2 - Math.PI / 2;
-                            const value = this.dataArray[i] / 255;
-                            const r = baseRadius + (value * 60);
+                            const value = this.dataArray[dataIndex] / 255 ;
+                            const r = baseRadius + (value * 10);
                             const x = centerX + Math.cos(angle) * r;
                             const y = centerY + Math.sin(angle) * r;
                             ctx.fillStyle = `rgba(0, 240, 255, ${Math.max(0.2, value)})`;
