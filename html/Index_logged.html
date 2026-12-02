@@ -116,6 +116,200 @@
         .offcanvas-cover.playing { animation-play-state: running; }
         @keyframes spinSlow { 100% { transform: rotate(360deg); } }
 
+        /* === EFECTO ZA WARUDO (JOJO'S BIZARRE ADVENTURE) === */
+        body.jojo-phase-burst .marquee-container,
+        body.jojo-phase-burst .quantum-navbar,
+        body.jojo-phase-burst main,
+        body.jojo-phase-burst .quantum-footer {
+            animation: jojoScreenShake 0.45s cubic-bezier(.36,.07,.19,.97) both, jojoColorInvertBurst 0.85s ease-out forwards;
+        }
+        body.jojo-phase-burst .marquee-content {
+            animation-play-state: paused !important;
+        }
+        body.jojo-phase-burst #nyanBg,
+        body.jojo-phase-burst #dvd-logo,
+        body.jojo-phase-burst #spaceCanvas {
+            filter: invert(1) hue-rotate(250deg) saturate(3) contrast(1.6);
+        }
+
+        body.jojo-phase-frozen .marquee-container,
+        body.jojo-phase-frozen .quantum-navbar,
+        body.jojo-phase-frozen main,
+        body.jojo-phase-frozen .quantum-footer,
+        body.jojo-phase-frozen #nyanBg,
+        body.jojo-phase-frozen #dvd-logo,
+        body.jojo-phase-frozen #spaceCanvas {
+            filter: grayscale(0.88) contrast(1.4) brightness(0.75) sepia(0.25) hue-rotate(175deg);
+            transition: filter 0.35s ease;
+        }
+        body.jojo-phase-frozen .marquee-content {
+            animation-play-state: paused !important;
+        }
+
+        body.jojo-phase-resume .marquee-container,
+        body.jojo-phase-resume .quantum-navbar,
+        body.jojo-phase-resume main,
+        body.jojo-phase-resume .quantum-footer {
+            animation: jojoResumeSnap 0.45s ease-out forwards;
+        }
+
+        @keyframes jojoScreenShake {
+            0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+            10% { transform: translate3d(-14px, -10px, 0) rotate(-1.2deg); }
+            20% { transform: translate3d(16px, 8px, 0) rotate(1.4deg); }
+            30% { transform: translate3d(-15px, 12px, 0) rotate(-1deg); }
+            40% { transform: translate3d(12px, -14px, 0) rotate(1.1deg); }
+            50% { transform: translate3d(-10px, 6px, 0) rotate(-0.8deg); }
+            60% { transform: translate3d(10px, -8px, 0) rotate(0.7deg); }
+            70% { transform: translate3d(-6px, 5px, 0) rotate(-0.4deg); }
+            80% { transform: translate3d(5px, -4px, 0) rotate(0.3deg); }
+            90% { transform: translate3d(-3px, 2px, 0) rotate(0deg); }
+        }
+
+        @keyframes jojoColorInvertBurst {
+            0% { filter: invert(0) hue-rotate(0deg) saturate(1) contrast(1); }
+            18% { filter: invert(1) hue-rotate(90deg) saturate(3.5) contrast(1.8); }
+            45% { filter: invert(1) hue-rotate(240deg) saturate(3) contrast(1.6); }
+            75% { filter: invert(0.85) hue-rotate(310deg) saturate(2.2) contrast(1.5); }
+            100% { filter: grayscale(0.88) contrast(1.4) brightness(0.75) sepia(0.25) hue-rotate(175deg); }
+        }
+
+        @keyframes jojoResumeSnap {
+            0% { filter: invert(1) hue-rotate(210deg) saturate(2.8) contrast(1.6); transform: scale(1.015); }
+            50% { filter: invert(0.3) hue-rotate(60deg) saturate(1.5) contrast(1.2); transform: scale(0.995); }
+            100% { filter: none; transform: scale(1); }
+        }
+
+        .zawarudo-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 99990;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: radial-gradient(circle at center, rgba(138, 43, 226, 0.14) 0%, rgba(5, 5, 15, 0.55) 100%);
+        }
+
+        .jojo-shockwave {
+            position: absolute;
+            width: 140vmax;
+            height: 140vmax;
+            border-radius: 50%;
+            border: 18px solid #ffd700;
+            box-shadow: 0 0 60px #ff00ff, inset 0 0 60px #00f0ff, 0 0 120px #ffd700;
+            background: radial-gradient(circle, rgba(255, 215, 0, 0.28) 0%, rgba(157, 0, 255, 0.22) 45%, transparent 70%);
+            transform: scale(0);
+            opacity: 0;
+        }
+        .zawarudo-overlay.phase-burst .jojo-shockwave {
+            animation: jojoShockwaveExpand 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .zawarudo-overlay.phase-resume .jojo-shockwave {
+            animation: jojoShockwaveCollapse 0.45s ease-in forwards;
+        }
+
+        @keyframes jojoShockwaveExpand {
+            0% { transform: scale(0.02); opacity: 1; }
+            70% { transform: scale(1); opacity: 0.9; }
+            100% { transform: scale(1.35); opacity: 0; }
+        }
+        @keyframes jojoShockwaveCollapse {
+            0% { transform: scale(1.2); opacity: 0.85; border-color: #00f0ff; }
+            100% { transform: scale(0); opacity: 0; }
+        }
+
+        .jojo-speedlines {
+            position: absolute;
+            inset: -20%;
+            background: repeating-conic-gradient(
+                from 0deg,
+                rgba(255, 215, 0, 0.28) 0deg 2deg,
+                transparent 2deg 9deg,
+                rgba(180, 0, 255, 0.25) 9deg 11deg,
+                transparent 11deg 18deg
+            );
+            -webkit-mask-image: radial-gradient(circle, transparent 22%, black 62%);
+            mask-image: radial-gradient(circle, transparent 22%, black 62%);
+            opacity: 0;
+        }
+        .zawarudo-overlay.phase-burst .jojo-speedlines {
+            animation: jojoSpeedlinesFlash 0.85s ease-out forwards;
+        }
+        @keyframes jojoSpeedlinesFlash {
+            0% { opacity: 0; transform: scale(0.8) rotate(0deg); }
+            25% { opacity: 1; }
+            100% { opacity: 0; transform: scale(1.2) rotate(12deg); }
+        }
+
+        .jojo-clock-ring {
+            position: absolute;
+            width: min(72vw, 460px);
+            height: min(72vw, 460px);
+            border-radius: 50%;
+            border: 3px dashed rgba(255, 215, 0, 0.55);
+            box-shadow: 0 0 35px rgba(255, 215, 0, 0.25), inset 0 0 35px rgba(187, 0, 255, 0.25);
+            animation: jojoClockTick 1.2s steps(12) forwards;
+        }
+        @keyframes jojoClockTick {
+            0% { transform: scale(0.6) rotate(-60deg); opacity: 0; }
+            40% { opacity: 0.9; }
+            100% { transform: scale(1) rotate(0deg); opacity: 0.45; }
+        }
+
+        .zawarudo-glitch {
+            position: relative;
+            z-index: 2;
+            font-family: 'Impact', 'Arial Black', sans-serif;
+            font-size: clamp(3rem, 9vw, 6.5rem);
+            font-weight: 900;
+            letter-spacing: 6px;
+            color: #ffd700;
+            text-transform: uppercase;
+            text-shadow: -4px 0 #ff00cc, 4px 0 #00f0ff, 0 0 25px rgba(255, 215, 0, 0.85);
+            animation: jojoTitleSlam 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) forwards;
+        }
+        .toki-text {
+            position: relative;
+            z-index: 2;
+            font-family: 'Courier New', monospace;
+            font-size: clamp(1.1rem, 3vw, 2rem);
+            font-weight: 900;
+            letter-spacing: 8px;
+            color: #fff;
+            background: rgba(15, 0, 30, 0.85);
+            border: 2px solid #ffd700;
+            padding: 4px 18px;
+            box-shadow: -3px 3px 0 #ff00cc, 3px -3px 0 #00f0ff;
+            margin-top: 8px;
+        }
+        @keyframes jojoTitleSlam {
+            0% { transform: scale(2.4); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .jojo-menacing {
+            position: absolute;
+            font-family: 'Impact', 'Yu Gothic', sans-serif;
+            font-weight: 900;
+            color: #d500f9;
+            text-shadow: 2px 2px 0 #000, -2px -2px 0 #ffd700, 0 0 18px rgba(213, 0, 249, 0.9);
+            user-select: none;
+            z-index: 2;
+            animation: jojoMenacingFloat 0.9s ease-in-out infinite alternate;
+        }
+        .jojo-menacing.m1 { top: 12%; left: 7%; font-size: 3.2rem; transform: rotate(-14deg); }
+        .jojo-menacing.m2 { top: 22%; right: 8%; font-size: 2.8rem; transform: rotate(12deg); animation-delay: 0.2s; }
+        .jojo-menacing.m3 { bottom: 16%; left: 10%; font-size: 2.7rem; transform: rotate(-8deg); animation-delay: 0.35s; }
+        .jojo-menacing.m4 { bottom: 14%; right: 8%; font-size: 3.4rem; transform: rotate(15deg); animation-delay: 0.15s; }
+
+        @keyframes jojoMenacingFloat {
+            0% { transform: translateY(0px) scale(0.95) rotate(-6deg); opacity: 0.75; }
+            100% { transform: translateY(-10px) scale(1.08) rotate(6deg); opacity: 1; }
+        }
+
         @media (max-width: 991px) {
             .quantum-cursor-dot, .quantum-cursor-aura { display: none !important; }
             *, *::before, *::after { cursor: auto !important; }
@@ -123,7 +317,7 @@
         }
     </style>
 </head>
-<body x-data="homeApp()" x-init="init()" :class="{ 'the-world': isTimeStopped }" class="d-flex flex-column min-vh-100">
+<body x-data="homeApp()" x-init="init()" :class="{ 'the-world': isTimeStopped, 'jojo-phase-burst': zaWarudoPhase === 'burst', 'jojo-phase-frozen': zaWarudoPhase === 'frozen', 'jojo-phase-resume': zaWarudoPhase === 'resume' }" class="d-flex flex-column min-vh-100">
 
     <div class="nyan-bg" id="nyanBg">
         <div class="nyan-trail"></div>
@@ -154,7 +348,14 @@
         <p class="text-center mt-5">Press any key to continue _</p>
     </div>
 
-    <div class="zawarudo-overlay" x-show="isTimeStopped" x-transition.opacity>
+    <div class="zawarudo-overlay" x-show="isTimeStopped" x-cloak :class="zaWarudoPhase ? `phase-${zaWarudoPhase}` : ''">
+        <div class="jojo-shockwave"></div>
+        <div class="jojo-speedlines"></div>
+        <div class="jojo-clock-ring"></div>
+        <span class="jojo-menacing m1">ゴゴゴゴ</span>
+        <span class="jojo-menacing m2">ゴゴゴ</span>
+        <span class="jojo-menacing m3">ゴゴゴ</span>
+        <span class="jojo-menacing m4">ゴゴゴゴ</span>
         <h1 class="zawarudo-glitch">ZA WARUDO</h1>
         <h2 class="toki-text">TOKI WO TOMARE</h2>
     </div>
@@ -555,7 +756,7 @@
 
                 cola: [], audio: null, indiceActual: -1, reproduciendo: false, aleatorio: false,
                 tiempoActual: 0, duracion: 0, progreso: 0, volumen: 25, volumenPrevio: 25,
-                isTimeStopped: false, bsodVisible: false, clippyVisible: true,
+                isTimeStopped: false, zaWarudoPhase: '', bsodVisible: false, clippyVisible: true,
                 clicsSecretos: 0, ultimoClicTiempo: 0, doomAbierto: false, doomIniciado: false,
                 audioContext: null, analyser: null, dataArray: null, sourceNode: null, animationFrameId: null,
                 playlistExpandida: null,
@@ -599,14 +800,22 @@
                 get cancionActual() { return (this.indiceActual >= 0 && this.indiceActual < this.cola.length) ? this.cola[this.indiceActual] : null; },
 
                 mapearAudius(tracks) {
-                    return (tracks || []).map(track => ({
-                        id: String(track.id),
-                        titulo: track.title || 'Sin título',
-                        artista: track.user?.name || 'Artista',
-                        genero: track.genre || 'Música',
-                        imagen: track.artwork?.['480x480'] || track.artwork?.['150x150'] || '../img/LogoHourtz.png',
-                        audio: `https://discoveryprovider.audius.co/v1/tracks/${track.id}/stream?app_name=Hourtz`
-                    }));
+                    return (tracks || [])
+                        .filter(track => track.is_streamable !== false && track.access?.stream !== false)
+                        .map(track => {
+                            const streamDirecto = track.stream?.url || '';
+                            const mirrors = Array.isArray(track.stream?.mirrors) ? track.stream.mirrors : [];
+                            const fallbackApi = `https://api.audius.co/v1/tracks/${track.id}/stream?app_name=Hourtz`;
+                            return {
+                                id: String(track.id),
+                                titulo: track.title || 'Sin título',
+                                artista: track.user?.name || 'Artista',
+                                genero: track.genre || 'Música',
+                                imagen: track.artwork?.['480x480'] || track.artwork?.['150x150'] || '../img/LogoHourtz.png',
+                                audio: streamDirecto || fallbackApi,
+                                mirrors: [...mirrors, fallbackApi].filter((u, i, arr) => u && u !== streamDirecto && arr.indexOf(u) === i)
+                            };
+                        });
                 },
 
                 async init() {
@@ -619,7 +828,7 @@
                     try {
                         const [resCatalogo, resAudius, usuario] = await Promise.all([
                             fetch('../Json/datos.json').then(r => r.json()).catch(() => ({})),
-                            fetch('https://discoveryprovider.audius.co/v1/tracks/trending?app_name=Hourtz&limit=100').then(r => r.json()).catch(() => ({ data: [] })),
+                            fetch('https://api.audius.co/v1/tracks/trending?app_name=Hourtz&limit=100').then(r => r.json()).catch(() => ({ data: [] })),
                             typeof obtenerUsuarioCompleto === 'function' ? obtenerUsuarioCompleto() : null
                         ]);
 
@@ -638,7 +847,6 @@
                     }
 
                     this.audio = new Audio();
-                    this.audio.crossOrigin = "anonymous";
                     this.audio.volume = 0.25;
                     this.audio.addEventListener('timeupdate', () => {
                         this.tiempoActual = this.audio.currentTime;
@@ -646,8 +854,41 @@
                         this.progreso = this.duracion ? (this.tiempoActual / this.duracion) * 100 : 0;
                     });
                     this.audio.addEventListener('ended', () => this.siguiente());
-                    this.audio.addEventListener('play', () => this.reproduciendo = true);
+                    this.audio.addEventListener('play', () => {
+                        this.reproduciendo = true;
+                        this.renderVisualizer();
+                    });
                     this.audio.addEventListener('pause', () => this.reproduciendo = false);
+                    this.audio.addEventListener('error', async () => {
+                        const actual = this.cancionActual;
+                        if (!actual) return;
+
+                        if (Array.isArray(actual.mirrors) && actual.mirrors.length > 0) {
+                            this.audio.src = actual.mirrors.shift();
+                            this.audio.load();
+                            this.audio.play().catch(() => {});
+                            return;
+                        }
+
+                        if (!actual._buscoNodo && actual.id && String(actual.audio).startsWith('http')) {
+                            actual._buscoNodo = true;
+                            try {
+                                const res = await fetch(`https://api.audius.co/v1/tracks/${actual.id}?app_name=Hourtz`);
+                                if (res.ok) {
+                                    const { data } = await res.json();
+                                    const nodos = [data?.stream?.url, ...(data?.stream?.mirrors || [])].filter(u => u && u !== this.audio.src);
+                                    if (nodos.length > 0) {
+                                        actual.mirrors = nodos.slice(1);
+                                        this.audio.src = nodos[0];
+                                        this.audio.load();
+                                        this.audio.play().catch(() => {});
+                                    }
+                                }
+                            } catch (e) {
+                                console.error('No se pudo recuperar nodo alternativo:', e);
+                            }
+                        }
+                    });
 
                     const offcanvasEl = document.getElementById('reproductorLateral');
                     offcanvasEl.addEventListener('show.bs.offcanvas', () => document.body.classList.add('offcanvas-open'));
@@ -659,7 +900,7 @@
                 async buscarCancionesAudius(q) {
                     if (q.trim().length < 2) { this.resultadosAudius = []; return; }
                     try {
-                        const res = await fetch(`https://discoveryprovider.audius.co/v1/tracks/search?query=${encodeURIComponent(q.trim())}&app_name=Hourtz&limit=8`);
+                        const res = await fetch(`https://api.audius.co/v1/tracks/search?query=${encodeURIComponent(q.trim())}&app_name=Hourtz&limit=8`);
                         if (res.ok) {
                             const json = await res.json();
                             this.resultadosAudius = this.mapearAudius(json.data);
@@ -730,9 +971,11 @@
                     if (!nyan) return;
                     let posX = -300;
                     const moveNyan = () => {
-                        posX += 3;
-                        if (posX > window.innerWidth) posX = -300;
-                        nyan.style.transform = `translate3d(${posX}px, 0, 0)`;
+                        if (!this.isTimeStopped) {
+                            posX += 3;
+                            if (posX > window.innerWidth) posX = -300;
+                            nyan.style.transform = `translate3d(${posX}px, 0, 0)`;
+                        }
                         requestAnimationFrame(moveNyan);
                     };
                     moveNyan();
@@ -758,10 +1001,12 @@
                     let x = Math.random() * (window.innerWidth - 100), y = Math.random() * (window.innerHeight - 100);
                     let dx = 3, dy = 3;
                     const move = () => {
-                        x += dx; y += dy;
-                        if (x <= 0 || x >= window.innerWidth - 100) { dx *= -1; x = x <= 0 ? 0 : window.innerWidth - 100; logo.style.filter = `hue-rotate(${Math.random()*360}deg)`; }
-                        if (y <= 0 || y >= window.innerHeight - 100) { dy *= -1; y = y <= 0 ? 0 : window.innerHeight - 100; logo.style.filter = `hue-rotate(${Math.random()*360}deg)`; }
-                        logo.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+                        if (!this.isTimeStopped) {
+                            x += dx; y += dy;
+                            if (x <= 0 || x >= window.innerWidth - 100) { dx *= -1; x = x <= 0 ? 0 : window.innerWidth - 100; logo.style.filter = `hue-rotate(${Math.random()*360}deg)`; }
+                            if (y <= 0 || y >= window.innerHeight - 100) { dy *= -1; y = y <= 0 ? 0 : window.innerHeight - 100; logo.style.filter = `hue-rotate(${Math.random()*360}deg)`; }
+                            logo.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+                        }
                         requestAnimationFrame(move);
                     };
                     move();
@@ -779,19 +1024,10 @@
                     });
                 },
 
-                initAudioContext() {
-                    if (!this.audioContext) {
-                        this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
-                        this.analyser = this.audioContext.createAnalyser(); this.analyser.fftSize = 256;
-                        this.dataArray = new Uint8Array(this.analyser.frequencyBinCount);
-                        this.sourceNode = this.audioContext.createMediaElementSource(this.audio);
-                        this.sourceNode.connect(this.analyser); this.analyser.connect(this.audioContext.destination);
-                    }
-                },
-
                 renderVisualizer() {
                     const canvas = document.getElementById('audioVisualizer');
                     if (!canvas) return; 
+                    cancelAnimationFrame(this.animationFrameId);
                     const ctx = canvas.getContext('2d');
                     const size = Math.min(canvas.offsetWidth, canvas.offsetHeight);
                     canvas.width = size;
@@ -803,20 +1039,17 @@
                     const draw = () => {
                         if (!this.reproduciendo || this.isTimeStopped) return;
                         this.animationFrameId = requestAnimationFrame(draw);
-                        this.analyser.getByteFrequencyData(this.dataArray);
                         ctx.clearRect(0, 0, size, size);
 
-                        const numBars = this.dataArray.length;
-                        const halfBars = numBars / 2; 
-                        const activeBars = Math.floor(numBars * 0.65);
+                        const numBars = 64;
+                        const t = this.audio ? this.audio.currentTime * 6 : 0;
                         for (let i = 0; i < numBars; i++) {
-                            const dataIndex = i < halfBars ? i : (numBars - 1 - i);
                             const angle = (i / numBars) * Math.PI * 2 - Math.PI / 2;
-                            const value = this.dataArray[dataIndex] / 255;
-                            const r = baseRadius + (value * 10);
+                            const value = Math.abs(Math.sin(t + i * 0.35) * Math.cos(t * 0.7 - i * 0.2));
+                            const r = baseRadius + (value * 14);
                             const x = centerX + Math.cos(angle) * r;
                             const y = centerY + Math.sin(angle) * r;
-                            ctx.fillStyle = `rgba(0, 240, 255, ${Math.max(0.2, value)})`;
+                            ctx.fillStyle = `rgba(0, 240, 255, ${Math.max(0.25, value)})`;
                             ctx.beginPath();
                             ctx.arc(x, y, 2 + (value * 4), 0, Math.PI * 2);
                             ctx.fill();
@@ -831,7 +1064,22 @@
                     const offcanvasEl = document.getElementById('reproductorLateral'); const bsOffcanvas = bootstrap.Offcanvas.getInstance(offcanvasEl);
                     if (bsOffcanvas) bsOffcanvas.hide(); document.body.classList.remove('offcanvas-open');
                     const sound = new Audio('../audios/zawarudo.mp3'); sound.volume = 1.0; sound.play().catch(()=>{});
-                    this.isTimeStopped = true; setTimeout(() => { this.isTimeStopped = false; }, 4000);
+
+                    this.isTimeStopped = true;
+                    this.zaWarudoPhase = 'burst';
+
+                    setTimeout(() => {
+                        if (this.isTimeStopped) this.zaWarudoPhase = 'frozen';
+                    }, 850);
+
+                    setTimeout(() => {
+                        if (this.isTimeStopped) this.zaWarudoPhase = 'resume';
+                    }, 3550);
+
+                    setTimeout(() => {
+                        this.isTimeStopped = false;
+                        this.zaWarudoPhase = '';
+                    }, 4000);
                 },
 
                 procesarClicSecreto() {
@@ -849,15 +1097,19 @@
                 
                 seleccionarDeCola(idx, abrir = false) {
                     if (this.isTimeStopped || idx < 0 || idx >= this.cola.length) return;
-                    this.initAudioContext();
                     if (this.indiceActual === idx && this.audio.src) {
                         this.togglePlay();
                         return;
                     }
                     this.indiceActual = idx;
-                    this.audio.src = this.cola[idx].audio;
+                    let srcAudio = this.cola[idx].audio || '';
+                    if (srcAudio.includes('discoveryprovider.audius.co')) {
+                        srcAudio = srcAudio.replace('discoveryprovider.audius.co', 'api.audius.co');
+                    }
+                    this.audio.pause();
+                    this.audio.src = srcAudio;
+                    this.audio.load();
                     this.audio.play().catch(e => console.error('Error al reproducir:', e));
-                    this.renderVisualizer();
                     if (abrir) this.abrirOffcanvas();
                 },
                 reproducirCancion(cancion, abrir = false) {
@@ -926,14 +1178,12 @@
                         return;
                     }
 
-                    this.initAudioContext();
                     this.audio.currentTime = 0;
                     this.tiempoActual = 0;
                     this.progreso = 0;
 
                     if (this.audio.paused) {
                         this.audio.play().catch(e => console.error('Error al reiniciar:', e));
-                        this.renderVisualizer();
                     }
                 },
                 cambiarTiempo(val) { if (!this.isTimeStopped && this.duracion) this.audio.currentTime = (val / 100) * this.duracion; },
@@ -963,7 +1213,7 @@
                     let p = []; const r = () => { canvas.width = innerWidth; canvas.height = innerHeight; }; window.addEventListener('resize', r); r();
                     class P { constructor() { this.x = Math.random() * canvas.width; this.y = Math.random() * canvas.height; this.vx = (Math.random()-0.5)*0.3; this.vy = (Math.random()-0.5)*0.3; } u() { this.x+=this.vx; this.y+=this.vy; if(this.x<0||this.x>canvas.width)this.vx*=-1; if(this.y<0||this.y>canvas.height)this.vy*=-1; } d() { ctx.fillStyle='rgba(255,255,255,0.1)'; ctx.beginPath(); ctx.arc(this.x,this.y,1,0,7); ctx.fill(); } }
                     for(let i=0;i<100;i++) p.push(new P());
-                    const a = () => { ctx.clearRect(0,0,canvas.width,canvas.height); p.forEach(x=>{x.u();x.d();}); requestAnimationFrame(a); }; a();
+                    const a = () => { ctx.clearRect(0,0,canvas.width,canvas.height); p.forEach(x=>{ if(!this.isTimeStopped) x.u(); x.d(); }); requestAnimationFrame(a); }; a();
                 }
             };
         }

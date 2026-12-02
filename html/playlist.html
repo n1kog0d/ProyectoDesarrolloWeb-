@@ -372,14 +372,22 @@
                 },
 
                 mapearAudius(tracks) {
-                    return (tracks || []).map(track => ({
-                        id: String(track.id),
-                        titulo: track.title || 'Sin título',
-                        artista: track.user?.name || 'Artista',
-                        genero: track.genre || 'Música',
-                        imagen: track.artwork?.['480x480'] || track.artwork?.['150x150'] || '../img/LogoHourtz.png',
-                        audio: `https://discoveryprovider.audius.co/v1/tracks/${track.id}/stream?app_name=Hourtz`
-                    }));
+                    return (tracks || [])
+                        .filter(track => track.is_streamable !== false && track.access?.stream !== false)
+                        .map(track => {
+                            const streamDirecto = track.stream?.url || '';
+                            const mirrors = Array.isArray(track.stream?.mirrors) ? track.stream.mirrors : [];
+                            const fallbackApi = `https://api.audius.co/v1/tracks/${track.id}/stream?app_name=Hourtz`;
+                            return {
+                                id: String(track.id),
+                                titulo: track.title || 'Sin título',
+                                artista: track.user?.name || 'Artista',
+                                genero: track.genre || 'Música',
+                                imagen: track.artwork?.['480x480'] || track.artwork?.['150x150'] || '../img/LogoHourtz.png',
+                                audio: streamDirecto || fallbackApi,
+                                mirrors: [...mirrors, fallbackApi].filter((u, i, arr) => u && u !== streamDirecto && arr.indexOf(u) === i)
+                            };
+                        });
                 },
 
                 async init() {
@@ -405,7 +413,6 @@
                     } catch (e) { console.error(e); }
 
                     this.audio = new Audio();
-                    this.audio.crossOrigin = "anonymous";
                     this.audio.volume = 0.25;
                     this.audio.addEventListener('timeupdate', () => {
                         this.tiempoActual = this.audio.currentTime;
@@ -413,8 +420,41 @@
                         this.progreso = this.duracion ? (this.tiempoActual / this.duracion) * 100 : 0;
                     });
                     this.audio.addEventListener('ended', () => this.siguiente());
-                    this.audio.addEventListener('play', () => this.reproduciendo = true);
+                    this.audio.addEventListener('play', () => {
+                        this.reproduciendo = true;
+                        this.renderVisualizer();
+                    });
                     this.audio.addEventListener('pause', () => this.reproduciendo = false);
+                    this.audio.addEventListener('error', async () => {
+                        const actual = this.cancionActual;
+                        if (!actual) return;
+
+                        if (Array.isArray(actual.mirrors) && actual.mirrors.length > 0) {
+                            this.audio.src = actual.mirrors.shift();
+                            this.audio.load();
+                            this.audio.play().catch(() => {});
+                            return;
+                        }
+
+                        if (!actual._buscoNodo && actual.id && String(actual.audio).startsWith('http')) {
+                            actual._buscoNodo = true;
+                            try {
+                                const res = await fetch(`https://api.audius.co/v1/tracks/${actual.id}?app_name=Hourtz`);
+                                if (res.ok) {
+                                    const { data } = await res.json();
+                                    const nodos = [data?.stream?.url, ...(data?.stream?.mirrors || [])].filter(u => u && u !== this.audio.src);
+                                    if (nodos.length > 0) {
+                                        actual.mirrors = nodos.slice(1);
+                                        this.audio.src = nodos[0];
+                                        this.audio.load();
+                                        this.audio.play().catch(() => {});
+                                    }
+                                }
+                            } catch (e) {
+                                console.error('No se pudo recuperar nodo alternativo:', e);
+                            }
+                        }
+                    });
 
                     const oc = document.getElementById('reproductorLateral');
                     if (oc) {
@@ -448,10 +488,10 @@
                         let url;
                         if (this.offsetAudius === 0) {
                             const genreParam = this.generoActivo !== 'ALL' ? `&genre=${encodeURIComponent(this.generoActivo)}` : '';
-                            url = `https://discoveryprovider.audius.co/v1/tracks/trending?app_name=Hourtz&limit=${limit}${genreParam}`;
+                            url = `https://api.audius.co/v1/tracks/trending?app_name=Hourtz&limit=${limit}${genreParam}`;
                         } else {
                             const query = this.generoActivo === 'ALL' ? 'music' : this.generoActivo;
-                            url = `https://discoveryprovider.audius.co/v1/tracks/search?query=${encodeURIComponent(query)}&app_name=Hourtz&limit=${limit}&offset=${this.offsetAudius}`;
+                            url = `https://api.audius.co/v1/tracks/search?query=${encodeURIComponent(query)}&app_name=Hourtz&limit=${limit}&offset=${this.offsetAudius}`;
                         }
 
                         const res = await fetch(url);
@@ -461,8 +501,8 @@
                             nuevas.forEach(n => {
                                 if (!this.cancionesApi.some(e => e.id === n.id)) this.cancionesApi.push(n);
                             });
-                            this.offsetAudius += nuevas.length;
-                            this.hayMasAudius = nuevas.length === limit;
+                            this.offsetAudius += (json.data || []).length;
+                            this.hayMasAudius = (json.data || []).length === limit;
                         }
                     } catch (e) {
                         console.error(e);
@@ -486,15 +526,15 @@
                     this.buscandoAudius = true;
                     const limit = 30;
                     try {
-                        const res = await fetch(`https://discoveryprovider.audius.co/v1/tracks/search?query=${encodeURIComponent(query)}&app_name=Hourtz&limit=${limit}&offset=${this.offsetAudius}`);
+                        const res = await fetch(`https://api.audius.co/v1/tracks/search?query=${encodeURIComponent(query)}&app_name=Hourtz&limit=${limit}&offset=${this.offsetAudius}`);
                         if (res.ok) {
                             const json = await res.json();
                             const nuevas = this.mapearAudius(json.data);
                             nuevas.forEach(n => {
                                 if (!this.resultadosAudius.some(e => e.id === n.id)) this.resultadosAudius.push(n);
                             });
-                            this.offsetAudius += nuevas.length;
-                            this.hayMasAudius = nuevas.length === limit;
+                            this.offsetAudius += (json.data || []).length;
+                            this.hayMasAudius = (json.data || []).length === limit;
                         }
                     } catch (e) {
                         console.error(e);
@@ -518,21 +558,10 @@
                     this.resultadosAudius = [];
                 },
 
-                initAudioContext() {
-                    if (!this.audioContext) {
-                        this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
-                        this.analyser = this.audioContext.createAnalyser();
-                        this.analyser.fftSize = 256;
-                        this.dataArray = new Uint8Array(this.analyser.frequencyBinCount);
-                        this.sourceNode = this.audioContext.createMediaElementSource(this.audio);
-                        this.sourceNode.connect(this.analyser);
-                        this.analyser.connect(this.audioContext.destination);
-                    }
-                },
-
                 renderVisualizer() {
                     const canvas = document.getElementById('audioVisualizer');
                     if (!canvas) return; 
+                    cancelAnimationFrame(this.animationFrameId);
                     const ctx = canvas.getContext('2d');
                     const size = Math.min(canvas.offsetWidth, canvas.offsetHeight);
                     canvas.width = size;
@@ -544,19 +573,17 @@
                     const draw = () => {
                         if (!this.reproduciendo) return;
                         this.animationFrameId = requestAnimationFrame(draw);
-                        this.analyser.getByteFrequencyData(this.dataArray);
                         ctx.clearRect(0, 0, size, size);
 
-                        const numBars = this.dataArray.length;
-                        const halfBars = numBars / 2; 
+                        const numBars = 64;
+                        const t = this.audio ? this.audio.currentTime * 6 : 0;
                         for (let i = 0; i < numBars; i++) {
-                            const dataIndex = i < halfBars ? i : (numBars - 1 - i);
                             const angle = (i / numBars) * Math.PI * 2 - Math.PI / 2;
-                            const value = this.dataArray[dataIndex] / 255;
-                            const r = baseRadius + (value * 10);
+                            const value = Math.abs(Math.sin(t + i * 0.35) * Math.cos(t * 0.7 - i * 0.2));
+                            const r = baseRadius + (value * 14);
                             const x = centerX + Math.cos(angle) * r;
                             const y = centerY + Math.sin(angle) * r;
-                            ctx.fillStyle = `rgba(0, 240, 255, ${Math.max(0.2, value)})`;
+                            ctx.fillStyle = `rgba(0, 240, 255, ${Math.max(0.25, value)})`;
                             ctx.beginPath();
                             ctx.arc(x, y, 2 + (value * 4), 0, Math.PI * 2);
                             ctx.fill();
@@ -593,12 +620,16 @@
 
                 seleccionarDeCola(idx, abrir = false) {
                     if (idx < 0 || idx >= this.cola.length) return;
-                    this.initAudioContext();
                     if (this.indiceActual === idx && this.audio.src) { this.togglePlay(); return; }
                     this.indiceActual = idx;
-                    this.audio.src = this.cola[idx].audio;
+                    let srcAudio = this.cola[idx].audio || '';
+                    if (srcAudio.includes('discoveryprovider.audius.co')) {
+                        srcAudio = srcAudio.replace('discoveryprovider.audius.co', 'api.audius.co');
+                    }
+                    this.audio.pause();
+                    this.audio.src = srcAudio;
+                    this.audio.load();
                     this.audio.play().catch(e => console.error('Error al reproducir:', e));
-                    this.renderVisualizer();
                     if (abrir) this.abrirOffcanvas();
                 },
                                 
@@ -730,7 +761,7 @@
                     if (this.playlistActual.canciones.some(c => c.id === cancion.id)) return;
                     this.playlistActual.canciones.push({
                         id: cancion.id, titulo: cancion.titulo, artista: cancion.artista,
-                        imagen: cancion.imagen, audio: cancion.audio
+                        imagen: cancion.imagen, audio: cancion.audio, mirrors: cancion.mirrors || []
                     });
                     await this.guardarEnBackend();
                 },
