@@ -16,108 +16,30 @@
         [x-cloak] { display: none !important; }
         *, *::before, *::after { cursor: none !important; }
 
-        .quantum-cursor-dot { 
-            position: fixed; left: 0; top: 0; 
-            width: 8px; height: 8px; background: #fff; 
-            border-radius: 50%; pointer-events: none; z-index: 99999; 
-            will-change: transform;
-        }
-        .quantum-cursor-aura { 
-            position: fixed; left: 0; top: 0; 
-            width: 40px; height: 40px; border: 1px solid rgba(0, 240, 255, 0.5); 
-            border-radius: 50%; pointer-events: none; z-index: 99998; 
-            transition: width 0.2s, height 0.2s, background 0.2s; 
-            will-change: transform;
-        }
-        .quantum-cursor-aura.hovering {
-            width: 60px; height: 60px; background: rgba(0, 240, 255, 0.1); border-color: var(--cyan);
-        }
+        .quantum-cursor-dot { position: fixed; left: 0; top: 0; width: 8px; height: 8px; background: #fff; border-radius: 50%; pointer-events: none; z-index: 99999; will-change: transform; }
+        .quantum-cursor-aura { position: fixed; left: 0; top: 0; width: 40px; height: 40px; border: 1px solid rgba(0, 240, 255, 0.5); border-radius: 50%; pointer-events: none; z-index: 99998; transition: width 0.2s, height 0.2s, background 0.2s; will-change: transform; }
+        .quantum-cursor-aura.hovering { width: 60px; height: 60px; background: rgba(0, 240, 255, 0.1); border-color: var(--cyan); }
 
-        .stat-btn {
-            cursor: pointer;
-            transition: transform 0.18s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-        }
-        .stat-btn:hover {
-            transform: translateY(-2px);
-            border-color: var(--cyan) !important;
-            box-shadow: 0 0 16px rgba(0, 240, 255, 0.22);
-        }
+        .stat-btn { cursor: pointer; transition: transform 0.18s ease, border-color 0.25s ease, box-shadow 0.25s ease; }
+        .stat-btn:hover { transform: translateY(-2px); border-color: var(--cyan) !important; box-shadow: 0 0 16px rgba(0, 240, 255, 0.22); }
 
-        .user-connection-row {
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-            transition: background-color 0.2s ease;
-        }
-        .user-connection-row:hover {
-            background-color: rgba(0, 240, 255, 0.08);
-        }
+        .user-connection-row { border-bottom: 1px solid rgba(255, 255, 255, 0.08); transition: background-color 0.2s ease; }
+        .user-connection-row:hover { background-color: rgba(0, 240, 255, 0.08); }
 
-        /* Tarjeta de playlist en la barra expandida */
-        .playlist-mini-card {
-            background: rgba(0, 240, 255, 0.05);
-            border: 1px solid rgba(0, 240, 255, 0.15);
-            border-radius: 6px;
-            transition: border-color 0.2s ease, background 0.2s ease;
-        }
-        .playlist-mini-card:hover {
-            border-color: rgba(0, 240, 255, 0.45);
-            background: rgba(0, 240, 255, 0.08);
-        }
-        .playlist-mini-card.is-open {
-            border-color: var(--cyan);
-        }
+        .playlist-mini-card { background: rgba(0, 240, 255, 0.05); border: 1px solid rgba(0, 240, 255, 0.15); border-radius: 6px; transition: border-color 0.2s ease, background 0.2s ease; }
+        .playlist-mini-card:hover { border-color: rgba(0, 240, 255, 0.45); background: rgba(0, 240, 255, 0.08); }
+        .playlist-mini-card.is-open { border-color: var(--cyan); }
 
-        /* Fila de canción dentro de una playlist */
-        .playlist-track-row {
-            border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-            transition: background 0.15s ease;
-            cursor: pointer;
-        }
-        .playlist-track-row:hover {
-            background: rgba(0, 240, 255, 0.08);
-        }
-        .playlist-track-row:last-child {
-            border-bottom: none;
-        }
-        .playlist-track-row.playing {
-            background: rgba(0, 240, 255, 0.12);
-        }
+        .playlist-track-row { border-bottom: 1px solid rgba(255, 255, 255, 0.06); transition: background 0.15s ease; cursor: pointer; }
+        .playlist-track-row:hover { background: rgba(0, 240, 255, 0.08); }
+        .playlist-track-row:last-child { border-bottom: none; }
+        .playlist-track-row.playing { background: rgba(0, 240, 255, 0.12); }
 
-        /* Visualizer y portada giratoria del offcanvas (réplica de Index_logged.html) */
-        .visualizer-container {
-            position: relative;
-            width: 100%;
-            height: 300px;
-            background: #000;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-            overflow: hidden;
-        }
-        #audioVisualizer {
-            position: absolute;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            z-index: 1;
-        }
-        .offcanvas-cover {
-            width: 140px;
-            height: 140px;
-            border-radius: 50%;
-            object-fit: cover;
-            z-index: 2;
-            border: 4px solid #08080a;
-            box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
-            animation: spinSlow 10s linear infinite;
-            animation-play-state: paused;
-        }
-        .offcanvas-cover.playing {
-            animation-play-state: running;
-        }
-        @keyframes spinSlow {
-            100% { transform: rotate(360deg); }
-        }
-
+        .visualizer-container { position: relative; width: 100%; height: 300px; background: #000; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid rgba(255,255,255,0.05); overflow: hidden; }
+        #audioVisualizer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
+        .offcanvas-cover { width: 140px; height: 140px; border-radius: 50%; object-fit: cover; z-index: 2; border: 4px solid #08080a; box-shadow: 0 0 30px rgba(0,0,0,0.8); animation: spinSlow 10s linear infinite; animation-play-state: paused; }
+        .offcanvas-cover.playing { animation-play-state: running; }
+        @keyframes spinSlow { 100% { transform: rotate(360deg); } }
         body.offcanvas-open .quantum-mini-player { display: none !important; }
 
         @media (max-width: 991px) {
@@ -131,7 +53,6 @@
     <div class="quantum-cursor-dot"></div>
     <div class="quantum-cursor-aura"></div>
 
-    <!-- NAVBAR UNIFICADA CON BUSCADOR DE PÁGINAS Y USUARIOS -->
     <nav class="navbar navbar-expand-lg navbar-dark quantum-navbar sticky-top position-relative z-3">
         <div class="container-fluid">
             <a class="navbar-brand fw-bolder text-white" href="Index_logged.html" style="font-size: 2rem; letter-spacing: -2px;">Hz</a>
@@ -215,18 +136,14 @@
                         </div>
                     </div>
                     <div class="col-4">
-                        <button type="button"
-                                class="quantum-card stat-btn p-3 text-center w-100 h-100 border-1"
-                                @click="abrirConexiones('seguidores')">
+                        <button type="button" class="quantum-card stat-btn p-3 text-center w-100 h-100 border-1" @click="abrirConexiones('seguidores')">
                             <h3 class="fw-bold text-cyan mb-0" x-text="contarLista(perfilData?.seguidores)"></h3>
                             <small class="text-secondary font-monospace d-block">SEGUIDORES</small>
                             <small class="text-cyan font-monospace" style="font-size: 0.65rem;">VER LISTA</small>
                         </button>
                     </div>
                     <div class="col-4">
-                        <button type="button"
-                                class="quantum-card stat-btn p-3 text-center w-100 h-100 border-1"
-                                @click="abrirConexiones('seguidos')">
+                        <button type="button" class="quantum-card stat-btn p-3 text-center w-100 h-100 border-1" @click="abrirConexiones('seguidos')">
                             <h3 class="fw-bold text-cyan mb-0" x-text="contarLista(perfilData?.seguidos || perfilData?.siguiendo)"></h3>
                             <small class="text-secondary font-monospace d-block">SEGUIDOS</small>
                             <small class="text-cyan font-monospace" style="font-size: 0.65rem;">VER LISTA</small>
@@ -271,17 +188,13 @@
                     </div>
                 </div>
 
-                <!-- BARRA EXPANDIDA DE PLAYLISTS -->
                 <div x-show="playlistsExpandidas" x-cloak x-transition class="quantum-card p-3 mt-3">
                     <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom border-secondary border-opacity-25">
                         <h6 class="text-cyan font-monospace mb-0">
                             // PLAYLISTS DE <span x-text="perfilData?.nombre || 'USUARIO'"></span>
                             <span class="text-secondary ms-2" style="font-size: 0.75rem;" x-text="'(' + (perfilData?.playlists?.length || 0) + ')'"></span>
                         </h6>
-                        <button type="button"
-                                class="btn btn-sm btn-outline-secondary font-monospace"
-                                style="font-size: 0.7rem;"
-                                @click="playlistsExpandidas = false">
+                        <button type="button" class="btn btn-sm btn-outline-secondary font-monospace" style="font-size: 0.7rem;" @click="playlistsExpandidas = false">
                             ✕ CERRAR
                         </button>
                     </div>
@@ -289,28 +202,16 @@
                     <div class="row g-2">
                         <template x-for="p in (perfilData?.playlists || [])" :key="p.id || p._id || p.nombre">
                             <div class="col-12 col-md-6 col-lg-4">
-                                <div class="playlist-mini-card h-100"
-                                     :class="{ 'is-open': playlistAbiertaId === (p.id || p._id || p.nombre) }">
-
-                                    <!-- Cabecera clicable -->
-                                    <div class="d-flex align-items-center gap-2 p-2"
-                                         @click="togglePlaylistDetalle(p)"
-                                         style="cursor: pointer;">
-                                        <img :src="p.imagen || '../img/LogoHourtz.png'"
-                                             alt="Portada"
-                                             class="rounded flex-shrink-0"
-                                             style="width: 45px; height: 45px; object-fit: cover; border: 1px solid rgba(0, 240, 255, 0.3);"
-                                             loading="lazy">
+                                <div class="playlist-mini-card h-100" :class="{ 'is-open': playlistAbiertaId === (p.id || p._id || p.nombre) }">
+                                    <div class="d-flex align-items-center gap-2 p-2" @click="togglePlaylistDetalle(p)" style="cursor: pointer;">
+                                        <img :src="p.imagen || '../img/LogoHourtz.png'" alt="Portada" class="rounded flex-shrink-0" style="width: 45px; height: 45px; object-fit: cover; border: 1px solid rgba(0, 240, 255, 0.3);" loading="lazy">
                                         <div class="flex-grow-1 overflow-hidden">
                                             <div class="fw-bold text-white text-truncate" style="font-size: 0.88rem;" x-text="p.nombre || 'Sin nombre'"></div>
                                             <div class="text-secondary font-monospace text-truncate" style="font-size: 0.7rem;" x-text="(p.canciones?.length || 0) + ' canciones'"></div>
                                         </div>
-                                        <span class="text-cyan"
-                                              style="font-size: 0.7rem; display: inline-block; transition: transform 0.25s ease;"
-                                              :style="playlistAbiertaId === (p.id || p._id || p.nombre) ? 'transform: rotate(180deg);' : 'transform: rotate(0deg);'">▼</span>
+                                        <span class="text-cyan" style="font-size: 0.7rem; display: inline-block; transition: transform 0.25s ease;" :style="playlistAbiertaId === (p.id || p._id || p.nombre) ? 'transform: rotate(180deg);' : 'transform: rotate(0deg);'">▼</span>
                                     </div>
 
-                                    <!-- Botones de acción -->
                                     <div class="d-flex gap-1 px-2 pb-2">
                                         <button type="button"
                                                 class="btn btn-sm flex-grow-1 font-monospace"
@@ -319,39 +220,23 @@
                                                 @click.stop="playlistSonando(p) ? togglePlay() : reproducirPlaylist(p)">
                                             <span x-text="playlistSonando(p) ? (reproduciendo ? '■ PAUSAR' : '▶ REANUDAR') : '▶ REPRODUCIR TODO'"></span>
                                         </button>
-                                        <a x-show="esMiPerfil"
-                                           href="playlist.html"
-                                           class="btn btn-sm btn-outline-secondary font-monospace"
-                                           style="font-size: 0.7rem;"
-                                           title="Administrar en playlist.html">
-                                            ✏
-                                        </a>
+                                        <a x-show="esMiPerfil" href="playlist.html" class="btn btn-sm btn-outline-secondary font-monospace" style="font-size: 0.7rem;" title="Administrar en playlist.html">✏</a>
                                     </div>
 
-                                    <!-- Canciones desplegables -->
                                     <div x-show="playlistAbiertaId === (p.id || p._id || p.nombre)" x-cloak x-transition>
                                         <div class="border-top border-secondary border-opacity-25">
                                             <template x-for="(c, idx) in (p.canciones || [])" :key="c.id || idx">
-                                                <div class="playlist-track-row d-flex align-items-center gap-2 px-2 py-1"
-                                                     :class="{ 'playing': cancionActual?.id === c.id }"
-                                                     @click="reproducirCancion(c, p)">
+                                                <div class="playlist-track-row d-flex align-items-center gap-2 px-2 py-1" :class="{ 'playing': cancionActual?.id === c.id }" @click="reproducirCancion(c, p)">
                                                     <span class="text-secondary font-monospace" style="font-size: 0.7rem; width: 18px;" x-text="idx + 1"></span>
-                                                    <img :src="c.imagen || '../img/LogoHourtz.png'"
-                                                         alt=""
-                                                         class="rounded flex-shrink-0"
-                                                         style="width: 28px; height: 28px; object-fit: cover;"
-                                                         loading="lazy">
+                                                    <img :src="c.imagen || '../img/LogoHourtz.png'" alt="" class="rounded flex-shrink-0" style="width: 28px; height: 28px; object-fit: cover;" loading="lazy">
                                                     <div class="flex-grow-1 overflow-hidden">
                                                         <div class="text-white text-truncate" style="font-size: 0.75rem;" x-text="c.titulo || 'Sin título'"></div>
                                                         <div class="text-secondary text-truncate" style="font-size: 0.65rem;" x-text="c.artista || ''"></div>
                                                     </div>
-                                                    <span class="text-cyan" style="font-size: 0.75rem;"
-                                                          x-text="cancionActual?.id === c.id && reproduciendo ? '■' : '▶'"></span>
+                                                    <span class="text-cyan" style="font-size: 0.75rem;" x-text="cancionActual?.id === c.id && reproduciendo ? '■' : '▶'"></span>
                                                 </div>
                                             </template>
-                                            <div x-show="!p.canciones?.length"
-                                                 class="text-center text-secondary font-monospace py-2"
-                                                 style="font-size: 0.72rem;">
+                                            <div x-show="!p.canciones?.length" class="text-center text-secondary font-monospace py-2" style="font-size: 0.72rem;">
                                                 Playlist sin canciones.
                                             </div>
                                         </div>
@@ -360,16 +245,12 @@
                             </div>
                         </template>
 
-                        <div x-show="!perfilData?.playlists?.length"
-                             class="col-12 text-center text-secondary font-monospace small py-3">
+                        <div x-show="!perfilData?.playlists?.length" class="col-12 text-center text-secondary font-monospace small py-3">
                             Este usuario aún no tiene playlists.
                         </div>
                     </div>
 
-                    <a x-show="esMiPerfil"
-                       href="playlist.html"
-                       class="btn btn-sm btn-outline-info w-100 mt-3 font-monospace"
-                       style="font-size: 0.75rem;">
+                    <a x-show="esMiPerfil" href="playlist.html" class="btn btn-sm btn-outline-info w-100 mt-3 font-monospace" style="font-size: 0.75rem;">
                         ADMINISTRAR MIS PLAYLISTS →
                     </a>
                 </div>
@@ -377,8 +258,7 @@
         </div>
     </main>
 
-    <!-- MINI REPRODUCTOR (réplica de Index_logged.html) -->
-    <div class="quantum-mini-player" :class="{ 'show': reproduciendo }" @click="abrirOffcanvas()" style="z-index: 1040;">
+    <div class="quantum-mini-player" :class="{ 'show': cancionActual }" @click="abrirOffcanvas()" style="z-index: 1040;">
         <img :src="cancionActual ? cancionActual.imagen : '../img/LogoHourtz.png'" class="mini-cover">
         <div class="mini-info">
             <div class="mini-title" x-text="cancionActual ? cancionActual.titulo : 'SYS.AUDIO'"></div>
@@ -392,7 +272,6 @@
         </div>
     </div>
 
-    <!-- OFFCANVAS REPRODUCTOR PRO (réplica de Index_logged.html) -->
     <div class="offcanvas offcanvas-end quantum-offcanvas text-light" tabindex="-1" id="reproductorLateral" style="z-index: 1055;">
         <div class="offcanvas-header">
             <h5 class="offcanvas-title fw-bold font-monospace text-cyan">SYS.PLAYER_V.2</h5>
@@ -419,10 +298,7 @@
                     <button class="btn-action" @click="siguiente()"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16"><path d="M15.5 3.5A.5.5 0 0 0 15 4v8a.5.5 0 0 0 1 0V4a.5.5 0 0 0-.5-.5zm-15 0A.5.5 0 0 0 0 4v8a.5.5 0 0 0 1 0V4a.5.5 0 0 0-.5-.5zm7.5 0a.5.5 0 0 0-.5.5v8a.5.5 0 0 0 .5.5 4.5 4.5 0 0 0 4.5-4.5V4.5a.5.5 0 0 0-.5-.5h-4z"/></svg></button>
                 </div>
                 <div class="d-flex align-items-center gap-2 mb-4 px-2">
-                    <button type="button"
-                            class="btn-action text-white d-inline-flex align-items-center justify-content-center flex-shrink-0"
-                            style="width: 28px; height: 28px;"
-                            @click="if (Number(volumen) > 0) { volumenPrevio = Number(volumen); volumen = 0; } else { volumen = volumenPrevio || 50; } cambiarVolumen()">
+                    <button type="button" class="btn-action text-white d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width: 28px; height: 28px;" @click="if (Number(volumen) > 0) { volumenPrevio = Number(volumen); volumen = 0; } else { volumen = volumenPrevio || 50; } cambiarVolumen()">
                         <svg x-show="Number(volumen) > 0" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16"><path d="M11.536 14.01A8.47 8.47 0 0 0 14.026 8a8.47 8.47 0 0 0-2.49-6.01l-.708.707A7.48 7.48 0 0 1 13.025 8c0 2.071-.84 3.946-2.197 5.303l.708.707z"/><path d="M10.121 12.596A6.48 6.48 0 0 0 12.025 8a6.48 6.48 0 0 0-1.904-4.596l-.707.707A5.48 5.48 0 0 1 11.025 8a5.48 5.48 0 0 1-1.61 3.89l.706.706z"/><path d="M8.707 11.182A4.49 4.49 0 0 0 10.025 8a4.49 4.49 0 0 0-1.318-3.182L8 5.525A3.5 3.5 0 0 1 9.025 8 3.5 3.5 0 0 1 8 10.475l.707.707zM6.717 3.55A.5.5 0 0 1 7 4v8a.5.5 0 0 1-.812.39L3.825 10.5H1.5A.5.5 0 0 1 1 10V6a.5.5 0 0 1 .5-.5h2.325l2.363-1.89a.5.5 0 0 1 .529-.06z"/></svg>
                         <svg x-show="Number(volumen) <= 0" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="currentColor" viewBox="0 0 16 16"><path d="M6.717 3.55A.5.5 0 0 1 7 4v8a.5.5 0 0 1-.812.39L3.825 10.5H1.5A.5.5 0 0 1 1 10V6a.5.5 0 0 1 .5-.5h2.325l2.363-1.89a.5.5 0 0 1 .529-.06zM10.146 4.146a.5.5 0 0 1 .708 0L12 5.293l1.146-1.147a.5.5 0 0 1 .708.708L12.707 6l1.147 1.146a.5.5 0 0 1-.708.708L12 6.707l-1.146 1.147a.5.5 0 0 1-.708-.708L11.293 6l-1.147-1.146a.5.5 0 0 1 0-.708z"/></svg>
                     </button>
@@ -445,22 +321,15 @@
         </div>
     </div>
 
-    <!-- MODAL SEGUIDORES / SEGUIDOS -->
     <div class="modal fade" id="modalConexiones" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
             <div class="modal-content quantum-card p-3" style="background: #0a0a0a; border: 1px solid var(--cyan);">
                 <div class="modal-header border-bottom border-secondary pb-2">
                     <div class="d-flex align-items-center gap-2">
-                        <button type="button"
-                                class="btn btn-sm font-monospace"
-                                :class="tabConexiones === 'seguidores' ? 'quantum-btn py-1 px-2' : 'btn-outline-info'"
-                                @click="cambiarTabConexiones('seguidores')">
+                        <button type="button" class="btn btn-sm font-monospace" :class="tabConexiones === 'seguidores' ? 'quantum-btn py-1 px-2' : 'btn-outline-info'" @click="cambiarTabConexiones('seguidores')">
                             SEGUIDORES (<span x-text="contarLista(perfilData?.seguidores)"></span>)
                         </button>
-                        <button type="button"
-                                class="btn btn-sm font-monospace"
-                                :class="tabConexiones === 'seguidos' ? 'quantum-btn py-1 px-2' : 'btn-outline-info'"
-                                @click="cambiarTabConexiones('seguidos')">
+                        <button type="button" class="btn btn-sm font-monospace" :class="tabConexiones === 'seguidos' ? 'quantum-btn py-1 px-2' : 'btn-outline-info'" @click="cambiarTabConexiones('seguidos')">
                             SEGUIDOS (<span x-text="contarLista(perfilData?.seguidos || perfilData?.siguiendo)"></span>)
                         </button>
                     </div>
@@ -481,10 +350,7 @@
                         <template x-for="u in listaConexionesActual" :key="u._id || u.id">
                             <div class="user-connection-row d-flex align-items-center justify-content-between p-2 rounded">
                                 <a :href="'perfil.html?id=' + (u._id || u.id)" class="d-flex align-items-center gap-3 text-decoration-none overflow-hidden flex-grow-1">
-                                    <img :src="u.avatar || '../img/usuario-sin-foto.jpg'"
-                                         alt="Avatar"
-                                         class="rounded-circle flex-shrink-0"
-                                         style="width: 42px; height: 42px; object-fit: cover; border: 1px solid var(--cyan);">
+                                    <img :src="u.avatar || '../img/usuario-sin-foto.jpg'" alt="Avatar" class="rounded-circle flex-shrink-0" style="width: 42px; height: 42px; object-fit: cover; border: 1px solid var(--cyan);">
                                     <div class="overflow-hidden">
                                         <div class="fw-bold text-white text-truncate" x-text="u.nombre || 'Usuario'"></div>
                                         <div class="text-secondary font-monospace text-truncate" style="font-size: 0.78rem;" x-text="'@' + (u.usuario || 'sin_usuario')"></div>
@@ -501,7 +367,6 @@
         </div>
     </div>
 
-    <!-- MODAL EDITAR PERFIL -->
     <div class="modal fade" id="modalEditar" tabindex="-1" x-show="esMiPerfil">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content quantum-card p-4" style="background: #0a0a0a; border: 1px solid var(--cyan);">
@@ -511,34 +376,17 @@
                 </div>
                 <div class="modal-body">
                     <div class="text-center mb-3">
-                        <img :src="form.avatar || '../img/usuario-sin-foto.jpg'"
-                             alt="Vista previa de avatar"
-                             class="rounded-circle mb-2 mx-auto d-block"
-                             style="width: 110px; height: 110px; object-fit: cover; border: 2px solid var(--cyan);">
+                        <img :src="form.avatar || '../img/usuario-sin-foto.jpg'" alt="Vista previa de avatar" class="rounded-circle mb-2 mx-auto d-block" style="width: 110px; height: 110px; object-fit: cover; border: 2px solid var(--cyan);">
                         <div class="d-flex justify-content-center gap-2 mt-2">
-                            <label for="inputAvatar" class="btn btn-sm btn-outline-info font-monospace mb-0">
-                                CAMBIAR FOTO
-                            </label>
-                            <button type="button"
-                                    class="btn btn-sm btn-outline-secondary font-monospace"
-                                    x-show="form.avatar"
-                                    @click="quitarFoto()">
-                                QUITAR
-                            </button>
+                            <label for="inputAvatar" class="btn btn-sm btn-outline-info font-monospace mb-0">CAMBIAR FOTO</label>
+                            <button type="button" class="btn btn-sm btn-outline-secondary font-monospace" x-show="form.avatar" @click="quitarFoto()">QUITAR</button>
                         </div>
-                        <input type="file"
-                               id="inputAvatar"
-                               class="d-none"
-                               accept="image/*"
-                               @change="procesarImagen($event)">
+                        <input type="file" id="inputAvatar" class="d-none" accept="image/*" @change="procesarImagen($event)">
                     </div>
 
                     <div class="mb-3">
                         <label class="form-label text-secondary font-monospace small">URL DE FOTO DE PERFIL (OPCIONAL)</label>
-                        <input type="text"
-                               class="form-control quantum-input"
-                               placeholder="https://... o sube una imagen arriba"
-                               x-model="form.avatar">
+                        <input type="text" class="form-control quantum-input" placeholder="https://... o sube una imagen arriba" x-model="form.avatar">
                     </div>
 
                     <div class="mb-3">
@@ -581,19 +429,15 @@
                 cargandoConexiones: false,
                 listaConexionesActual: [],
 
-                // Control de la barra de playlists
                 playlistsExpandidas: false,
                 playlistAbiertaId: null,
 
-                // === Reproductor (réplica de Index_logged.html) ===
                 cola: [], audio: null, indiceActual: -1, reproduciendo: false,
                 tiempoActual: 0, duracion: 0, progreso: 0,
                 volumen: 25, volumenPrevio: 25,
                 audioContext: null, analyser: null, dataArray: null, sourceNode: null, animationFrameId: null,
 
-                busquedaNav: '',
-                buscadorActivo: false,
-                usuariosEncontrados: [],
+                busquedaNav: '', buscadorActivo: false, usuariosEncontrados: [],
                 paginas: [
                     { nombre: 'Inicio — Web 1.0 Matrix', url: 'Index_logged.html', keywords: 'inicio home principal matrix' },
                     { nombre: 'Catálogo de Géneros', url: 'catalogo.html', keywords: 'catalogo generos musica explorar' },
@@ -604,9 +448,7 @@
                 get paginasFiltradas() {
                     const t = this.busquedaNav.toLowerCase().trim();
                     if (!t) return this.paginas;
-                    return this.paginas.filter(p =>
-                        p.nombre.toLowerCase().includes(t) || p.keywords.includes(t)
-                    );
+                    return this.paginas.filter(p => p.nombre.toLowerCase().includes(t) || p.keywords.includes(t));
                 },
 
                 get cancionActual() {
@@ -645,7 +487,6 @@
                         this.cargando = false;
                     }
 
-                    // === Setup del reproductor (réplica de Index_logged.html) ===
                     this.audio = new Audio();
                     this.audio.volume = 0.25;
                     this.audio.addEventListener('timeupdate', () => {
@@ -662,11 +503,10 @@
                         offcanvasEl.addEventListener('show.bs.offcanvas', () => document.body.classList.add('offcanvas-open'));
                         offcanvasEl.addEventListener('hide.bs.offcanvas', () => document.body.classList.remove('offcanvas-open'));
                     }
+
+                    await setupPlayerPersistence(this);
                 },
 
-                /* ============================
-                   REPRODUCTOR
-                   ============================ */
                 initAudioContext() {
                     if (!this.audioContext) {
                         this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
@@ -684,18 +524,13 @@
                     if (!canvas) return;
                     const ctx = canvas.getContext('2d');
                     const size = Math.min(canvas.offsetWidth, canvas.offsetHeight);
-                    canvas.width = size;
-                    canvas.height = size;
-                    const centerX = size / 2;
-                    const centerY = size / 2;
-                    const baseRadius = size * 0.35;
-
+                    canvas.width = size; canvas.height = size;
+                    const centerX = size / 2, centerY = size / 2, baseRadius = size * 0.35;
                     const draw = () => {
                         if (!this.reproduciendo) return;
                         this.animationFrameId = requestAnimationFrame(draw);
                         this.analyser.getByteFrequencyData(this.dataArray);
                         ctx.clearRect(0, 0, size, size);
-
                         const numBars = this.dataArray.length;
                         for (let i = 0; i < numBars; i++) {
                             const angle = (i / numBars) * Math.PI * 2 - Math.PI / 2;
@@ -729,35 +564,20 @@
 
                 reproducirPlaylist(p) {
                     const canciones = (p.canciones || []).filter(c => c.audio);
-                    if (!canciones.length) {
-                        alert('Esta playlist no tiene canciones reproducibles.');
-                        return;
-                    }
+                    if (!canciones.length) return alert('Esta playlist no tiene canciones reproducibles.');
                     this.cola = canciones;
                     this.playlistAbiertaId = p.id || p._id || p.nombre;
                     this.seleccionarDeCola(0, false);
                 },
 
                 reproducirCancion(c, p) {
-                    if (!c.audio) {
-                        alert('Esta canción no tiene audio disponible.');
-                        return;
-                    }
+                    if (!c.audio) return alert('Esta canción no tiene audio disponible.');
+                    if (this.cancionActual?.id === c.id) { this.togglePlay(); return; }
                     const origen = (p?.canciones || []).filter(x => x.audio);
                     if (origen.length) {
                         const idx = origen.findIndex(x => x.id === c.id);
-                        if (idx >= 0) {
-                            // Si ya es la actual, alternar
-                            if (this.indiceActual === idx && this.cancionActual?.id === c.id) {
-                                this.togglePlay();
-                                return;
-                            }
-                            this.cola = origen;
-                            this.seleccionarDeCola(idx, false);
-                            return;
-                        }
+                        if (idx >= 0) { this.cola = origen; this.seleccionarDeCola(idx, false); return; }
                     }
-                    // Fallback: sólo esa canción
                     this.cola = [c];
                     this.seleccionarDeCola(0, false);
                 },
@@ -765,10 +585,7 @@
                 seleccionarDeCola(idx, abrir = false) {
                     if (idx < 0 || idx >= this.cola.length) return;
                     this.initAudioContext();
-                    if (this.indiceActual === idx && this.audio.src) {
-                        this.togglePlay();
-                        return;
-                    }
+                    if (this.indiceActual === idx && this.audio.src) { this.togglePlay(); return; }
                     this.indiceActual = idx;
                     this.audio.src = this.cola[idx].audio;
                     this.audio.play().catch(e => console.error('Error al reproducir:', e));
@@ -776,44 +593,35 @@
                     if (abrir) this.abrirOffcanvas();
                 },
 
+                
+                                
                 togglePlay() {
-                    if (this.indiceActual === -1 && this.cola.length > 0) {
-                        this.seleccionarDeCola(0, false);
-                        return;
-                    }
+                    if (this.indiceActual === -1 && this.cola.length > 0) { this.seleccionarDeCola(0, false); return; }
                     if (!this.audio) return;
                     if (this.audio.paused) {
-                        this.audio.play();
-                        this.renderVisualizer();
+                        if (window.__hourtzPlayer) window.__hourtzPlayer._pendingResume = false;
+                        if (typeof window.__hourtzSafePlay === 'function') {
+                            window.__hourtzSafePlay(this.audio, this.cancionActual).then(() => this.renderVisualizer());
+                        } else {
+                            this.audio.play().catch(() => {});
+                            this.renderVisualizer();
+                        }
                     } else {
+                        if (window.__hourtzPlayer) window.__hourtzPlayer._pendingResume = false;
                         this.audio.pause();
                     }
                 },
 
-                siguiente() {
-                    if (!this.cola.length) return;
-                    this.seleccionarDeCola((this.indiceActual + 1) % this.cola.length, false);
-                },
+                siguiente() { if (this.cola.length) this.seleccionarDeCola((this.indiceActual + 1) % this.cola.length, false); },
+                anterior() { if (this.cola.length) this.seleccionarDeCola((this.indiceActual - 1 + this.cola.length) % this.cola.length, false); },
 
-                anterior() {
-                    if (!this.cola.length) return;
-                    this.seleccionarDeCola((this.indiceActual - 1 + this.cola.length) % this.cola.length, false);
-                },
-
-                cambiarTiempo(val) {
-                    if (this.duracion) this.audio.currentTime = (val / 100) * this.duracion;
-                },
-
-                cambiarVolumen() {
-                    if (this.audio) this.audio.volume = Number(this.volumen) / 100;
-                },
+                cambiarTiempo(val) { if (this.duracion) this.audio.currentTime = (val / 100) * this.duracion; },
+                cambiarVolumen() { if (this.audio) this.audio.volume = Number(this.volumen) / 100; },
 
                 quitarDeCola(idx) {
                     if (idx === this.indiceActual) {
-                        this.audio.pause();
-                        this.audio.currentTime = 0;
-                        this.reproduciendo = false;
-                        this.indiceActual = -1;
+                        this.audio.pause(); this.audio.currentTime = 0;
+                        this.reproduciendo = false; this.indiceActual = -1;
                         cancelAnimationFrame(this.animationFrameId);
                     } else if (idx < this.indiceActual) {
                         this.indiceActual--;
@@ -828,9 +636,6 @@
                     return `${m}:${s < 10 ? '0' : ''}${s}`;
                 },
 
-                /* ============================
-                   CONEXIONES / SEGUIR / PERFIL
-                   ============================ */
                 async abrirConexiones(tipo) {
                     this.tabConexiones = tipo;
                     bootstrap.Modal.getOrCreateInstance(document.getElementById('modalConexiones')).show();
@@ -846,48 +651,31 @@
                     const cruda = tipo === 'seguidores'
                         ? (this.perfilData?.seguidores || [])
                         : (this.perfilData?.seguidos || this.perfilData?.siguiendo || []);
-
-                    if (!Array.isArray(cruda) || cruda.length === 0) {
-                        this.listaConexionesActual = [];
-                        return;
-                    }
-
+                    if (!Array.isArray(cruda) || cruda.length === 0) { this.listaConexionesActual = []; return; }
                     if (typeof cruda[0] === 'object' && cruda[0] !== null && (cruda[0].nombre || cruda[0].usuario)) {
-                        this.listaConexionesActual = cruda;
-                        return;
+                        this.listaConexionesActual = cruda; return;
                     }
-
                     const token = sessionStorage.getItem('token');
                     if (!token) return;
-
                     this.cargandoConexiones = true;
                     try {
                         const ids = cruda.map(item => (typeof item === 'object' ? (item._id || item.id) : item)).filter(Boolean);
-                        const perfiles = await Promise.all(
-                            ids.map(async (id) => {
-                                try {
-                                    const res = await fetch(`${this.getBaseUrl()}/perfil/${encodeURIComponent(id)}`, {
-                                        headers: { 'Authorization': `Bearer ${token}` }
-                                    });
-                                    if (!res.ok) return null;
-                                    const data = await res.json();
-                                    return (data?.usuario && typeof data.usuario === 'object') ? data.usuario : data;
-                                } catch {
-                                    return null;
-                                }
-                            })
-                        );
+                        const perfiles = await Promise.all(ids.map(async (id) => {
+                            try {
+                                const res = await fetch(`${this.getBaseUrl()}/perfil/${encodeURIComponent(id)}`, {
+                                    headers: { 'Authorization': `Bearer ${token}` }
+                                });
+                                if (!res.ok) return null;
+                                const data = await res.json();
+                                return (data?.usuario && typeof data.usuario === 'object') ? data.usuario : data;
+                            } catch { return null; }
+                        }));
                         this.listaConexionesActual = perfiles.filter(Boolean);
-                    } finally {
-                        this.cargandoConexiones = false;
-                    }
+                    } finally { this.cargandoConexiones = false; }
                 },
 
                 async buscarUsuarios(q) {
-                    if (q.trim().length < 2) {
-                        this.usuariosEncontrados = [];
-                        return;
-                    }
+                    if (q.trim().length < 2) { this.usuariosEncontrados = []; return; }
                     const token = sessionStorage.getItem('token');
                     if (!token) return;
                     try {
@@ -895,51 +683,36 @@
                             headers: { 'Authorization': `Bearer ${token}` }
                         });
                         if (res.ok) this.usuariosEncontrados = await res.json();
-                    } catch (e) {
-                        console.error(e);
-                    }
+                    } catch (e) { console.error(e); }
                 },
 
                 async cargarMiPerfil(sesionLocal, token) {
                     if (sesionLocal) {
                         this.perfilData = sesionLocal;
-                        this.form = {
-                            nombre: sesionLocal.nombre || '',
-                            sobreMi: sesionLocal.sobreMi || '',
-                            avatar: sesionLocal.avatar || ''
-                        };
+                        this.form = { nombre: sesionLocal.nombre || '', sobreMi: sesionLocal.sobreMi || '', avatar: sesionLocal.avatar || '' };
                     }
-
                     if (!token) return;
-
                     const controller = new AbortController();
                     const timer = setTimeout(() => controller.abort(), 5000);
-
                     try {
                         const res = await fetch(`${this.getBaseUrl()}/perfil`, {
-                            headers: { 'Authorization': `Bearer ${token}` },
-                            signal: controller.signal
+                            headers: { 'Authorization': `Bearer ${token}` }, signal: controller.signal
                         });
                         clearTimeout(timer);
-
                         if (res.ok) {
                             const data = await res.json();
                             const usuario = (data?.usuario && typeof data.usuario === 'object') ? data.usuario : data;
                             if (usuario && typeof usuario === 'object') {
                                 this.perfilData = usuario;
                                 sessionStorage.setItem('usuarioActivo', JSON.stringify(usuario));
-                                this.form = {
-                                    nombre: usuario.nombre || '',
-                                    sobreMi: usuario.sobreMi || '',
-                                    avatar: usuario.avatar || ''
-                                };
+                                this.form = { nombre: usuario.nombre || '', sobreMi: usuario.sobreMi || '', avatar: usuario.avatar || '' };
                             }
                         } else if (res.status === 401 && typeof cerrarSesion === 'function') {
                             cerrarSesion();
                         }
                     } catch (e) {
                         clearTimeout(timer);
-                        console.warn('Usando datos en caché de sessionStorage para perfil:', e);
+                        console.warn('Usando caché de sessionStorage:', e);
                     }
                 },
 
@@ -954,33 +727,25 @@
                             const seguidores = this.perfilData?.seguidores || [];
                             this.loSigo = Array.isArray(seguidores) && seguidores.some(s => (s._id || s.id || s) === this.miUsuarioId);
                         }
-                    } catch (e) {
-                        console.error(e);
-                    }
+                    } catch (e) { console.error(e); }
                 },
 
                 async toggleSeguir() {
                     const token = sessionStorage.getItem('token');
                     const targetId = this.perfilData?._id || this.perfilData?.id;
                     if (!targetId) return;
-
                     try {
                         const res = await fetch(`${this.getBaseUrl()}/seguir/${encodeURIComponent(targetId)}`, {
-                            method: 'POST',
-                            headers: { 'Authorization': `Bearer ${token}` }
+                            method: 'POST', headers: { 'Authorization': `Bearer ${token}` }
                         });
                         const data = await res.json().catch(() => ({}));
-
                         if (res.ok) {
                             this.loSigo = data.siguiendo;
                             await this.cargarPerfilAjeno(targetId, token);
                         } else {
                             alert('Error del servidor: ' + (data.mensaje || 'No se pudo completar la acción.'));
                         }
-                    } catch (e) {
-                        console.error(e);
-                        alert('Error de red al intentar seguir al usuario.');
-                    }
+                    } catch (e) { console.error(e); alert('Error de red al intentar seguir al usuario.'); }
                 },
 
                 abrirModal() {
@@ -997,35 +762,20 @@
                 procesarImagen(event) {
                     const file = event.target.files?.[0];
                     if (!file) return;
-
-                    if (!file.type.startsWith('image/')) {
-                        alert('Selecciona un archivo de imagen válido.');
-                        return;
-                    }
-
+                    if (!file.type.startsWith('image/')) return alert('Selecciona un archivo de imagen válido.');
                     const reader = new FileReader();
                     reader.onload = (e) => {
                         const img = new Image();
                         img.onload = () => {
                             const maxDim = 300;
-                            let width = img.width;
-                            let height = img.height;
-
+                            let width = img.width, height = img.height;
                             if (width > maxDim || height > maxDim) {
-                                if (width > height) {
-                                    height = Math.round((height * maxDim) / width);
-                                    width = maxDim;
-                                } else {
-                                    width = Math.round((width * maxDim) / height);
-                                    height = maxDim;
-                                }
+                                if (width > height) { height = Math.round((height * maxDim) / width); width = maxDim; }
+                                else { width = Math.round((width * maxDim) / height); height = maxDim; }
                             }
-
                             const canvas = document.createElement('canvas');
-                            canvas.width = width;
-                            canvas.height = height;
-                            const ctx = canvas.getContext('2d');
-                            ctx.drawImage(img, 0, 0, width, height);
+                            canvas.width = width; canvas.height = height;
+                            canvas.getContext('2d').drawImage(img, 0, 0, width, height);
                             this.form.avatar = canvas.toDataURL('image/jpeg', 0.82);
                         };
                         img.src = e.target.result;
@@ -1042,27 +792,16 @@
                 async guardar() {
                     const token = sessionStorage.getItem('token');
                     if (!token) return;
-
                     this.guardando = true;
                     try {
                         const res = await fetch(`${this.getBaseUrl()}/perfil`, {
                             method: 'PUT',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'Authorization': `Bearer ${token}`
-                            },
-                            body: JSON.stringify({
-                                nombre: this.form.nombre,
-                                sobreMi: this.form.sobreMi,
-                                avatar: this.form.avatar
-                            })
+                            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
+                            body: JSON.stringify({ nombre: this.form.nombre, sobreMi: this.form.sobreMi, avatar: this.form.avatar })
                         });
                         const data = await res.json().catch(() => ({}));
-
                         if (res.ok) {
-                            const usuario = (data?.usuario && typeof data.usuario === 'object')
-                                ? data.usuario
-                                : { ...this.perfilData, ...this.form };
+                            const usuario = (data?.usuario && typeof data.usuario === 'object') ? data.usuario : { ...this.perfilData, ...this.form };
                             this.perfilData = usuario;
                             sessionStorage.setItem('usuarioActivo', JSON.stringify(usuario));
                             bootstrap.Modal.getInstance(document.getElementById('modalEditar'))?.hide();
@@ -1070,12 +809,8 @@
                         } else {
                             alert(data.mensaje || 'No se pudo actualizar el perfil.');
                         }
-                    } catch (e) {
-                        console.error(e);
-                        alert('Error de red al guardar el perfil.');
-                    } finally {
-                        this.guardando = false;
-                    }
+                    } catch (e) { console.error(e); alert('Error de red al guardar el perfil.'); }
+                    finally { this.guardando = false; }
                 }
             };
         }

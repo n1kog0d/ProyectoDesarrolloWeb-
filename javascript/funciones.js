@@ -152,6 +152,7 @@ function cerrarSesion(event) {
     if (event) event.preventDefault();
     sessionStorage.removeItem('token');
     sessionStorage.removeItem('usuarioActivo');
+    sessionStorage.removeItem('hourtz_player_state_v1');
     window.location.replace('index_notLogged.html');
 }
 
@@ -237,134 +238,314 @@ async function guardarPlaylistsUsuario(playlists) {
     }
 }
 
-// ============================================================
-// 7. LOGIN
-// ============================================================
-
+/* =========================================================================
+   6. LOGIN
+   ========================================================================= */
 async function mostrarAlertalogin(event) {
-  if (event) event.preventDefault();
+    if (event) event.preventDefault();
 
-  const emailInput = document.getElementById("email");
-  const passInput =
-    document.getElementById("password") ||
-    document.querySelector('#login input[type="password"]') ||
-    document.querySelector('input[type="password"]');
+    const emailInput = document.getElementById("email");
+    const passInput =
+        document.getElementById("password") ||
+        document.querySelector('#login input[type="password"]') ||
+        document.querySelector('input[type="password"]');
 
-  if (!emailInput || !passInput) {
-    alert("No se encontraron los campos del formulario.");
-    return;
-  }
-
-  const identificador = normalizarEmail(emailInput.value);
-  const password = passInput.value;
-
-  if (!identificador || !password) {
-    alert("Completa el correo/usuario y la contraseña.");
-    return;
-  }
-
-  try {
-    const res = await fetch(`${API_URL}/login`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ identificador, password })
-    });
-
-    const data = await res.json().catch(() => ({}));
-
-    if (!res.ok) {
-      alert(data.mensaje || "Credenciales inválidas.");
-      return;
+    if (!emailInput || !passInput) {
+        alert("No se encontraron los campos del formulario.");
+        return;
     }
 
-    // Guardar sesión + token (el backend devuelve _id, nombre, usuario, email, rol, token)
-    guardarSesion(data, data.token);
-    actualizarNavbar();
+    const identificador = normalizarEmail(emailInput.value);
+    const password = passInput.value;
 
-    const toastHTML = document.getElementById("alertaExitologin");
-    if (toastHTML) new bootstrap.Toast(toastHTML).show();
+    if (!identificador || !password) {
+        alert("Completa el correo/usuario y la contraseña.");
+        return;
+    }
 
-    setTimeout(() => {
-      window.location.href = "Index_logged.html";
-    }, 1200);
+    try {
+        const res = await fetch(`${API_URL}/login`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ identificador, password })
+        });
 
-  } catch (error) {
-    console.error("Error de login:", error);
-    alert("No se pudo conectar con el servidor.");
-  }
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+            alert(data.mensaje || "Credenciales inválidas.");
+            return;
+        }
+
+        guardarSesion(data, data.token);
+        actualizarNavbar();
+
+        const toastHTML = document.getElementById("alertaExitologin");
+        if (toastHTML) new bootstrap.Toast(toastHTML).show();
+
+        setTimeout(() => {
+            window.location.href = "Index_logged.html";
+        }, 1200);
+
+    } catch (error) {
+        console.error("Error de login:", error);
+        alert("No se pudo conectar con el servidor.");
+    }
 }
 
-// ============================================================
-// 8. REGISTRO
-// ============================================================
-
+/* =========================================================================
+   7. REGISTRO
+   ========================================================================= */
 async function mostrarAlertaregister(event) {
-  if (event) event.preventDefault();
+    if (event) event.preventDefault();
 
-  const nombre = document.getElementById("nombre")?.value.trim();
-  const usuario = document.getElementById("user")?.value.trim();
-  const email = normalizarEmail(document.getElementById("email")?.value);
-  const telefono = document.getElementById("telefono")?.value.trim() || "";
-  const pass = document.getElementById("contraseña")?.value;
-  const passC = document.getElementById("contraseñaC")?.value;
+    const nombre = document.getElementById("nombre")?.value.trim();
+    const usuario = document.getElementById("user")?.value.trim();
+    const email = normalizarEmail(document.getElementById("email")?.value);
+    const telefono = document.getElementById("telefono")?.value.trim() || "";
+    const pass = document.getElementById("contraseña")?.value;
+    const passC = document.getElementById("contraseñaC")?.value;
 
-  if (!nombre || !usuario || !email || !pass || !passC) {
-    alert("Faltan campos obligatorios.");
-    return;
-  }
-
-  if (nombre.length < 3) {
-    alert("El nombre debe tener al menos 3 caracteres.");
-    return;
-  }
-
-  if (usuario.length < 3) {
-    alert("El nombre de usuario debe tener al menos 3 caracteres.");
-    return;
-  }
-
-  if (!emailValido(email)) {
-    alert("El correo no tiene un formato válido.");
-    return;
-  }
-
-  if (pass.length < 8) {
-    alert("La contraseña debe tener al menos 8 caracteres.");
-    return;
-  }
-
-  if (pass !== passC) {
-    alert("Las contraseñas no coinciden.");
-    return;
-  }
-
-  try {
-    const res = await fetch(`${API_URL}/register`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ nombre, usuario, email, password: pass, telefono })
-    });
-
-    const data = await res.json().catch(() => ({}));
-
-    if (!res.ok) {
-      alert(data.mensaje || "No se pudo completar el registro.");
-      return;
+    if (!nombre || !usuario || !email || !pass || !passC) {
+        alert("Faltan campos obligatorios.");
+        return;
     }
 
-    // Registro exitoso → login automático con el token que devuelve el backend
-    guardarSesion(data, data.token);
-    actualizarNavbar();
+    if (nombre.length < 3) {
+        alert("El nombre debe tener al menos 3 caracteres.");
+        return;
+    }
 
-    const toastHTML = document.getElementById("alertaExitoregister");
-    if (toastHTML) new bootstrap.Toast(toastHTML).show();
+    if (usuario.length < 3) {
+        alert("El nombre de usuario debe tener al menos 3 caracteres.");
+        return;
+    }
 
-    setTimeout(() => {
-      window.location.href = "Index_logged.html";
-    }, 1200);
+    if (!emailValido(email)) {
+        alert("El correo no tiene un formato válido.");
+        return;
+    }
 
-  } catch (error) {
-    console.error("Error de registro:", error);
-    alert("No se pudo conectar con el servidor.");
-  }
+    if (pass.length < 8) {
+        alert("La contraseña debe tener al menos 8 caracteres.");
+        return;
+    }
+
+    if (pass !== passC) {
+        alert("Las contraseñas no coinciden.");
+        return;
+    }
+
+    try {
+        const res = await fetch(`${API_URL}/register`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ nombre, usuario, email, password: pass, telefono })
+        });
+
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok) {
+            alert(data.mensaje || "No se pudo completar el registro.");
+            return;
+        }
+
+        guardarSesion(data, data.token);
+        actualizarNavbar();
+
+        const toastHTML = document.getElementById("alertaExitoregister");
+        if (toastHTML) new bootstrap.Toast(toastHTML).show();
+
+        setTimeout(() => {
+            window.location.href = "Index_logged.html";
+        }, 1200);
+
+    } catch (error) {
+        console.error("Error de registro:", error);
+        alert("No se pudo conectar con el servidor.");
+    }
+}
+/* =========================================================================
+   8. PERSISTENCIA DEL REPRODUCTOR GLOBAL (CROSS-PAGE) — v5
+   ========================================================================= */
+const PLAYER_STORAGE_KEY = 'hourtz_player_state_v1';
+
+function _savePlayerState(player) {
+    if (!player || !player.audio) return;
+    if (player.__leaving) return;
+    try {
+        sessionStorage.setItem(PLAYER_STORAGE_KEY, JSON.stringify({
+            cola: Array.isArray(player.cola) ? player.cola : [],
+            indiceActual: typeof player.indiceActual === 'number' ? player.indiceActual : -1,
+            tiempoActual: player.audio.currentTime || 0,
+            volumen: typeof player.volumen === 'number' ? player.volumen : 25,
+            reproduciendo: !player.audio.paused
+        }));
+    } catch {}
+}
+
+function _loadPlayerState() {
+    try {
+        const raw = sessionStorage.getItem(PLAYER_STORAGE_KEY);
+        return raw ? JSON.parse(raw) : null;
+    } catch { return null; }
+}
+
+function _waitCanPlay(audio, timeoutMs = 6000) {
+    return new Promise((resolve) => {
+        if (!audio) return resolve(false);
+        if (audio.readyState >= 3) return resolve(true);
+        let done = false;
+        const finish = (ok) => { if (done) return; done = true; cleanup(); resolve(ok); };
+        const onCanPlay = () => finish(true);
+        const onError = () => finish(false);
+        const timer = setTimeout(() => finish(false), timeoutMs);
+        const cleanup = () => {
+            clearTimeout(timer);
+            audio.removeEventListener('canplay', onCanPlay);
+            audio.removeEventListener('error', onError);
+        };
+        audio.addEventListener('canplay', onCanPlay, { once: true });
+        audio.addEventListener('error', onError, { once: true });
+    });
+}
+
+async function setupPlayerPersistence(player) {
+    if (!player || !player.audio) return;
+    if (player.__persistenceSetup) return;
+    player.__persistenceSetup = true;
+    window.__hourtzPlayer = player;
+
+    // ---------- 1) RESTAURAR ESTADO ----------
+    const state = _loadPlayerState();
+    if (state && Array.isArray(state.cola) && state.cola.length > 0
+        && state.indiceActual >= 0 && state.cola[state.indiceActual]?.audio) {
+
+        player.cola = state.cola;
+        player.indiceActual = state.indiceActual;
+        player.volumen = typeof state.volumen === 'number' ? state.volumen : 25;
+        player.volumenPrevio = player.volumen;
+        player.audio.volume = player.volumen / 100;
+
+        player.audio.src = state.cola[state.indiceActual].audio;
+        const ok = await _waitCanPlay(player.audio);
+
+        if (ok) {
+            const dur = player.audio.duration;
+            if (isFinite(dur) && dur > 0 && state.tiempoActual > 0) {
+                try { player.audio.currentTime = Math.min(state.tiempoActual, dur - 0.15); } catch {}
+            }
+            if (typeof player.duracion !== 'undefined') {
+                player.duracion = isFinite(dur) ? dur : 0;
+            }
+            if (state.reproduciendo) {
+                try {
+                    await player.audio.play();
+                    player.reproduciendo = true;
+                } catch {
+                    // Autoplay bloqueado → reintentar en el próximo click
+                    player._pendingResume = true;
+                }
+            }
+        } else {
+            player._pendingResume = !!state.reproduciendo;
+        }
+    }
+
+    // ---------- 2) SINCRONIZAR DURACIÓN ----------
+    const syncDuration = () => {
+        if (typeof player.duracion !== 'undefined') {
+            player.duracion = isFinite(player.audio.duration) ? player.audio.duration : 0;
+        }
+    };
+    player.audio.addEventListener('loadedmetadata', syncDuration);
+    player.audio.addEventListener('durationchange', syncDuration);
+
+    // ---------- 3) GUARDADO PERIÓDICO ----------
+    let lastSave = 0;
+    player.audio.addEventListener('timeupdate', () => {
+        if (player.__leaving) return;
+        const now = Date.now();
+        if (now - lastSave < 1200) return;
+        lastSave = now;
+        _savePlayerState(player);
+    });
+    player.audio.addEventListener('pause', () => {
+        if (player.__leaving) return;
+        _savePlayerState(player);
+    });
+    player.audio.addEventListener('ended', () => _savePlayerState(player));
+
+    // ---------- 4) AL SALIR: snapshot + PAUSA inmediata ----------
+    // Pausar AHORA es lo que evita que el audio viejo se solape con el nuevo.
+    // "shouldPlay" respeta la intención del usuario (si estaba en _pendingResume,
+    // significa que quería escuchar → guardamos reproduciendo:true).
+    const onLeave = () => {
+        if (!player.audio) return;
+        player.__leaving = true;
+        const shouldPlay = !player.audio.paused || player._pendingResume;
+        try {
+            sessionStorage.setItem(PLAYER_STORAGE_KEY, JSON.stringify({
+                cola: Array.isArray(player.cola) ? player.cola : [],
+                indiceActual: typeof player.indiceActual === 'number' ? player.indiceActual : -1,
+                tiempoActual: player.audio.currentTime || 0,
+                volumen: typeof player.volumen === 'number' ? player.volumen : 25,
+                reproduciendo: shouldPlay
+            }));
+        } catch {}
+        try { player.audio.pause(); } catch {}
+    };
+    window.addEventListener('pagehide', onLeave);
+    window.addEventListener('beforeunload', onLeave);
+
+    // ---------- 5) AL VOLVER (bfcache) ----------
+    window.addEventListener('pageshow', (e) => {
+        player.__leaving = false;
+        if (e.persisted) {
+            const st = _loadPlayerState();
+            if (st?.reproduciendo && player.audio?.paused) {
+                player._pendingResume = true;
+            }
+        }
+    });
+
+    // ---------- 6) REINTENTO EN CLICK (ignora links de navegación) ----------
+    document.addEventListener('click', async (e) => {
+        if (!player._pendingResume || !player.audio?.paused) return;
+        // Si el click es sobre un link, dejamos que la navegación siga
+        // (el pagehide se encargará de guardar reproduciendo:true).
+        if (e.target.closest('a[href]')) return;
+
+        const track = player.cola[player.indiceActual];
+        if (!track?.audio) return;
+        if (player.audio.readyState < 3 || !isFinite(player.audio.duration) || player.audio.duration <= 0) {
+            player.audio.src = track.audio;
+            player.audio.load();
+        }
+        const ok = await _waitCanPlay(player.audio);
+        if (!ok) return;
+        const st = _loadPlayerState();
+        if (st && st.tiempoActual > 0 && isFinite(player.audio.duration)) {
+            try { player.audio.currentTime = Math.min(st.tiempoActual, player.audio.duration - 0.15); } catch {}
+        }
+        try {
+            await player.audio.play();
+            player._pendingResume = false;
+            player.reproduciendo = true;
+        } catch {}
+    });
+
+    // ---------- 7) HELPER PLAY SEGURO ----------
+    window.__hourtzSafePlay = async function(audio, track) {
+        if (!audio) return;
+        if (!audio.src && track?.audio) {
+            audio.src = track.audio;
+            audio.load();
+        }
+        if (audio.readyState < 3) {
+            const ok = await _waitCanPlay(audio);
+            if (!ok) return;
+        }
+        try { await audio.play(); } catch (e) { console.error('[Player] play:', e); }
+    };
 }
