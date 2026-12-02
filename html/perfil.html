@@ -20,6 +20,16 @@
         .quantum-cursor-aura { position: fixed; left: 0; top: 0; width: 40px; height: 40px; border: 1px solid rgba(0, 240, 255, 0.5); border-radius: 50%; pointer-events: none; z-index: 99998; transition: width 0.2s, height 0.2s, background 0.2s; will-change: transform; }
         .quantum-cursor-aura.hovering { width: 60px; height: 60px; background: rgba(0, 240, 255, 0.1); border-color: var(--cyan); }
 
+        .quantum-scroll {
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(0, 240, 255, 0.45) rgba(255, 255, 255, 0.05);
+        }
+        .quantum-scroll::-webkit-scrollbar { width: 5px; }
+        .quantum-scroll::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.04); border-radius: 4px; }
+        .quantum-scroll::-webkit-scrollbar-thumb { background: rgba(0, 240, 255, 0.45); border-radius: 4px; }
+        .quantum-scroll::-webkit-scrollbar-thumb:hover { background: var(--cyan, #00f0ff); }
+
         .stat-btn { cursor: pointer; transition: transform 0.18s ease, border-color 0.25s ease, box-shadow 0.25s ease; }
         .stat-btn:hover { transform: translateY(-2px); border-color: var(--cyan) !important; box-shadow: 0 0 16px rgba(0, 240, 255, 0.22); }
 
@@ -199,7 +209,7 @@
                         </button>
                     </div>
 
-                    <div class="row g-2">
+                    <div class="row g-2 quantum-scroll pe-1" style="max-height: 460px; overflow-x: hidden;">
                         <template x-for="p in (perfilData?.playlists || [])" :key="p.id || p._id || p.nombre">
                             <div class="col-12 col-md-6 col-lg-4">
                                 <div class="playlist-mini-card h-100" :class="{ 'is-open': playlistAbiertaId === (p.id || p._id || p.nombre) }">
@@ -224,7 +234,7 @@
                                     </div>
 
                                     <div x-show="playlistAbiertaId === (p.id || p._id || p.nombre)" x-cloak x-transition>
-                                        <div class="border-top border-secondary border-opacity-25">
+                                        <div class="border-top border-secondary border-opacity-25 quantum-scroll" style="max-height: 225px;">
                                             <template x-for="(c, idx) in (p.canciones || [])" :key="c.id || idx">
                                                 <div class="playlist-track-row d-flex align-items-center gap-2 px-2 py-1" :class="{ 'playing': cancionActual?.id === c.id }" @click="reproducirCancion(c, p)">
                                                     <span class="text-secondary font-monospace" style="font-size: 0.7rem; width: 18px;" x-text="idx + 1"></span>
@@ -290,12 +300,16 @@
                     <div class="time-labels"><span x-text="formatearTiempo(tiempoActual)"></span><span x-text="formatearTiempo(duracion)"></span></div>
                 </div>
                 <div class="action-buttons">
-                    <button class="btn-action" @click="anterior()"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16"><path d="M.5 3.5A.5.5 0 0 1 1 4v8a.5.5 0 0 1-1 0V4a.5.5 0 0 1 .5-.5zm15 0A.5.5 0 0 1 16 4v8a.5.5 0 0 1-1 0V4a.5.5 0 0 1 .5-.5zm-7.5 0A.5.5 0 0 1 8.5 4v8a.5.5 0 0 1-.5.5 4.5 4.5 0 0 1-4.5-4.5V4.5A.5.5 0 0 1 8 4z"/></svg></button>
+                    <button class="btn-action" @click="anterior()" title="Anterior">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16"><path d="M4 4a.5.5 0 0 1 1 0v3.248l6.267-3.636c.54-.313 1.232.066 1.232.696v7.384c0 .63-.692 1.01-1.232.697L5 8.753V12a.5.5 0 0 1-1 0V4z"/></svg>
+                    </button>
                     <button class="btn-play-main" @click="togglePlay()">
                         <svg x-show="!reproduciendo" xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16"><path d="m11.596 8.697-6.363 3.692c-.54.313-1.233-.066-1.233-.697V4.308c0-.63.692-1.01 1.233-.696l6.363 3.692a.802.802 0 0 1 0 1.393z"/></svg>
                         <svg x-show="reproduciendo" xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="currentColor" viewBox="0 0 16 16"><path d="M5.5 3.5A1.5 1.5 0 0 1 7 5v6a1.5 1.5 0 0 1-3 0V5a1.5 1.5 0 0 1 1.5-1.5zm5 0A1.5 1.5 0 0 1 12 5v6a1.5 1.5 0 0 1-3 0V5a1.5 1.5 0 0 1 1.5-1.5z"/></svg>
                     </button>
-                    <button class="btn-action" @click="siguiente()"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16"><path d="M15.5 3.5A.5.5 0 0 0 15 4v8a.5.5 0 0 0 1 0V4a.5.5 0 0 0-.5-.5zm-15 0A.5.5 0 0 0 0 4v8a.5.5 0 0 0 1 0V4a.5.5 0 0 0-.5-.5zm7.5 0a.5.5 0 0 0-.5.5v8a.5.5 0 0 0 .5.5 4.5 4.5 0 0 0 4.5-4.5V4.5a.5.5 0 0 0-.5-.5h-4z"/></svg></button>
+                    <button class="btn-action" @click="siguiente()" title="Siguiente">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor" viewBox="0 0 16 16"><path d="M12.5 4a.5.5 0 0 0-1 0v3.248L5.233 3.612C4.693 3.3 4 3.678 4 4.308v7.384c0 .63.692 1.01 1.233.697L11.5 8.753V12a.5.5 0 0 0 1 0V4z"/></svg>
+                    </button>
                 </div>
                 <div class="d-flex align-items-center gap-2 mb-4 px-2">
                     <button type="button" class="btn-action text-white d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width: 28px; height: 28px;" @click="if (Number(volumen) > 0) { volumenPrevio = Number(volumen); volumen = 0; } else { volumen = volumenPrevio || 50; } cambiarVolumen()">
@@ -306,12 +320,26 @@
                 </div>
                 <div class="queue-section mt-2">
                     <div class="queue-header d-flex justify-content-between text-secondary font-monospace mb-2" style="font-size: 0.8rem;"><span>COLA DE REPRODUCCIÓN</span><span x-text="`${cola.length} PISTAS`"></span></div>
-                    <div class="queue-list" style="max-height: 200px; overflow-y: auto;">
+                    <div class="queue-list quantum-scroll" style="max-height: 200px;">
                         <template x-for="(c, idx) in cola" :key="`${c.id}-${idx}`">
-                            <div class="queue-item d-flex align-items-center gap-2 mb-2 p-1" :class="{ 'bg-secondary bg-opacity-25': indiceActual === idx }" @click="seleccionarDeCola(idx, false)" style="cursor:pointer; border-bottom: 1px solid #222;">
+                            <div class="queue-item d-flex align-items-center gap-2 mb-2 p-1"
+                                 draggable="true"
+                                 @dragstart="dragIndex = idx; $event.dataTransfer.effectAllowed = 'move'"
+                                 @dragover.prevent="dragOverIndex = idx"
+                                 @dragleave="if (dragOverIndex === idx) dragOverIndex = null"
+                                 @drop.prevent="if (dragIndex !== null && dragIndex !== idx) moverEnCola(dragIndex, idx); dragIndex = null; dragOverIndex = null"
+                                 @dragend="dragIndex = null; dragOverIndex = null"
+                                 :class="{ 'bg-secondary bg-opacity-25': indiceActual === idx }"
+                                 :style="`cursor: grab; border-bottom: 1px solid #222; ${dragOverIndex === idx && dragIndex !== idx ? 'border-top: 2px solid var(--cyan);' : ''} ${dragIndex === idx ? 'opacity: 0.45;' : ''}`"
+                                 @click="seleccionarDeCola(idx, false)">
+                                <span class="text-secondary font-monospace user-select-none px-1" style="font-size: 0.8rem;" title="Arrastrar para reordenar">⋮⋮</span>
                                 <img :src="c.imagen" class="rounded" style="width: 35px; height: 35px; object-fit:cover;">
                                 <div class="flex-grow-1 overflow-hidden"><div class="text-white text-truncate" style="font-size: 0.85rem;" x-text="c.titulo || c.nombre"></div><div class="text-secondary text-truncate" style="font-size: 0.7rem;" x-text="c.artista || c.descripcion"></div></div>
-                                <button class="btn btn-sm text-danger" @click.stop="quitarDeCola(idx)">✕</button>
+                                <div class="d-flex align-items-center gap-1 flex-shrink-0" @click.stop>
+                                    <button type="button" class="btn btn-sm text-secondary p-0 px-1" style="font-size: 0.7rem;" :disabled="idx === 0" @click="moverEnCola(idx, idx - 1)" title="Subir">▲</button>
+                                    <button type="button" class="btn btn-sm text-secondary p-0 px-1" style="font-size: 0.7rem;" :disabled="idx === cola.length - 1" @click="moverEnCola(idx, idx + 1)" title="Bajar">▼</button>
+                                    <button type="button" class="btn btn-sm text-danger p-0 px-1" @click="quitarDeCola(idx)" title="Quitar">✕</button>
+                                </div>
                             </div>
                         </template>
                         <div x-show="cola.length === 0" class="text-secondary text-center small py-3">Cola vacía</div>
@@ -433,6 +461,7 @@
                 playlistAbiertaId: null,
 
                 cola: [], audio: null, indiceActual: -1, reproduciendo: false,
+                dragIndex: null, dragOverIndex: null,
                 tiempoActual: 0, duracion: 0, progreso: 0,
                 volumen: 25, volumenPrevio: 25,
                 audioContext: null, analyser: null, dataArray: null, sourceNode: null, animationFrameId: null,
@@ -660,11 +689,72 @@
                     }
                 },
 
-                siguiente() { if (this.cola.length) this.seleccionarDeCola((this.indiceActual + 1) % this.cola.length, false); },
-                anterior() { if (this.cola.length) this.seleccionarDeCola((this.indiceActual - 1 + this.cola.length) % this.cola.length, false); },
+                siguiente() {
+                    if (!this.cola.length) return;
+
+                    if (this.indiceActual >= 0 && this.indiceActual < this.cola.length) {
+                        this.cola.splice(this.indiceActual, 1);
+                    }
+
+                    if (this.cola.length === 0) {
+                        this.audio.pause();
+                        this.audio.currentTime = 0;
+                        this.audio.removeAttribute('src');
+                        this.reproduciendo = false;
+                        this.indiceActual = -1;
+                        this.tiempoActual = 0;
+                        this.duracion = 0;
+                        this.progreso = 0;
+                        cancelAnimationFrame(this.animationFrameId);
+                        return;
+                    }
+
+                    const siguienteIdx = (this.indiceActual < 0 || this.indiceActual >= this.cola.length) ? 0 : this.indiceActual;
+                    this.indiceActual = -1;
+                    this.seleccionarDeCola(siguienteIdx, false);
+                },
+
+                anterior() {
+                    if (!this.cola.length) return;
+
+                    const veniaDe = this.indiceActual;
+                    if (veniaDe >= 0 && veniaDe < this.cola.length) {
+                        this.cola.splice(veniaDe, 1);
+                    }
+
+                    if (this.cola.length === 0) {
+                        this.audio.pause();
+                        this.audio.currentTime = 0;
+                        this.audio.removeAttribute('src');
+                        this.reproduciendo = false;
+                        this.indiceActual = -1;
+                        this.tiempoActual = 0;
+                        this.duracion = 0;
+                        this.progreso = 0;
+                        cancelAnimationFrame(this.animationFrameId);
+                        return;
+                    }
+
+                    const anteriorIdx = veniaDe > 0 ? Math.min(veniaDe - 1, this.cola.length - 1) : this.cola.length - 1;
+                    this.indiceActual = -1;
+                    this.seleccionarDeCola(anteriorIdx, false);
+                },
 
                 cambiarTiempo(val) { if (this.duracion) this.audio.currentTime = (val / 100) * this.duracion; },
                 cambiarVolumen() { if (this.audio) this.audio.volume = Number(this.volumen) / 100; },
+
+                moverEnCola(fromIdx, toIdx) {
+                    if (fromIdx < 0 || fromIdx >= this.cola.length || toIdx < 0 || toIdx >= this.cola.length || fromIdx === toIdx) return;
+                    const [item] = this.cola.splice(fromIdx, 1);
+                    this.cola.splice(toIdx, 0, item);
+                    if (this.indiceActual === fromIdx) {
+                        this.indiceActual = toIdx;
+                    } else if (fromIdx < this.indiceActual && toIdx >= this.indiceActual) {
+                        this.indiceActual--;
+                    } else if (fromIdx > this.indiceActual && toIdx <= this.indiceActual) {
+                        this.indiceActual++;
+                    }
+                },
 
                 quitarDeCola(idx) {
                     if (idx === this.indiceActual) {
@@ -815,7 +905,7 @@
                     reader.onload = (e) => {
                         const img = new Image();
                         img.onload = () => {
-                            const maxDim = 300;
+                            const maxDim = 320;
                             let width = img.width, height = img.height;
                             if (width > maxDim || height > maxDim) {
                                 if (width > height) { height = Math.round((height * maxDim) / width); width = maxDim; }
@@ -824,7 +914,7 @@
                             const canvas = document.createElement('canvas');
                             canvas.width = width; canvas.height = height;
                             canvas.getContext('2d').drawImage(img, 0, 0, width, height);
-                            this.form.avatar = canvas.toDataURL('image/jpeg', 0.82);
+                            this.form.avatar = canvas.toDataURL('image/jpeg', 0.8);
                         };
                         img.src = e.target.result;
                     };
@@ -838,24 +928,26 @@
                 },
 
                 async guardar() {
-                    const token = sessionStorage.getItem('token');
-                    if (!token) return;
                     this.guardando = true;
                     try {
+                        const token = sessionStorage.getItem('token');
                         const res = await fetch(`${this.getBaseUrl()}/perfil`, {
                             method: 'PUT',
                             headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` },
-                            body: JSON.stringify({ nombre: this.form.nombre, sobreMi: this.form.sobreMi, avatar: this.form.avatar })
+                            body: JSON.stringify({
+                                nombre: (this.form.nombre || '').trim(),
+                                sobreMi: (this.form.sobreMi || '').trim(),
+                                avatar: (this.form.avatar || '').trim()
+                            })
                         });
                         const data = await res.json().catch(() => ({}));
                         if (res.ok) {
-                            const usuario = (data?.usuario && typeof data.usuario === 'object') ? data.usuario : { ...this.perfilData, ...this.form };
-                            this.perfilData = usuario;
-                            sessionStorage.setItem('usuarioActivo', JSON.stringify(usuario));
+                            const actualizado = (data?.usuario && typeof data.usuario === 'object') ? data.usuario : data;
+                            this.perfilData = { ...this.perfilData, ...actualizado };
+                            sessionStorage.setItem('usuarioActivo', JSON.stringify(this.perfilData));
                             bootstrap.Modal.getInstance(document.getElementById('modalEditar'))?.hide();
-                            alert('Perfil actualizado');
                         } else {
-                            alert(data.mensaje || 'No se pudo actualizar el perfil.');
+                            alert('Error al guardar: ' + (data.mensaje || 'Inténtalo de nuevo'));
                         }
                     } catch (e) { console.error(e); alert('Error de red al guardar el perfil.'); }
                     finally { this.guardando = false; }
