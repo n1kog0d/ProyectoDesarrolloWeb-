@@ -180,7 +180,7 @@
         .winamp-progress-bg { border: 1px solid #444; height: 22px; position: relative; background: #000; width: 100%; }
         .winamp-progress-fill { height: 100%; background: #0f0; transition: width 0.2s linear; }
 
-        /* === ECUALIZADOR PROFESIONAL DE ESTUDIO (10 BANDAS + PREAMP + LIMITER + VU) === */
+        /* === ECUALIZADOR PROFESIONAL DE ESTUDIO (10 BANDAS + TRUE BYPASS + VU) === */
         .quantum-eq-panel {
             background: linear-gradient(180deg, rgba(7, 11, 19, 0.95) 0%, rgba(3, 5, 10, 0.98) 100%);
             border: 1px solid rgba(0, 240, 255, 0.32);
@@ -220,18 +220,18 @@
             box-shadow: 0 0 10px rgba(0, 240, 255, 0.28);
         }
         .eq-reset-btn {
-            background: rgba(245, 158, 11, 0.14);
-            border: 1px solid rgba(245, 158, 11, 0.55);
+            background: rgba(245, 158, 11, 0.16);
+            border: 1px solid rgba(245, 158, 11, 0.65);
             color: #fbbf24;
             font-family: monospace;
             font-size: 0.68rem;
             font-weight: 700;
-            padding: 3px 9px;
+            padding: 3px 10px;
             border-radius: 5px;
             transition: all 0.18s ease;
         }
         .eq-reset-btn:hover {
-            background: rgba(245, 158, 11, 0.28);
+            background: rgba(245, 158, 11, 0.3);
             color: #fff;
             border-color: #fbbf24;
         }
@@ -441,22 +441,19 @@
         .offcanvas-cover.playing { animation-play-state: running; }
         @keyframes spinSlow { 100% { transform: rotate(360deg); } }
 
-        /* === EFECTO ZA WARUDO (JOJO'S BIZARRE ADVENTURE) === */
+        /* === EFECTO ZA WARUDO === */
         body.jojo-phase-burst .marquee-container,
         body.jojo-phase-burst .quantum-navbar,
         body.jojo-phase-burst main,
         body.jojo-phase-burst .quantum-footer {
             animation: jojoScreenShake 0.45s cubic-bezier(.36,.07,.19,.97) both, jojoColorInvertBurst 0.85s ease-out forwards;
         }
-        body.jojo-phase-burst .marquee-content {
-            animation-play-state: paused !important;
-        }
+        body.jojo-phase-burst .marquee-content { animation-play-state: paused !important; }
         body.jojo-phase-burst #nyanBg,
         body.jojo-phase-burst #dvd-logo,
         body.jojo-phase-burst #spaceCanvas {
             filter: invert(1) hue-rotate(250deg) saturate(3) contrast(1.6);
         }
-
         body.jojo-phase-frozen .marquee-container,
         body.jojo-phase-frozen .quantum-navbar,
         body.jojo-phase-frozen main,
@@ -467,10 +464,7 @@
             filter: grayscale(0.88) contrast(1.4) brightness(0.75) sepia(0.25) hue-rotate(175deg);
             transition: filter 0.35s ease;
         }
-        body.jojo-phase-frozen .marquee-content {
-            animation-play-state: paused !important;
-        }
-
+        body.jojo-phase-frozen .marquee-content { animation-play-state: paused !important; }
         body.jojo-phase-resume .marquee-container,
         body.jojo-phase-resume .quantum-navbar,
         body.jojo-phase-resume main,
@@ -490,7 +484,6 @@
             80% { transform: translate3d(5px, -4px, 0) rotate(0.3deg); }
             90% { transform: translate3d(-3px, 2px, 0) rotate(0deg); }
         }
-
         @keyframes jojoColorInvertBurst {
             0% { filter: invert(0) hue-rotate(0deg) saturate(1) contrast(1); }
             18% { filter: invert(1) hue-rotate(90deg) saturate(3.5) contrast(1.8); }
@@ -498,7 +491,6 @@
             75% { filter: invert(0.85) hue-rotate(310deg) saturate(2.2) contrast(1.5); }
             100% { filter: grayscale(0.88) contrast(1.4) brightness(0.75) sepia(0.25) hue-rotate(175deg); }
         }
-
         @keyframes jojoResumeSnap {
             0% { filter: invert(1) hue-rotate(210deg) saturate(2.8) contrast(1.6); transform: scale(1.015); }
             50% { filter: invert(0.3) hue-rotate(60deg) saturate(1.5) contrast(1.2); transform: scale(0.995); }
@@ -517,7 +509,6 @@
             overflow: hidden;
             background: radial-gradient(circle at center, rgba(138, 43, 226, 0.14) 0%, rgba(5, 5, 15, 0.55) 100%);
         }
-
         .jojo-shockwave {
             position: absolute;
             width: 140vmax;
@@ -529,13 +520,8 @@
             transform: scale(0);
             opacity: 0;
         }
-        .zawarudo-overlay.phase-burst .jojo-shockwave {
-            animation: jojoShockwaveExpand 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-        }
-        .zawarudo-overlay.phase-resume .jojo-shockwave {
-            animation: jojoShockwaveCollapse 0.45s ease-in forwards;
-        }
-
+        .zawarudo-overlay.phase-burst .jojo-shockwave { animation: jojoShockwaveExpand 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .zawarudo-overlay.phase-resume .jojo-shockwave { animation: jojoShockwaveCollapse 0.45s ease-in forwards; }
         @keyframes jojoShockwaveExpand {
             0% { transform: scale(0.02); opacity: 1; }
             70% { transform: scale(1); opacity: 0.9; }
@@ -545,30 +531,20 @@
             0% { transform: scale(1.2); opacity: 0.85; border-color: #00f0ff; }
             100% { transform: scale(0); opacity: 0; }
         }
-
         .jojo-speedlines {
             position: absolute;
             inset: -20%;
-            background: repeating-conic-gradient(
-                from 0deg,
-                rgba(255, 215, 0, 0.28) 0deg 2deg,
-                transparent 2deg 9deg,
-                rgba(180, 0, 255, 0.25) 9deg 11deg,
-                transparent 11deg 18deg
-            );
+            background: repeating-conic-gradient(from 0deg, rgba(255, 215, 0, 0.28) 0deg 2deg, transparent 2deg 9deg, rgba(180, 0, 255, 0.25) 9deg 11deg, transparent 11deg 18deg);
             -webkit-mask-image: radial-gradient(circle, transparent 22%, black 62%);
             mask-image: radial-gradient(circle, transparent 22%, black 62%);
             opacity: 0;
         }
-        .zawarudo-overlay.phase-burst .jojo-speedlines {
-            animation: jojoSpeedlinesFlash 0.85s ease-out forwards;
-        }
+        .zawarudo-overlay.phase-burst .jojo-speedlines { animation: jojoSpeedlinesFlash 0.85s ease-out forwards; }
         @keyframes jojoSpeedlinesFlash {
             0% { opacity: 0; transform: scale(0.8) rotate(0deg); }
             25% { opacity: 1; }
             100% { opacity: 0; transform: scale(1.2) rotate(12deg); }
         }
-
         .jojo-clock-ring {
             position: absolute;
             width: min(72vw, 460px);
@@ -583,7 +559,6 @@
             40% { opacity: 0.9; }
             100% { transform: scale(1) rotate(0deg); opacity: 0.45; }
         }
-
         .zawarudo-glitch {
             position: relative;
             z-index: 2;
@@ -614,7 +589,6 @@
             0% { transform: scale(2.4); opacity: 0; }
             100% { transform: scale(1); opacity: 1; }
         }
-
         .jojo-menacing {
             position: absolute;
             font-family: 'Impact', 'Yu Gothic', sans-serif;
@@ -629,7 +603,6 @@
         .jojo-menacing.m2 { top: 22%; right: 8%; font-size: 2.8rem; transform: rotate(12deg); animation-delay: 0.2s; }
         .jojo-menacing.m3 { bottom: 16%; left: 10%; font-size: 2.7rem; transform: rotate(-8deg); animation-delay: 0.35s; }
         .jojo-menacing.m4 { bottom: 14%; right: 8%; font-size: 3.4rem; transform: rotate(15deg); animation-delay: 0.15s; }
-
         @keyframes jojoMenacingFloat {
             0% { transform: translateY(0px) scale(0.95) rotate(-6deg); opacity: 0.75; }
             100% { transform: translateY(-10px) scale(1.08) rotate(6deg); opacity: 1; }
@@ -883,9 +856,9 @@
                         <div class="d-flex align-items-center gap-2">
                             <h4 class="fw-bold font-monospace text-cyan mb-0 fs-5">SYS.EQUALIZER // PRO STUDIO DSP</h4>
                             <span class="badge font-monospace"
-                                  :class="reproduciendo ? 'bg-info text-dark' : 'bg-dark text-secondary border border-secondary'"
+                                  :class="estaEcualizado ? 'bg-info text-dark' : 'bg-dark text-success border border-success'"
                                   style="font-size: 0.65rem;"
-                                  x-text="reproduciendo ? '● LIVE 10-BAND' : 'STANDBY'"></span>
+                                  x-text="estaEcualizado ? '● EQ ACTIVE' : '● TRUE BYPASS (0 dB)'"></span>
                         </div>
                         <div class="d-flex flex-wrap align-items-center gap-1">
                             <button type="button"
@@ -906,7 +879,7 @@
                             <button type="button"
                                     class="eq-reset-btn ms-1"
                                     @click="resetearEQ()"
-                                    title="Volver canción a sonido normal (0 dB Flat)">↺ REINICIAR (DEFAULT)</button>
+                                    title="Volver canción a sonido normal original (0 dB)">↺ REINICIAR (DEFAULT)</button>
                             <button type="button"
                                     class="eq-preset-btn"
                                     :class="eqEnabled ? 'active' : 'text-danger border-danger'"
@@ -1133,7 +1106,10 @@
     <div class="offcanvas offcanvas-end quantum-offcanvas text-light" tabindex="-1" id="reproductorLateral" style="z-index: 1055;">
         <div class="offcanvas-header">
             <h5 class="offcanvas-title fw-bold font-monospace text-cyan">SYS.PLAYER_V.2</h5>
-            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+            <div class="d-flex align-items-center gap-2">
+                <button type="button" class="eq-reset-btn" @click="resetearEQ()" title="Resetear ecualizador a sonido normal">↺ EQ NORMAL</button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+            </div>
         </div>
         <div class="offcanvas-body">
             <div class="visualizer-container">
@@ -1212,10 +1188,25 @@
     </div>
 
     <script>
-        // Marcar que Index_logged gestiona su propia instancia de presencia
         window.__hourtzIndexPresenceActive = true;
 
-        // Compartir AudioContext y MediaElementSource de forma segura entre el EQ DSP y el visualizador 3D
+        function limpiarAlmacenamientoEQ() {
+            try {
+                [localStorage, sessionStorage].forEach((store) => {
+                    if (!store) return;
+                    const keys = [];
+                    for (let i = 0; i < store.length; i++) {
+                        const k = store.key(i);
+                        if (k && /eq|equaliz|ecualiz|biquad|preamp|limiter/i.test(k)) {
+                            keys.push(k);
+                        }
+                    }
+                    keys.forEach((k) => store.removeItem(k));
+                });
+            } catch {}
+        }
+        limpiarAlmacenamientoEQ();
+
         (function() {
             const NativeAudioCtx = window.AudioContext || window.webkitAudioContext;
             if (NativeAudioCtx && !window.__hourtzAudioCtxPatched) {
@@ -1258,13 +1249,13 @@
                 audioContext: null, analyser: null, dataArray: null, sourceNode: null, animationFrameId: null,
                 playlistExpandida: null,
 
-                // Estado del Ecualizador Profesional de Estudio (10 Bandas ISO + Preamp + Limiter + VU)
+                // Ecualizador con True Direct Bypass (0 dB real sin filtros activos por defecto)
                 eqEnabled: true,
                 eqPreset: 'FLAT',
                 eqVizMode: 'HYBRID',
                 eqPreamp: 0,
                 eqQFactor: 1.4,
-                eqLimiterOn: true,
+                eqLimiterOn: false,
                 limiterGrDb: '0.0',
                 vuLeft: 4,
                 vuRight: 4,
@@ -1289,19 +1280,21 @@
                 eqTimeData: null,
                 eqPeaks: new Float32Array(50),
 
-                // Estado de Usuarios Activos y Conectados en Tiempo Real (Sondeo 2s + Página Visitada)
+                // Presencia en tiempo real
                 usuariosConectados: [],
                 ultimaSyncConectados: '--:--:--',
-                presenceBackendMode: 'auto',
+                presenceBackendMode: 'mqtt',
                 presenceWorker: null,
                 presenceFallbackTimer: null,
                 mqttClient: null,
                 mqttPeersMap: new Map(),
                 tabSessionId: Math.random().toString(36).slice(2, 8),
                 presenceSeq: 0,
-                _syncInFlight: false,
-                _syncStartedAt: 0,
                 _lastPresenceHash: '',
+
+                get estaEcualizado() {
+                    return this.eqEnabled && (this.eqPreamp !== 0 || this.eqBands.some(b => Number(b.gain) !== 0));
+                },
 
                 get paginasFiltradas() {
                     const t = this.busquedaNav.toLowerCase().trim();
@@ -1345,14 +1338,14 @@
                 },
 
                 async init() {
+                    limpiarAlmacenamientoEQ();
+                    window.resetearEcualizadorHourtz = () => this.resetearEQ();
+
                     this.initSpaceCanvas();
                     this.initDragToScroll();
                     this.initDvdLogo();
                     this.initNyanCat();
                     this.listenKonamiCode();
-                    // Limpiar residuos de ecualización previa para arrancar siempre en FLAT (0 dB normal)
-                    try { localStorage.removeItem('hourtz_pro_eq_v1'); } catch {}
-
                     this.reconstruirListaConectados();
 
                     try {
@@ -1393,6 +1386,7 @@
                         if (this.audioContext && this.audioContext.state === 'suspended') {
                             this.audioContext.resume().catch(() => {});
                         }
+                        this.actualizarEnrutamientoDSP();
                         this.renderVisualizer();
                         this.emitirLatidoPresencia();
                     });
@@ -1432,14 +1426,19 @@
                     });
 
                     const offcanvasEl = document.getElementById('reproductorLateral');
-                    offcanvasEl.addEventListener('show.bs.offcanvas', () => document.body.classList.add('offcanvas-open'));
+                    offcanvasEl.addEventListener('show.bs.offcanvas', () => {
+                        document.body.classList.add('offcanvas-open');
+                        this.actualizarEnrutamientoDSP();
+                    });
                     offcanvasEl.addEventListener('hide.bs.offcanvas', () => document.body.classList.remove('offcanvas-open'));
 
                     await setupPlayerPersistence(this);
+                    // Garantizar que setupPlayerPersistence no deje filtros activos tras recargar
+                    this.resetearEQ();
                     this.initUsuariosConectados();
                 },
 
-                /* === PRESENCIA EN TIEMPO REAL CADA 2s + PÁGINA VISITADA === */
+                /* === SONDA ONLINE EN TIEMPO REAL SIN DESCONEXIÓN AL CAMBIAR DE PÁGINA === */
                 normalizarNombrePagina(rawPage) {
                     const p = String(rawPage || '').toLowerCase();
                     if (p.includes('playlist')) return 'Playlist';
@@ -1475,28 +1474,28 @@
                     };
                 },
 
-                reconstruirListaConectados(peersExternos = null) {
+                reconstruirListaConectados() {
                     const yo = this.obtenerPerfilActualPresencia();
                     const mapa = new Map();
                     const misOtrasPaginas = new Set();
-
-                    const fuente = peersExternos || Array.from(this.mqttPeersMap.values());
                     const ahoraLocal = Date.now();
 
-                    fuente.forEach((p) => {
-                        if (!p) return;
-                        if (p.receivedAt && (ahoraLocal - p.receivedAt > 7500)) return;
-                        const k = String(p._id || p.id || p.usuario || p.key || '');
-                        if (!k) return;
+                    for (const [mapKey, p] of this.mqttPeersMap.entries()) {
+                        if (!p) continue;
+                        if (p.receivedAt && (ahoraLocal - p.receivedAt > 6500)) {
+                            this.mqttPeersMap.delete(mapKey);
+                            continue;
+                        }
+                        const k = String(p.key || p._id || p.usuario || '');
+                        if (!k) continue;
 
                         const pag = this.normalizarNombrePagina(p.pagina);
 
-                        // Si tienes otra pestaña abierta (ej. Playlist o Perfil), mostrarla junto a Inicio
                         if (k === yo.key) {
                             if (p.tabId && p.tabId !== this.tabSessionId && pag !== 'Inicio') {
                                 misOtrasPaginas.add(pag);
                             }
-                            return;
+                            continue;
                         }
 
                         const prev = mapa.get(k);
@@ -1512,7 +1511,7 @@
                                 _receivedAt: p.receivedAt || ahoraLocal
                             });
                         }
-                    });
+                    }
 
                     const paginasYo = ['Inicio', ...Array.from(misOtrasPaginas)].join(' + ');
                     const listaFinal = [
@@ -1538,18 +1537,7 @@
 
                 crearWorkerSondeo(intervaloMs = 2000) {
                     try {
-                        const code = `
-                            let timer = null;
-                            self.onmessage = function(e) {
-                                if (e.data === 'start') {
-                                    if (timer) clearInterval(timer);
-                                    timer = setInterval(() => self.postMessage('tick'), ${intervaloMs});
-                                } else if (e.data === 'stop') {
-                                    if (timer) clearInterval(timer);
-                                    timer = null;
-                                }
-                            };
-                        `;
+                        const code = `setInterval(() => self.postMessage('tick'), ${intervaloMs});`;
                         const blob = new Blob([code], { type: 'application/javascript' });
                         const url = URL.createObjectURL(blob);
                         const worker = new Worker(url);
@@ -1563,7 +1551,6 @@
                 async initUsuariosConectados() {
                     const reanudarAlVolver = () => {
                         if (document.visibilityState === 'hidden') return;
-                        this._syncInFlight = false;
                         if (this.mqttClient && !this.mqttClient.connected) {
                             try { this.mqttClient.reconnect(); } catch {}
                         }
@@ -1574,112 +1561,45 @@
                     window.addEventListener('focus', reanudarAlVolver);
                     window.addEventListener('online', reanudarAlVolver);
                     window.addEventListener('pageshow', reanudarAlVolver);
-                    window.addEventListener('pagehide', () => this.notificarSalidaPresencia());
-                    window.addEventListener('beforeunload', () => this.notificarSalidaPresencia());
 
-                    await this.emitirLatidoPresencia();
+                    // Exponer cierre explícito solo para cuando se cierra sesión
+                    window.__hourtzNotificarLogout = () => this.notificarSalidaExplicita();
+
+                    await this.iniciarMqttPresencia();
 
                     this.presenceWorker = this.crearWorkerSondeo(2000);
                     if (this.presenceWorker) {
                         this.presenceWorker.onmessage = () => {
-                            this.limpiarPeersExpirados();
+                            this.reconstruirListaConectados();
                             this.emitirLatidoPresencia();
                         };
-                        this.presenceWorker.postMessage('start');
                     } else {
                         this.presenceFallbackTimer = setInterval(() => {
-                            this.limpiarPeersExpirados();
+                            this.reconstruirListaConectados();
                             this.emitirLatidoPresencia();
                         }, 2000);
                     }
                 },
 
-                limpiarPeersExpirados() {
-                    const ahora = Date.now();
-                    let huboCambios = false;
-                    for (const [k, peer] of this.mqttPeersMap.entries()) {
-                        if (ahora - (peer.receivedAt || 0) > 7500) {
-                            this.mqttPeersMap.delete(k);
-                            huboCambios = true;
-                        }
-                    }
-                    if (huboCambios) this.reconstruirListaConectados();
-                },
-
                 async emitirLatidoPresencia() {
-                    if (this._syncInFlight && (Date.now() - this._syncStartedAt < 2400)) return;
-                    this._syncInFlight = true;
-                    this._syncStartedAt = Date.now();
-
-                    try {
-                        const yo = this.obtenerPerfilActualPresencia();
-
-                        if (this.presenceBackendMode === 'mqtt') {
-                            if (!this.mqttClient) {
-                                await this.iniciarMqttPresencia();
-                            } else {
-                                if (!this.mqttClient.connected) {
-                                    try { this.mqttClient.reconnect(); } catch {}
-                                }
-                                this.publicarMqttPresencia(yo);
-                            }
-                            this.reconstruirListaConectados();
-                            return;
+                    const yo = this.obtenerPerfilActualPresencia();
+                    if (!this.mqttClient) {
+                        await this.iniciarMqttPresencia();
+                    } else {
+                        if (!this.mqttClient.connected) {
+                            try { this.mqttClient.reconnect(); } catch {}
                         }
-
-                        const token = sessionStorage.getItem('token');
-                        const baseUrl = typeof API_URL !== 'undefined' ? API_URL : 'http://184.197.72.83/api/auth';
-
-                        if (!token) {
-                            this.presenceBackendMode = 'mqtt';
-                            await this.iniciarMqttPresencia();
-                            return;
-                        }
-
-                        const controller = new AbortController();
-                        const timeoutId = setTimeout(() => controller.abort(), 2200);
-
-                        const res = await fetch(`${baseUrl}/presencia`, {
-                            method: 'POST',
-                            signal: controller.signal,
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'Authorization': `Bearer ${token}`
-                            },
-                            body: JSON.stringify(yo)
-                        });
-                        clearTimeout(timeoutId);
-
-                        if (res.ok) {
-                            this.presenceBackendMode = 'api';
-                            const data = await res.json();
-                            const lista = (Array.isArray(data) ? data : (Array.isArray(data?.online) ? data.online : []))
-                                .map(item => ({ ...item, receivedAt: Date.now() }));
-                            this.reconstruirListaConectados(lista);
-                        } else if (res.status === 404 || res.status === 405) {
-                            this.presenceBackendMode = 'mqtt';
-                            await this.iniciarMqttPresencia();
-                        } else {
-                            this.reconstruirListaConectados();
-                        }
-                    } catch {
-                        if (this.presenceBackendMode === 'auto') {
-                            this.presenceBackendMode = 'mqtt';
-                            await this.iniciarMqttPresencia();
-                        } else {
-                            this.reconstruirListaConectados();
-                        }
-                    } finally {
-                        this._syncInFlight = false;
+                        this.publicarMqttPresencia(yo);
                     }
+                    this.reconstruirListaConectados();
                 },
 
                 cargarLibreriaMqtt() {
                     return new Promise((resolve) => {
                         if (window.mqtt) return resolve(true);
                         const urls = [
-                            'https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js',
-                            'https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js'
+                            'https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js',
+                            'https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js'
                         ];
                         let idx = 0;
                         const tryLoad = () => {
@@ -1712,19 +1632,13 @@
 
                     const yo = this.obtenerPerfilActualPresencia();
                     const topicBase = 'hourtz/matrix/184_197_72_83/presence';
-                    const miTopic = `${topicBase}/${encodeURIComponent(yo.key)}/${this.tabSessionId}`;
+                    const miTopic = `${topicBase}/${encodeURIComponent(yo.key)}`;
 
                     this.mqttClient = window.mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
                         clientId: `hz_${yo.key}_${this.tabSessionId}`,
                         clean: true,
                         keepalive: 10,
-                        reconnectPeriod: 1500,
-                        will: {
-                            topic: miTopic,
-                            payload: '',
-                            qos: 0,
-                            retain: false
-                        }
+                        reconnectPeriod: 1200
                     });
 
                     this.mqttClient.on('connect', () => {
@@ -1738,67 +1652,54 @@
 
                     this.mqttClient.on('message', (topic, message) => {
                         const partes = topic.split('/');
-                        const peerTab = decodeURIComponent(partes[partes.length - 1] || '');
-                        const peerKey = decodeURIComponent(partes[partes.length - 2] || '');
+                        const peerKey = decodeURIComponent(partes[partes.length - 1] || '');
                         if (!peerKey) return;
-                        if (peerKey === yo.key && peerTab === this.tabSessionId) return;
 
-                        const mapKey = `${peerKey}::${peerTab}`;
                         const raw = message ? message.toString() : '';
                         if (!raw) {
-                            this.mqttPeersMap.delete(mapKey);
+                            this.mqttPeersMap.delete(peerKey);
                             this.reconstruirListaConectados();
                             return;
                         }
 
                         try {
                             const data = JSON.parse(raw);
-                            if (data) {
-                                this.mqttPeersMap.set(mapKey, {
-                                    ...data,
-                                    key: peerKey,
-                                    tabId: peerTab,
-                                    receivedAt: Date.now()
-                                });
-                                this.reconstruirListaConectados();
+                            if (!data) return;
+
+                            const prev = this.mqttPeersMap.get(peerKey);
+                            // Ignorar mensajes retenidos viejos cuyo seq no haya cambiado desde la suscripción inicial
+                            if (prev && prev.tabId === data.tabId && prev.seq === data.seq && prev.pagina === data.pagina) {
+                                return;
                             }
+
+                            this.mqttPeersMap.set(peerKey, {
+                                ...data,
+                                key: peerKey,
+                                receivedAt: Date.now()
+                            });
+                            this.reconstruirListaConectados();
                         } catch {}
                     });
                 },
 
                 publicarMqttPresencia(yo) {
                     if (!this.mqttClient || !this.mqttClient.connected) return;
-                    const miTopic = `hourtz/matrix/184_197_72_83/presence/${encodeURIComponent(yo.key)}/${this.tabSessionId}`;
+                    const miTopic = `hourtz/matrix/184_197_72_83/presence/${encodeURIComponent(yo.key)}`;
                     this.mqttClient.publish(miTopic, JSON.stringify(yo), {
                         qos: 0,
-                        retain: false
+                        retain: true
                     });
                 },
 
-                notificarSalidaPresencia() {
+                notificarSalidaExplicita() {
                     const yo = this.obtenerPerfilActualPresencia();
-                    if (this.presenceBackendMode === 'api') {
-                        const token = sessionStorage.getItem('token');
-                        const baseUrl = typeof API_URL !== 'undefined' ? API_URL : 'http://184.197.72.83/api/auth';
-                        if (token) {
-                            fetch(`${baseUrl}/presencia/salir`, {
-                                method: 'POST',
-                                keepalive: true,
-                                headers: {
-                                    'Content-Type': 'application/json',
-                                    'Authorization': `Bearer ${token}`
-                                },
-                                body: JSON.stringify({ _id: yo._id || yo.key })
-                            }).catch(() => {});
-                        }
-                    }
                     if (this.mqttClient && this.mqttClient.connected) {
-                        const miTopic = `hourtz/matrix/184_197_72_83/presence/${encodeURIComponent(yo.key)}/${this.tabSessionId}`;
-                        this.mqttClient.publish(miTopic, '', { qos: 0, retain: false });
+                        const miTopic = `hourtz/matrix/184_197_72_83/presence/${encodeURIComponent(yo.key)}`;
+                        this.mqttClient.publish(miTopic, '', { qos: 0, retain: true });
                     }
                 },
 
-                /* === MOTOR DSP PROFESIONAL DEL ECUALIZADOR (10 BANDAS + PREAMP + LIMITER + VU) === */
+                /* === MOTOR DSP CON TRUE DIRECT BYPASS (100% ORIGINAL EN FLAT / DEFAULT) === */
                 dbToLinear(db) {
                     return Math.pow(10, db / 20);
                 },
@@ -1811,7 +1712,6 @@
                         this.audioContext = new AudioCtx();
                         this.sourceNode = this.audioContext.createMediaElementSource(this.audio);
 
-                        // Siempre iniciar completamente plano (0 dB normal)
                         this.preampNode = this.audioContext.createGain();
                         this.preampNode.gain.value = 1;
 
@@ -1826,9 +1726,9 @@
                         });
 
                         this.limiterNode = this.audioContext.createDynamicsCompressor();
-                        this.limiterNode.threshold.value = this.eqLimiterOn ? -2.0 : 0.0;
+                        this.limiterNode.threshold.value = -2.0;
                         this.limiterNode.knee.value = 3.0;
-                        this.limiterNode.ratio.value = this.eqLimiterOn ? 14.0 : 1.0;
+                        this.limiterNode.ratio.value = 14.0;
                         this.limiterNode.attack.value = 0.003;
                         this.limiterNode.release.value = 0.14;
 
@@ -1838,15 +1738,7 @@
                         this.eqFreqData = new Uint8Array(this.eqAnalyser.frequencyBinCount);
                         this.eqTimeData = new Uint8Array(this.eqAnalyser.fftSize);
 
-                        this.sourceNode.connect(this.preampNode);
-                        let prevNode = this.preampNode;
-                        for (const filter of this.eqFilters) {
-                            prevNode.connect(filter);
-                            prevNode = filter;
-                        }
-                        prevNode.connect(this.limiterNode);
-                        this.limiterNode.connect(this.eqAnalyser);
-                        this.eqAnalyser.connect(this.audioContext.destination);
+                        this.actualizarEnrutamientoDSP();
                     } catch (e) {
                         console.warn('No se pudo iniciar cadena Web Audio EQ Pro:', e);
                     }
@@ -1854,19 +1746,58 @@
                     this.startEqualizerLoop();
                 },
 
+                actualizarEnrutamientoDSP() {
+                    if (!this.audioContext || !this.sourceNode || !this.eqAnalyser) return;
+
+                    // Desconectar todos los nodos para evitar rutas paralelas o filtros residuales
+                    try { this.sourceNode.disconnect(); } catch {}
+                    try { if (this.preampNode) this.preampNode.disconnect(); } catch {}
+                    this.eqFilters.forEach((f) => { try { f.disconnect(); } catch {} });
+                    try { if (this.limiterNode) this.limiterNode.disconnect(); } catch {}
+                    try { this.eqAnalyser.disconnect(); } catch {}
+
+                    if (!this.estaEcualizado) {
+                        // TRUE DIRECT BYPASS: audio 100% intocado sin filtros ni compresor
+                        if (this.preampNode) this.preampNode.gain.value = 1;
+                        this.eqFilters.forEach((f) => { f.gain.value = 0; });
+                        this.sourceNode.connect(this.eqAnalyser);
+                        this.eqAnalyser.connect(this.audioContext.destination);
+                        return;
+                    }
+
+                    // Ruta activa cuando el usuario ecualiza alguna banda o preamp
+                    this.preampNode.gain.value = this.dbToLinear(this.eqPreamp);
+                    this.sourceNode.connect(this.preampNode);
+
+                    let prevNode = this.preampNode;
+                    this.eqFilters.forEach((filter, idx) => {
+                        filter.gain.value = Number(this.eqBands[idx].gain) || 0;
+                        prevNode.connect(filter);
+                        prevNode = filter;
+                    });
+
+                    if (this.eqLimiterOn && this.limiterNode) {
+                        prevNode.connect(this.limiterNode);
+                        this.limiterNode.connect(this.eqAnalyser);
+                    } else {
+                        prevNode.connect(this.eqAnalyser);
+                    }
+                    this.eqAnalyser.connect(this.audioContext.destination);
+                },
+
                 actualizarBandaEQ(idx, rawVal) {
                     const val = Math.max(-12, Math.min(12, Math.round((Number(rawVal) || 0) * 2) / 2));
                     this.eqBands[idx].gain = val;
-                    this.eqPreset = val === 0 && this.eqBands.every(b => b.gain === 0) ? 'FLAT' : 'CUSTOM';
+                    this.eqPreset = val === 0 && this.eqBands.every(b => Number(b.gain) === 0) ? 'FLAT' : 'CUSTOM';
 
                     if (this.audioContext && this.audioContext.state === 'suspended') {
                         this.audioContext.resume().catch(() => {});
                     }
                     if (this.eqFilters[idx]) {
-                        const target = this.eqEnabled ? val : 0;
                         this.eqFilters[idx].gain.cancelScheduledValues(this.audioContext.currentTime);
-                        this.eqFilters[idx].gain.value = target;
+                        this.eqFilters[idx].gain.value = this.eqEnabled ? val : 0;
                     }
+                    this.actualizarEnrutamientoDSP();
                 },
 
                 actualizarPreamp(rawVal) {
@@ -1875,11 +1806,7 @@
                     if (this.audioContext && this.audioContext.state === 'suspended') {
                         this.audioContext.resume().catch(() => {});
                     }
-                    if (this.preampNode) {
-                        const targetLinear = this.eqEnabled ? this.dbToLinear(val) : 1;
-                        this.preampNode.gain.cancelScheduledValues(this.audioContext.currentTime);
-                        this.preampNode.gain.value = targetLinear;
-                    }
+                    this.actualizarEnrutamientoDSP();
                 },
 
                 cambiarFactorQ(qVal) {
@@ -1896,10 +1823,7 @@
 
                 toggleLimiter() {
                     this.eqLimiterOn = !this.eqLimiterOn;
-                    if (this.limiterNode && this.audioContext) {
-                        this.limiterNode.threshold.value = this.eqLimiterOn ? -2.0 : 0.0;
-                        this.limiterNode.ratio.value = this.eqLimiterOn ? 14.0 : 1.0;
-                    }
+                    this.actualizarEnrutamientoDSP();
                 },
 
                 resetearEQ() {
@@ -1907,25 +1831,20 @@
                     this.eqPreset = 'FLAT';
                     this.eqPreamp = 0;
                     this.eqQFactor = 1.4;
+                    this.eqLimiterOn = false;
 
-                    if (this.audioContext && this.audioContext.state === 'suspended') {
-                        this.audioContext.resume().catch(() => {});
-                    }
-                    if (this.preampNode) {
-                        this.preampNode.gain.cancelScheduledValues(this.audioContext.currentTime);
-                        this.preampNode.gain.value = 1;
-                    }
                     this.eqBands.forEach((band, i) => {
                         band.gain = 0;
                         if (this.eqFilters[i]) {
-                            this.eqFilters[i].gain.cancelScheduledValues(this.audioContext.currentTime);
                             this.eqFilters[i].gain.value = 0;
                             if (this.eqFilters[i].type === 'peaking') {
                                 this.eqFilters[i].Q.value = 1.4;
                             }
                         }
                     });
-                    try { localStorage.removeItem('hourtz_pro_eq_v1'); } catch {}
+
+                    limpiarAlmacenamientoEQ();
+                    this.actualizarEnrutamientoDSP();
                 },
 
                 aplicarPresetEQ(nombre) {
@@ -1947,17 +1866,13 @@
                     if (this.audioContext && this.audioContext.state === 'suspended') {
                         this.audioContext.resume().catch(() => {});
                     }
-                    if (this.preampNode) {
-                        this.preampNode.gain.cancelScheduledValues(this.audioContext.currentTime);
-                        this.preampNode.gain.value = this.dbToLinear(this.eqPreamp);
-                    }
                     vals.forEach((g, i) => {
                         this.eqBands[i].gain = g;
                         if (this.eqFilters[i]) {
-                            this.eqFilters[i].gain.cancelScheduledValues(this.audioContext.currentTime);
                             this.eqFilters[i].gain.value = g;
                         }
                     });
+                    this.actualizarEnrutamientoDSP();
                 },
 
                 toggleEQ() {
@@ -1965,16 +1880,7 @@
                     if (this.audioContext && this.audioContext.state === 'suspended') {
                         this.audioContext.resume().catch(() => {});
                     }
-                    if (this.preampNode) {
-                        this.preampNode.gain.cancelScheduledValues(this.audioContext.currentTime);
-                        this.preampNode.gain.value = this.eqEnabled ? this.dbToLinear(this.eqPreamp) : 1;
-                    }
-                    this.eqBands.forEach((band, i) => {
-                        if (this.eqFilters[i]) {
-                            this.eqFilters[i].gain.cancelScheduledValues(this.audioContext.currentTime);
-                            this.eqFilters[i].gain.value = this.eqEnabled ? band.gain : 0;
-                        }
-                    });
+                    this.actualizarEnrutamientoDSP();
                 },
 
                 startEqualizerLoop() {
@@ -2044,7 +1950,7 @@
                             }
                         }
 
-                        if (this.limiterNode && this.eqLimiterOn && this.reproduciendo) {
+                        if (this.limiterNode && this.eqLimiterOn && this.estaEcualizado && this.reproduciendo) {
                             const red = Math.min(0, this.limiterNode.reduction || 0);
                             this.limiterGrDb = red.toFixed(1);
                         } else {
@@ -2337,18 +2243,9 @@
                     this.isTimeStopped = true;
                     this.zaWarudoPhase = 'burst';
 
-                    setTimeout(() => {
-                        if (this.isTimeStopped) this.zaWarudoPhase = 'frozen';
-                    }, 850);
-
-                    setTimeout(() => {
-                        if (this.isTimeStopped) this.zaWarudoPhase = 'resume';
-                    }, 3550);
-
-                    setTimeout(() => {
-                        this.isTimeStopped = false;
-                        this.zaWarudoPhase = '';
-                    }, 4000);
+                    setTimeout(() => { if (this.isTimeStopped) this.zaWarudoPhase = 'frozen'; }, 850);
+                    setTimeout(() => { if (this.isTimeStopped) this.zaWarudoPhase = 'resume'; }, 3550);
+                    setTimeout(() => { this.isTimeStopped = false; this.zaWarudoPhase = ''; }, 4000);
                 },
 
                 procesarClicSecreto() {
@@ -2514,7 +2411,12 @@
                 colorPlaylist(n) { return `hsl(${n.length * 40 % 360}, 70%, 60%)`; },
                 totalCanciones(pl) { return pl.canciones?.length || 0; },
                 saludo() { const h = new Date().getHours(); return h < 12 ? 'BUENOS DÍAS' : h < 20 ? 'BUENAS TARDES' : 'BUENAS NOCHES'; },
-                abrirOffcanvas() { if(!this.isTimeStopped) bootstrap.Offcanvas.getOrCreateInstance(document.getElementById('reproductorLateral')).show(); },
+                abrirOffcanvas() {
+                    if (!this.isTimeStopped) {
+                        this.actualizarEnrutamientoDSP();
+                        bootstrap.Offcanvas.getOrCreateInstance(document.getElementById('reproductorLateral')).show();
+                    }
+                },
 
                 initSpaceCanvas() {
                     const canvas = document.getElementById('spaceCanvas'); const ctx = canvas.getContext('2d');
