@@ -13,128 +13,6 @@
         })();
     </script>
     <style>
-        /* === MURO DE COMENTARIOS & BUSCADOR DE GIFS === */
-.wall-composer {
-    background: rgba(7, 11, 18, 0.92);
-    border: 1px solid rgba(0, 240, 255, 0.3);
-    border-radius: 12px;
-    padding: 16px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-.wall-composer.drag-over {
-    border-color: #22c55e;
-    box-shadow: 0 0 24px rgba(34, 197, 94, 0.35);
-}
-.wall-textarea {
-    background: rgba(0, 0, 0, 0.55) !important;
-    border: 1px solid rgba(255, 255, 255, 0.12) !important;
-    color: #f8fafc !important;
-    resize: vertical;
-    min-height: 86px;
-    font-size: 0.92rem;
-}
-.wall-textarea:focus {
-    border-color: var(--cyan, #00f0ff) !important;
-    box-shadow: 0 0 0 0.2rem rgba(0, 240, 255, 0.15) !important;
-}
-.wall-tool-btn {
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(0, 240, 255, 0.28);
-    color: #cbd5e1;
-    font-family: monospace;
-    font-size: 0.76rem;
-    padding: 5px 11px;
-    border-radius: 7px;
-    transition: all 0.18s ease;
-}
-.wall-tool-btn:hover, .wall-tool-btn.active {
-    background: rgba(0, 240, 255, 0.16);
-    border-color: var(--cyan, #00f0ff);
-    color: #00f0ff;
-}
-.gif-picker-drawer {
-    background: #060911;
-    border: 1px solid rgba(0, 240, 255, 0.35);
-    border-radius: 10px;
-    padding: 12px;
-    margin-top: 10px;
-}
-.gif-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
-    gap: 8px;
-    max-height: 250px;
-    overflow-y: auto;
-    padding-right: 4px;
-}
-.gif-grid-item {
-    position: relative;
-    border-radius: 7px;
-    overflow: hidden;
-    aspect-ratio: 1;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    cursor: pointer;
-    background: #0d1320;
-    transition: transform 0.15s ease, border-color 0.15s ease;
-}
-.gif-grid-item:hover {
-    transform: scale(1.03);
-    border-color: var(--cyan, #00f0ff);
-}
-.gif-grid-item img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-}
-.wall-comment-card {
-    background: rgba(10, 14, 23, 0.88);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 11px;
-    padding: 14px 16px;
-    transition: border-color 0.2s ease;
-}
-.wall-comment-card:hover {
-    border-color: rgba(0, 240, 255, 0.28);
-}
-.wall-link {
-    color: #00f0ff;
-    text-decoration: underline;
-    word-break: break-all;
-}
-.wall-attachment-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-    gap: 10px;
-}
-.wall-img-thumb {
-    width: 100%;
-    max-height: 240px;
-    object-fit: cover;
-    border-radius: 8px;
-    border: 1px solid rgba(0, 240, 255, 0.25);
-    cursor: zoom-in;
-}
-.wall-file-pill {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(0, 240, 255, 0.22);
-    border-radius: 8px;
-    padding: 8px 11px;
-    font-family: monospace;
-    font-size: 0.78rem;
-    color: #e2e8f0;
-    text-decoration: none;
-}
-.wall-file-pill:hover {
-    background: rgba(0, 240, 255, 0.1);
-    border-color: #00f0ff;
-    color: #fff;
-}
         [x-cloak] { display: none !important; }
         *, *::before, *::after { cursor: none !important; }
 
@@ -166,6 +44,130 @@
         .playlist-track-row:hover { background: rgba(0, 240, 255, 0.08); }
         .playlist-track-row:last-child { border-bottom: none; }
         .playlist-track-row.playing { background: rgba(0, 240, 255, 0.12); }
+
+        /* === MURO DE COMENTARIOS & BUSCADOR DE GIFS === */
+        .wall-composer {
+            background: rgba(7, 11, 18, 0.92);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .wall-composer.drag-over {
+            border-color: #22c55e;
+            box-shadow: 0 0 24px rgba(34, 197, 94, 0.35);
+        }
+        .wall-textarea {
+            background: rgba(0, 0, 0, 0.55) !important;
+            border: 1px solid rgba(255, 255, 255, 0.14) !important;
+            color: #f8fafc !important;
+            caret-color: #00f0ff !important;
+            resize: vertical;
+            min-height: 82px;
+            font-size: 0.92rem;
+        }
+        .wall-textarea:focus {
+            border-color: var(--cyan, #00f0ff) !important;
+            box-shadow: 0 0 0 0.2rem rgba(0, 240, 255, 0.15) !important;
+        }
+        .wall-tool-btn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(0, 240, 255, 0.28);
+            color: #cbd5e1;
+            font-family: monospace;
+            font-size: 0.76rem;
+            padding: 5px 11px;
+            border-radius: 7px;
+            transition: all 0.18s ease;
+        }
+        .wall-tool-btn:hover, .wall-tool-btn.active {
+            background: rgba(0, 240, 255, 0.16);
+            border-color: var(--cyan, #00f0ff);
+            color: #00f0ff;
+        }
+        .gif-picker-drawer {
+            background: #060911;
+            border: 1px solid rgba(0, 240, 255, 0.35);
+            border-radius: 10px;
+            padding: 12px;
+            margin-top: 10px;
+        }
+        .gif-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+            gap: 8px;
+            max-height: 240px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+        .gif-grid-item {
+            position: relative;
+            border-radius: 7px;
+            overflow: hidden;
+            aspect-ratio: 1;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            cursor: pointer;
+            background: #0d1320;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+        .gif-grid-item:hover {
+            transform: scale(1.03);
+            border-color: var(--cyan, #00f0ff);
+        }
+        .gif-grid-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+        .wall-comment-card {
+            background: rgba(10, 14, 23, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 11px;
+            padding: 14px 16px;
+            transition: border-color 0.2s ease;
+        }
+        .wall-comment-card:hover {
+            border-color: rgba(0, 240, 255, 0.28);
+        }
+        .wall-link {
+            color: #00f0ff;
+            text-decoration: underline;
+            word-break: break-all;
+        }
+        .wall-attachment-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 10px;
+        }
+        .wall-img-thumb {
+            width: 100%;
+            max-height: 240px;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid rgba(0, 240, 255, 0.25);
+            cursor: zoom-in;
+        }
+        .wall-file-pill {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(0, 240, 255, 0.22);
+            border-radius: 8px;
+            padding: 8px 11px;
+            font-family: monospace;
+            font-size: 0.78rem;
+            color: #e2e8f0;
+            text-decoration: none;
+        }
+        .wall-file-pill:hover {
+            background: rgba(0, 240, 255, 0.1);
+            border-color: #00f0ff;
+            color: #fff;
+        }
 
         .visualizer-container { position: relative; width: 100%; height: 300px; background: #000; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid rgba(255,255,255,0.05); overflow: hidden; }
         #audioVisualizer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
@@ -242,242 +244,12 @@
     </nav>
 
     <main class="container py-5 flex-grow-1 position-relative z-2">
-        <!-- SECCIÓN: MURO DE COMENTARIOS DEL PERFIL -->
-<section class="mt-4" id="muroComentariosSection">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h4 class="fw-bold font-monospace text-cyan mb-0 fs-5">
-            SYS.WALL // COMENTARIOS (<span x-text="comentarios.length"></span>)
-        </h4>
-        <span class="text-secondary font-monospace small" x-show="cargandoComentarios">Sincronizando...</span>
-    </div>
-
-    <!-- COMPOSITOR DE COMENTARIOS -->
-    <div class="wall-composer mb-4"
-         :class="{ 'drag-over': arrastrandoArchivo }"
-         @dragover.prevent="arrastrandoArchivo = true"
-         @dragleave.prevent="arrastrandoArchivo = false"
-         @drop.prevent="soltarArchivos($event)">
-
-        <div class="d-flex align-items-start gap-3">
-            <img :src="usuarioLogueado?.avatar || '../img/usuario-sin-foto.jpg'"
-                 onerror="this.src='../img/usuario-sin-foto.jpg'"
-                 class="rounded-circle flex-shrink-0"
-                 style="width: 42px; height: 42px; object-fit: cover; border: 1px solid var(--cyan);">
-
-            <div class="flex-grow-1">
-                <textarea class="form-control wall-textarea"
-                          maxlength="500"
-                          x-model="nuevoComentarioTexto"
-                          @paste="pegarDesdePortapapeles($event)"
-                          placeholder="Escribe un comentario en este perfil, pega un link o arrastra imágenes/archivos..."></textarea>
-
-                <!-- PREVIEW DE GIF SELECCIONADO -->
-                <div class="position-relative d-inline-block mt-2" x-show="gifSeleccionado" x-cloak>
-                    <img :src="gifSeleccionado" class="rounded border border-info" style="max-height: 150px;">
-                    <button type="button"
-                            class="btn btn-sm btn-danger position-absolute top-0 end-0 m-1 py-0 px-2"
-                            @click="gifSeleccionado = ''">✕</button>
-                    <span class="badge bg-dark text-info border border-info position-absolute bottom-0 start-0 m-1 font-monospace" style="font-size: 0.62rem;">GIF</span>
-                </div>
-
-                <!-- PREVIEW DE ARCHIVOS E IMÁGENES ADJUNTAS -->
-                <div class="d-flex flex-wrap gap-2 mt-2" x-show="archivosSeleccionados.length > 0" x-cloak>
-                    <template x-for="(item, idx) in archivosSeleccionados" :key="idx">
-                        <div class="position-relative border border-secondary rounded p-1 bg-dark d-flex align-items-center gap-2" style="max-width: 220px;">
-                            <template x-if="item.previewUrl">
-                                <img :src="item.previewUrl" class="rounded" style="width: 44px; height: 44px; object-fit: cover;">
-                            </template>
-                            <template x-if="!item.previewUrl">
-                                <span class="fs-4 px-1">📎</span>
-                            </template>
-                            <div class="overflow-hidden pe-3">
-                                <div class="text-white text-truncate font-monospace" style="font-size: 0.72rem;" x-text="item.file.name"></div>
-                                <div class="text-secondary font-monospace" style="font-size: 0.64rem;" x-text="formatearBytes(item.file.size)"></div>
-                            </div>
-                            <button type="button"
-                                    class="btn btn-sm text-danger p-0 px-1 position-absolute top-0 end-0"
-                                    @click="quitarArchivoSeleccionado(idx)">✕</button>
-                        </div>
-                    </template>
-                </div>
-
-                <!-- BARRA DE HERRAMIENTAS + CONTADOR 500 CARACTERES -->
-                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-2 border-top border-secondary border-opacity-25">
-                    <div class="d-flex flex-wrap align-items-center gap-2">
-                        <!-- Adjuntar Imágenes -->
-                        <label class="wall-tool-btn mb-0" style="cursor: pointer;" title="Adjuntar imágenes">
-                            🖼️ Imagen
-                            <input type="file" accept="image/*" multiple hidden @change="agregarArchivos($event)">
-                        </label>
-
-                        <!-- Adjuntar Cualquier Archivo -->
-                        <label class="wall-tool-btn mb-0" style="cursor: pointer;" title="Adjuntar cualquier archivo (PDF, ZIP, MP3, código, etc.)">
-                            📎 Archivo
-                            <input type="file" multiple hidden @change="agregarArchivos($event)">
-                        </label>
-
-                        <!-- Botón GIF estilo Instagram -->
-                        <button type="button"
-                                class="wall-tool-btn fw-bold"
-                                :class="{ 'active': gifDrawerAbierto }"
-                                @click="toggleGifDrawer()">
-                            🎬 GIF
-                        </button>
-
-                        <!-- Insertar enlace rápido -->
-                        <button type="button"
-                                class="wall-tool-btn"
-                                @click="insertarLinkRapido()">
-                            🔗 Link
-                        </button>
-                    </div>
-
-                    <div class="d-flex align-items-center gap-3">
-                        <span class="font-monospace small"
-                              :class="(500 - nuevoComentarioTexto.length) <= 40 ? 'text-warning fw-bold' : 'text-secondary'"
-                              x-text="`${nuevoComentarioTexto.length}/500`"></span>
-
-                        <button type="button"
-                                class="quantum-btn btn-sm px-3 py-1"
-                                :disabled="enviandoComentario || (!nuevoComentarioTexto.trim() && !gifSeleccionado && archivosSeleccionados.length === 0)"
-                                @click="publicarComentario()">
-                            <span x-show="!enviandoComentario">PUBLICAR →</span>
-                            <span x-show="enviandoComentario">ENVIANDO...</span>
-                        </button>
-                    </div>
-                </div>
-
-                <!-- PANEL DE BÚSQUEDA DE GIFS (ESTILO INSTAGRAM) -->
-                <div class="gif-picker-drawer" x-show="gifDrawerAbierto" x-transition x-cloak>
-                    <div class="d-flex gap-2 mb-2">
-                        <input type="search"
-                               class="form-control form-control-sm quantum-input"
-                               placeholder="Buscar GIFs (ej: cat, music, anime, gg, dance, cyber)..."
-                               x-model="busquedaGif"
-                               @input.debounce.350ms="buscarGifs(busquedaGif)">
-                        <button type="button" class="btn btn-sm btn-outline-secondary" @click="gifDrawerAbierto = false">✕</button>
-                    </div>
-
-                    <div class="text-center text-secondary font-monospace small py-3" x-show="cargandoGifs">
-                        Buscando GIFs...
-                    </div>
-
-                    <div class="gif-grid quantum-scroll" x-show="!cargandoGifs">
-                        <template x-for="(g, gIdx) in resultadosGifs" :key="g.id || gIdx">
-                            <div class="gif-grid-item" @click="seleccionarGif(g.url)">
-                                <img :src="g.preview || g.url" alt="GIF" loading="lazy">
-                            </div>
-                        </template>
-                    </div>
-                    <div class="text-end mt-1">
-                        <small class="text-secondary font-monospace" style="font-size: 0.62rem;">POWERED BY GIPHY API</small>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- LISTA DE COMENTARIOS PUBLICADOS -->
-    <div class="d-flex flex-column gap-3">
-        <template x-for="com in comentarios" :key="com._id">
-            <div class="wall-comment-card">
-                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
-                    <div class="d-flex align-items-center gap-2"
-                         style="cursor: pointer;"
-                         @click="window.location.href = 'perfil.html?id=' + com.autorId">
-                        <img :src="com.autorAvatar || '../img/usuario-sin-foto.jpg'"
-                             onerror="this.src='../img/usuario-sin-foto.jpg'"
-                             class="rounded-circle"
-                             style="width: 38px; height: 38px; object-fit: cover; border: 1px solid rgba(0,240,255,0.4);">
-                        <div>
-                            <div class="fw-bold text-white small" x-text="com.autorNombre"></div>
-                            <div class="text-secondary font-monospace" style="font-size: 0.7rem;"
-                                 x-text="`@${com.autorUsuario} · ${formatearFechaComentario(com.createdAt)}`"></div>
-                        </div>
-                    </div>
-
-                    <div class="d-flex align-items-center gap-2">
-                        <button type="button"
-                                class="btn btn-sm py-0 px-2 font-monospace"
-                                :class="tieneMiLike(com) ? 'btn-info text-dark fw-bold' : 'btn-outline-secondary text-light'"
-                                style="font-size: 0.72rem;"
-                                @click="toggleLikeComentario(com)">
-                            ♥ <span x-text="(com.likes || []).length"></span>
-                        </button>
-
-                        <button type="button"
-                                x-show="puedeEliminarComentario(com)"
-                                class="btn btn-sm btn-outline-danger py-0 px-2"
-                                style="font-size: 0.72rem;"
-                                title="Eliminar comentario"
-                                @click="eliminarComentario(com._id)">
-                            🗑
-                        </button>
-                    </div>
-                </div>
-
-                <!-- TEXTO CON LINKS CLICABLES AUTOMÁTICOS -->
-                <p class="text-light mb-2"
-                   style="white-space: pre-wrap; word-break: break-word; font-size: 0.92rem;"
-                   x-show="com.texto"
-                   x-html="formatearTextoConLinks(com.texto)"></p>
-
-                <!-- GIF DEL COMENTARIO -->
-                <div class="mb-2" x-show="com.gifUrl">
-                    <img :src="com.gifUrl"
-                         class="rounded border border-secondary"
-                         style="max-width: 280px; max-height: 240px; object-fit: cover;"
-                         loading="lazy">
-                </div>
-
-                <!-- ADJUNTOS (IMÁGENES + ARCHIVOS LIBRES) -->
-                <div class="mt-2" x-show="com.adjuntos && com.adjuntos.length > 0">
-                    <!-- Imágenes -->
-                    <div class="wall-attachment-grid mb-2"
-                         x-show="com.adjuntos.some(a => a.esImagen)">
-                        <template x-for="(adj, aIdx) in com.adjuntos.filter(a => a.esImagen)" :key="aIdx">
-                            <img :src="adj.url"
-                                 :alt="adj.nombreOriginal"
-                                 class="wall-img-thumb"
-                                 @click="imagenAmpliada = adj.url"
-                                 loading="lazy">
-                        </template>
-                    </div>
-
-                    <!-- Otros archivos (PDF, ZIP, MP3, etc.) -->
-                    <div class="d-flex flex-column gap-1"
-                         x-show="com.adjuntos.some(a => !a.esImagen)">
-                        <template x-for="(adj, fIdx) in com.adjuntos.filter(a => !a.esImagen)" :key="fIdx">
-                            <a :href="adj.url" target="_blank" :download="adj.nombreOriginal" class="wall-file-pill">
-                                <span class="text-truncate">📄 <span x-text="adj.nombreOriginal"></span></span>
-                                <span class="text-cyan flex-shrink-0" x-text="`${formatearBytes(adj.tamano)} ⬇`"></span>
-                            </a>
-                        </template>
-                    </div>
-                </div>
-            </div>
-        </template>
-
-        <div x-show="!cargandoComentarios && comentarios.length === 0"
-             class="text-center text-secondary font-monospace py-4 border border-secondary border-opacity-25 rounded">
-            Aún no hay comentarios en este perfil. ¡Sé el primero en dejar uno!
-        </div>
-    </div>
-
-    <!-- MODAL LIGERO PARA AMPLIAR IMÁGENES -->
-    <div x-show="imagenAmpliada"
-         x-cloak
-         @click="imagenAmpliada = ''"
-         class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3"
-         style="background: rgba(0,0,0,0.88); z-index: 99995; cursor: zoom-out;">
-        <img :src="imagenAmpliada" class="rounded shadow-lg" style="max-width: 92vw; max-height: 90vh; object-fit: contain;">
-    </div>
-</section>
         <div x-show="cargando" class="text-center py-5">
             <div class="spinner-border text-cyan" role="status"></div>
         </div>
 
         <div class="row g-4" x-show="!cargando" x-cloak>
+            <!-- COLUMNA IZQUIERDA: TARJETA DEL USUARIO -->
             <div class="col-lg-4">
                 <div class="quantum-card p-4 text-center h-100">
                     <img :src="perfilData?.avatar || '../img/usuario-sin-foto.jpg'" alt="Avatar" class="rounded-circle mb-3 mx-auto d-block" style="width: 150px; height: 150px; object-fit: cover; border: 3px solid var(--cyan);">
@@ -490,6 +262,7 @@
                 </div>
             </div>
 
+            <!-- COLUMNA DERECHA: ESTADÍSTICAS, ACTIVIDAD MUSICAL Y MURO DE COMENTARIOS -->
             <div class="col-lg-8">
                 <div class="row g-3 mb-4">
                     <div class="col-4">
@@ -617,9 +390,232 @@
                         ADMINISTRAR MIS PLAYLISTS →
                     </a>
                 </div>
+
+                <!-- SECCIÓN: MURO DE COMENTARIOS DEL PERFIL (UBICADO DEBAJO DE LA ACTIVIDAD) -->
+                <section class="mt-4 pt-2" id="muroComentariosSection">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h4 class="fw-bold font-monospace text-cyan mb-0 fs-5">
+                            SYS.WALL // COMENTARIOS (<span x-text="comentarios.length"></span>)
+                        </h4>
+                        <span class="text-secondary font-monospace small" x-show="cargandoComentarios">Sincronizando...</span>
+                    </div>
+
+                    <!-- COMPOSITOR DE COMENTARIOS -->
+                    <div class="wall-composer mb-4"
+                         :class="{ 'drag-over': arrastrandoArchivo }"
+                         @dragover.prevent="arrastrandoArchivo = true"
+                         @dragleave.prevent="arrastrandoArchivo = false"
+                         @drop.prevent="soltarArchivos($event)">
+
+                        <div class="d-flex align-items-start gap-3">
+                            <img :src="usuarioLogueado?.avatar || '../img/usuario-sin-foto.jpg'"
+                                 onerror="this.src='../img/usuario-sin-foto.jpg'"
+                                 class="rounded-circle flex-shrink-0"
+                                 style="width: 42px; height: 42px; object-fit: cover; border: 1px solid var(--cyan);">
+
+                            <div class="flex-grow-1">
+                                <textarea class="form-control wall-textarea"
+                                          maxlength="500"
+                                          x-model="nuevoComentarioTexto"
+                                          @paste="pegarDesdePortapapeles($event)"
+                                          :placeholder="`Escribe un comentario en el muro de ${perfilData?.nombre || 'este usuario'}, pega un link o arrastra imágenes/archivos...`"></textarea>
+
+                                <!-- PREVIEW DE GIF SELECCIONADO -->
+                                <div class="position-relative d-inline-block mt-2" x-show="gifSeleccionado" x-cloak>
+                                    <img :src="gifSeleccionado" class="rounded border border-info" style="max-height: 150px;">
+                                    <button type="button"
+                                            class="btn btn-sm btn-danger position-absolute top-0 end-0 m-1 py-0 px-2"
+                                            @click="gifSeleccionado = ''">✕</button>
+                                    <span class="badge bg-dark text-info border border-info position-absolute bottom-0 start-0 m-1 font-monospace" style="font-size: 0.62rem;">GIF</span>
+                                </div>
+
+                                <!-- PREVIEW DE ARCHIVOS E IMÁGENES ADJUNTAS -->
+                                <div class="d-flex flex-wrap gap-2 mt-2" x-show="archivosSeleccionados.length > 0" x-cloak>
+                                    <template x-for="(item, idx) in archivosSeleccionados" :key="idx">
+                                        <div class="position-relative border border-secondary rounded p-1 bg-dark d-flex align-items-center gap-2" style="max-width: 220px;">
+                                            <template x-if="item.previewUrl">
+                                                <img :src="item.previewUrl" class="rounded" style="width: 44px; height: 44px; object-fit: cover;">
+                                            </template>
+                                            <template x-if="!item.previewUrl">
+                                                <span class="fs-4 px-1">📎</span>
+                                            </template>
+                                            <div class="overflow-hidden pe-3">
+                                                <div class="text-white text-truncate font-monospace" style="font-size: 0.72rem;" x-text="item.file.name"></div>
+                                                <div class="text-secondary font-monospace" style="font-size: 0.64rem;" x-text="formatearBytes(item.file.size)"></div>
+                                            </div>
+                                            <button type="button"
+                                                    class="btn btn-sm text-danger p-0 px-1 position-absolute top-0 end-0"
+                                                    @click="quitarArchivoSeleccionado(idx)">✕</button>
+                                        </div>
+                                    </template>
+                                </div>
+
+                                <!-- BARRA DE HERRAMIENTAS + CONTADOR 500 CARACTERES -->
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-2 border-top border-secondary border-opacity-25">
+                                    <div class="d-flex flex-wrap align-items-center gap-2">
+                                        <label class="wall-tool-btn mb-0" style="cursor: pointer;" title="Adjuntar imágenes">
+                                            🖼️ Imagen
+                                            <input type="file" accept="image/*" multiple hidden @change="agregarArchivos($event)">
+                                        </label>
+
+                                        <label class="wall-tool-btn mb-0" style="cursor: pointer;" title="Adjuntar cualquier archivo (PDF, ZIP, MP3, código, etc.)">
+                                            📎 Archivo
+                                            <input type="file" multiple hidden @change="agregarArchivos($event)">
+                                        </label>
+
+                                        <button type="button"
+                                                class="wall-tool-btn fw-bold"
+                                                :class="{ 'active': gifDrawerAbierto }"
+                                                @click="toggleGifDrawer()">
+                                            🎬 GIF
+                                        </button>
+
+                                        <button type="button"
+                                                class="wall-tool-btn"
+                                                @click="insertarLinkRapido()">
+                                            🔗 Link
+                                        </button>
+                                    </div>
+
+                                    <div class="d-flex align-items-center gap-3">
+                                        <span class="font-monospace small"
+                                              :class="(500 - nuevoComentarioTexto.length) <= 40 ? 'text-warning fw-bold' : 'text-secondary'"
+                                              x-text="`${nuevoComentarioTexto.length}/500`"></span>
+
+                                        <button type="button"
+                                                class="quantum-btn btn-sm px-3 py-1"
+                                                :disabled="enviandoComentario || (!nuevoComentarioTexto.trim() && !gifSeleccionado && archivosSeleccionados.length === 0)"
+                                                @click="publicarComentario()">
+                                            <span x-show="!enviandoComentario">PUBLICAR →</span>
+                                            <span x-show="enviandoComentario">ENVIANDO...</span>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <!-- PANEL DE BÚSQUEDA DE GIFS (ESTILO INSTAGRAM) -->
+                                <div class="gif-picker-drawer" x-show="gifDrawerAbierto" x-transition x-cloak>
+                                    <div class="d-flex gap-2 mb-2">
+                                        <input type="search"
+                                               class="form-control form-control-sm quantum-input"
+                                               placeholder="Buscar GIFs (ej: cat, music, anime, gg, dance, cyber)..."
+                                               x-model="busquedaGif"
+                                               @input.debounce.350ms="buscarGifs(busquedaGif)">
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" @click="gifDrawerAbierto = false">✕</button>
+                                    </div>
+
+                                    <div class="text-center text-secondary font-monospace small py-3" x-show="cargandoGifs">
+                                        Buscando GIFs...
+                                    </div>
+
+                                    <div class="gif-grid quantum-scroll" x-show="!cargandoGifs">
+                                        <template x-for="(g, gIdx) in resultadosGifs" :key="g.id || gIdx">
+                                            <div class="gif-grid-item" @click="seleccionarGif(g.url)">
+                                                <img :src="g.preview || g.url" alt="GIF" loading="lazy">
+                                            </div>
+                                        </template>
+                                    </div>
+                                    <div class="text-end mt-1">
+                                        <small class="text-secondary font-monospace" style="font-size: 0.62rem;">POWERED BY GIPHY API</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- LISTA DE COMENTARIOS PUBLICADOS -->
+                    <div class="d-flex flex-column gap-3">
+                        <template x-for="com in comentarios" :key="com._id">
+                            <div class="wall-comment-card">
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                    <div class="d-flex align-items-center gap-2"
+                                         style="cursor: pointer;"
+                                         @click="window.location.href = 'perfil.html?id=' + com.autorId">
+                                        <img :src="com.autorAvatar || '../img/usuario-sin-foto.jpg'"
+                                             onerror="this.src='../img/usuario-sin-foto.jpg'"
+                                             class="rounded-circle"
+                                             style="width: 38px; height: 38px; object-fit: cover; border: 1px solid rgba(0,240,255,0.4);">
+                                        <div>
+                                            <div class="fw-bold text-white small" x-text="com.autorNombre"></div>
+                                            <div class="text-secondary font-monospace" style="font-size: 0.7rem;"
+                                                 x-text="`@${com.autorUsuario} · ${formatearFechaComentario(com.createdAt)}`"></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex align-items-center gap-2">
+                                        <button type="button"
+                                                class="btn btn-sm py-0 px-2 font-monospace"
+                                                :class="tieneMiLike(com) ? 'btn-info text-dark fw-bold' : 'btn-outline-secondary text-light'"
+                                                style="font-size: 0.72rem;"
+                                                @click="toggleLikeComentario(com)">
+                                            ♥ <span x-text="(com.likes || []).length"></span>
+                                        </button>
+
+                                        <button type="button"
+                                                x-show="puedeEliminarComentario(com)"
+                                                class="btn btn-sm btn-outline-danger py-0 px-2"
+                                                style="font-size: 0.72rem;"
+                                                title="Eliminar comentario"
+                                                @click="eliminarComentario(com._id)">
+                                            🗑
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <p class="text-light mb-2"
+                                   style="white-space: pre-wrap; word-break: break-word; font-size: 0.92rem;"
+                                   x-show="com.texto"
+                                   x-html="formatearTextoConLinks(com.texto)"></p>
+
+                                <div class="mb-2" x-show="com.gifUrl">
+                                    <img :src="com.gifUrl"
+                                         class="rounded border border-secondary"
+                                         style="max-width: 280px; max-height: 240px; object-fit: cover;"
+                                         loading="lazy">
+                                </div>
+
+                                <div class="mt-2" x-show="com.adjuntos && com.adjuntos.length > 0">
+                                    <div class="wall-attachment-grid mb-2"
+                                         x-show="imagenesAdjuntas(com).length > 0">
+                                        <template x-for="(adj, aIdx) in imagenesAdjuntas(com)" :key="aIdx">
+                                            <img :src="adj.url"
+                                                 :alt="adj.nombreOriginal"
+                                                 class="wall-img-thumb"
+                                                 @click="imagenAmpliada = adj.url"
+                                                 loading="lazy">
+                                        </template>
+                                    </div>
+
+                                    <div class="d-flex flex-column gap-1"
+                                         x-show="archivosAdjuntos(com).length > 0">
+                                        <template x-for="(adj, fIdx) in archivosAdjuntos(com)" :key="fIdx">
+                                            <a :href="adj.url" target="_blank" :download="adj.nombreOriginal" class="wall-file-pill">
+                                                <span class="text-truncate">📄 <span x-text="adj.nombreOriginal"></span></span>
+                                                <span class="text-cyan flex-shrink-0" x-text="`${formatearBytes(adj.tamano)} ⬇`"></span>
+                                            </a>
+                                        </template>
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
+
+                        <div x-show="!cargandoComentarios && comentarios.length === 0"
+                             class="text-center text-secondary font-monospace py-4 border border-secondary border-opacity-25 rounded">
+                            Aún no hay comentarios en este perfil. ¡Sé el primero en dejar uno!
+                        </div>
+                    </div>
+                </section>
             </div>
         </div>
     </main>
+
+    <!-- MODAL LIGERO PARA AMPLIAR IMÁGENES -->
+    <div x-show="imagenAmpliada"
+         x-cloak
+         @click="imagenAmpliada = ''"
+         class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3"
+         style="background: rgba(0,0,0,0.88); z-index: 99995; cursor: zoom-out;">
+        <img :src="imagenAmpliada" class="rounded shadow-lg" style="max-width: 92vw; max-height: 90vh; object-fit: contain;">
+    </div>
 
     <div class="quantum-mini-player" :class="{ 'show': cancionActual }" @click="abrirOffcanvas()" style="z-index: 1040;">
         <img :src="cancionActual ? cancionActual.imagen : '../img/LogoHourtz.png'" class="mini-cover">
@@ -799,23 +795,23 @@
         function perfilApp() {
             return {
                 usuarioLogueado: JSON.parse(sessionStorage.getItem('usuarioActivo') || 'null'),
-perfilVisitadoId: new URLSearchParams(window.location.search).get('id') || (JSON.parse(sessionStorage.getItem('usuarioActivo') || '{}')._id || ''),
+                perfilVisitadoId: '',
 
-comentarios: [],
-cargandoComentarios: false,
-enviandoComentario: false,
-nuevoComentarioTexto: '',
-archivosSeleccionados: [], // [{ file: File, previewUrl: string|null }]
-arrastrandoArchivo: false,
-imagenAmpliada: '',
+                comentarios: [],
+                cargandoComentarios: false,
+                enviandoComentario: false,
+                nuevoComentarioTexto: '',
+                archivosSeleccionados: [],
+                arrastrandoArchivo: false,
+                imagenAmpliada: '',
 
-// Estado GIFs (Giphy API + fallback integrado)
-GIPHY_API_KEY: 'TU_API_KEY_DE_GIPHY_AQUI', // Obtén una gratis en developers.giphy.com
-gifDrawerAbierto: false,
-busquedaGif: '',
-resultadosGifs: [],
-cargandoGifs: false,
-gifSeleccionado: '',
+                GIPHY_API_KEY: 'TU_API_KEY_DE_GIPHY_AQUI',
+                gifDrawerAbierto: false,
+                busquedaGif: '',
+                resultadosGifs: [],
+                cargandoGifs: false,
+                gifSeleccionado: '',
+
                 cargando: true,
                 guardando: false,
                 esMiPerfil: true,
@@ -844,265 +840,6 @@ gifSeleccionado: '',
                     { nombre: 'Mis Playlists', url: 'playlist.html', keywords: 'playlist listas canciones' },
                     { nombre: 'Mi Perfil', url: 'perfil.html', keywords: 'perfil cuenta usuario editar' }
                 ],
-                obtenerBaseApi() {
-    return typeof API_URL !== 'undefined' ? API_URL : 'http://184.197.72.83/api/auth';
-},async cargarComentariosPerfil() {
-    if (!this.perfilVisitadoId) return;
-    const token = sessionStorage.getItem('token');
-    if (!token) return;
-
-    this.cargandoComentarios = true;
-    try {
-        const res = await fetch(`${this.obtenerBaseApi()}/perfil/${this.perfilVisitadoId}/comentarios`, {
-            headers: { 'Authorization': `Bearer ${token}` }
-        });
-        if (res.ok) {
-            this.comentarios = await res.json();
-        }
-    } catch (e) {
-        console.error('Error cargando comentarios:', e);
-    } finally {
-        this.cargandoComentarios = false;
-    }
-},
-agregarArchivos(event) {
-    const files = Array.from(event.target.files || []);
-    this.procesarNuevosArchivos(files);
-    event.target.value = '';
-},
-
-soltarArchivos(event) {
-    this.arrastrandoArchivo = false;
-    const files = Array.from(event.dataTransfer?.files || []);
-    this.procesarNuevosArchivos(files);
-},
-
-pegarDesdePortapapeles(event) {
-    const items = Array.from(event.clipboardData?.items || []);
-    const archivosPegados = [];
-    for (const item of items) {
-        if (item.kind === 'file') {
-            const f = item.getAsFile();
-            if (f) archivosPegados.push(f);
-        }
-    }
-    if (archivosPegados.length > 0) {
-        this.procesarNuevosArchivos(archivosPegados);
-    }
-},
-
-procesarNuevosArchivos(files) {
-    for (const file of files) {
-        if (this.archivosSeleccionados.length >= 6) {
-            alert('Máximo 6 archivos por comentario.');
-            break;
-        }
-        if (file.size > 25 * 1024 * 1024) {
-            alert(`El archivo "${file.name}" supera el límite de 25 MB.`);
-            continue;
-        }
-        const previewUrl = file.type.startsWith('image/') ? URL.createObjectURL(file) : null;
-        this.archivosSeleccionados.push({ file, previewUrl });
-    }
-},
-
-quitarArchivoSeleccionado(idx) {
-    const item = this.archivosSeleccionados[idx];
-    if (item?.previewUrl) URL.revokeObjectURL(item.previewUrl);
-    this.archivosSeleccionados.splice(idx, 1);
-},
-
-insertarLinkRapido() {
-    const url = prompt('Pega la URL o enlace que quieres compartir:');
-    if (!url) return;
-    const limpia = url.trim();
-    const espacio = this.nuevoComentarioTexto && !this.nuevoComentarioTexto.endsWith(' ') ? ' ' : '';
-    const combinado = `${this.nuevoComentarioTexto}${espacio}${limpia}`;
-    if (combinado.length > 500) {
-        alert('Con ese enlace superarías los 500 caracteres.');
-        return;
-    }
-    this.nuevoComentarioTexto = combinado;
-},
-
-async publicarComentario() {
-    const texto = this.nuevoComentarioTexto.trim();
-    if (texto.length > 500) return alert('Máximo 500 caracteres.');
-    if (!texto && !this.gifSeleccionado && this.archivosSeleccionados.length === 0) return;
-
-    const token = sessionStorage.getItem('token');
-    if (!token) return;
-
-    this.enviandoComentario = true;
-    try {
-        const formData = new FormData();
-        formData.append('texto', texto);
-        if (this.gifSeleccionado) {
-            formData.append('gifUrl', this.gifSeleccionado);
-        }
-        for (const item of this.archivosSeleccionados) {
-            formData.append('archivos', item.file);
-        }
-
-        const res = await fetch(`${this.obtenerBaseApi()}/perfil/${this.perfilVisitadoId}/comentarios`, {
-            method: 'POST',
-            headers: { 'Authorization': `Bearer ${token}` },
-            body: formData
-        });
-
-        const data = await res.json();
-        if (!res.ok) {
-            alert(data.mensaje || 'No se pudo publicar el comentario.');
-            return;
-        }
-
-        // Insertar arriba inmediatamente y limpiar formulario
-        this.comentarios.unshift(data);
-        this.nuevoComentarioTexto = '';
-        this.gifSeleccionado = '';
-        this.gifDrawerAbierto = false;
-        this.archivosSeleccionados.forEach(it => { if (it.previewUrl) URL.revokeObjectURL(it.previewUrl); });
-        this.archivosSeleccionados = [];
-    } catch (e) {
-        console.error('Error al publicar comentario:', e);
-        alert('Error de conexión al publicar comentario.');
-    } finally {
-        this.enviandoComentario = false;
-    }
-},
-
-async toggleLikeComentario(com) {
-    const token = sessionStorage.getItem('token');
-    if (!token) return;
-    try {
-        const res = await fetch(`${this.obtenerBaseApi()}/comentarios/${com._id}/like`, {
-            method: 'POST',
-            headers: { 'Authorization': `Bearer ${token}` }
-        });
-        if (res.ok) {
-            const data = await res.json();
-            com.likes = data.likes;
-        }
-    } catch (e) {
-        console.error(e);
-    }
-},
-
-async eliminarComentario(comentarioId) {
-    if (!confirm('¿Eliminar este comentario?')) return;
-    const token = sessionStorage.getItem('token');
-    if (!token) return;
-
-    try {
-        const res = await fetch(`${this.obtenerBaseApi()}/comentarios/${comentarioId}`, {
-            method: 'DELETE',
-            headers: { 'Authorization': `Bearer ${token}` }
-        });
-        if (res.ok) {
-            this.comentarios = this.comentarios.filter(c => c._id !== comentarioId);
-        }
-    } catch (e) {
-        console.error(e);
-    }
-},
-
-tieneMiLike(com) {
-    const miId = String(this.usuarioLogueado?._id || this.usuarioLogueado?.id || '');
-    return Array.isArray(com.likes) && com.likes.some(id => String(id) === miId);
-},
-
-puedeEliminarComentario(com) {
-    const miId = String(this.usuarioLogueado?._id || this.usuarioLogueado?.id || '');
-    return miId && (String(com.autorId) === miId || String(com.perfilId) === miId);
-},
-
-/* === BUSCADOR DE GIFS (GIPHY API + FALLBACK INTEGRADO) === */
-async toggleGifDrawer() {
-    this.gifDrawerAbierto = !this.gifDrawerAbierto;
-    if (this.gifDrawerAbierto && this.resultadosGifs.length === 0) {
-        await this.buscarGifs(this.busquedaGif);
-    }
-},
-
-async buscarGifs(query) {
-    this.cargandoGifs = true;
-    const q = (query || '').trim();
-    const tieneKeyReal = this.GIPHY_API_KEY && this.GIPHY_API_KEY !== 'TU_API_KEY_DE_GIPHY_AQUI';
-
-    if (tieneKeyReal) {
-        try {
-            const endpoint = q
-                ? `https://api.giphy.com/v1/gifs/search?api_key=${encodeURIComponent(this.GIPHY_API_KEY)}&q=${encodeURIComponent(q)}&limit=24&rating=pg-13`
-                : `https://api.giphy.com/v1/gifs/trending?api_key=${encodeURIComponent(this.GIPHY_API_KEY)}&limit=24&rating=pg-13`;
-
-            const res = await fetch(endpoint);
-            if (res.ok) {
-                const json = await res.json();
-                this.resultadosGifs = (json.data || []).map(item => ({
-                    id: item.id,
-                    preview: item.images?.fixed_width_small?.url || item.images?.fixed_width?.url,
-                    url: item.images?.downsized_medium?.url || item.images?.original?.url
-                }));
-                this.cargandoGifs = false;
-                return;
-            }
-        } catch (e) {
-            console.warn('Fallo Giphy API, usando galería fallback:', e);
-        }
-    }
-
-    // Respaldo inmediato si aún no configuras la API key de Giphy
-    const catalogoFallback = [
-        { id: '1', tags: 'cat nyan music meme', url: 'https://media.giphy.com/media/sIIhZliB2McAo/giphy.gif' },
-        { id: '2', tags: 'cat vibing music dance', url: 'https://media.giphy.com/media/GeimqsH0TLDt4tScGw/giphy.gif' },
-        { id: '3', tags: 'hacker cyber code matrix', url: 'https://media.giphy.com/media/YQitE4YNQNahy/giphy.gif' },
-        { id: '4', tags: 'anime jojo dio menacing', url: 'https://media.giphy.com/media/kiJEGxbplHfT5zkCDJ/giphy.gif' },
-        { id: '5', tags: 'fire lit hype party', url: 'https://media.giphy.com/media/3o72FfM5HJydzafgUE/giphy.gif' },
-        { id: '6', tags: 'gg clap applause bravo', url: 'https://media.giphy.com/media/l3q2XhfQ8oCkm1Ts4/giphy.gif' },
-        { id: '7', tags: 'doge wow meme', url: 'https://media.giphy.com/media/oBQZIgNobV7emVWvCd/giphy.gif' },
-        { id: '8', tags: 'pepe frog sad laugh', url: 'https://media.giphy.com/media/5xtDarE6xDVfXhudrVK/giphy.gif' },
-        { id: '9', tags: 'synthwave retro neon cyber', url: 'https://media.giphy.com/media/26tn33aiTi1jkl6H6/giphy.gif' },
-        { id: '10', tags: 'dj headphones bass music', url: 'https://media.giphy.com/media/tjpOYwb6P27Cc/giphy.gif' },
-        { id: '11', tags: 'mind blown explosion', url: 'https://media.giphy.com/media/xT0xeJpnrWC4XWblEk/giphy.gif' },
-        { id: '12', tags: 'this is fine fire coffee', url: 'https://media.giphy.com/media/QMHoU66sBXqqLqYvGO/giphy.gif' }
-    ];
-
-    this.resultadosGifs = q
-        ? catalogoFallback.filter(g => g.tags.includes(q.toLowerCase()))
-        : catalogoFallback;
-
-    if (this.resultadosGifs.length === 0) this.resultadosGifs = catalogoFallback;
-    this.cargandoGifs = false;
-},
-
-seleccionarGif(url) {
-    this.gifSeleccionado = url;
-    this.gifDrawerAbierto = false;
-},
-
-/* === HELPERS DE FORMATO Y LINKS AUTOMÁTICOS === */
-formatearTextoConLinks(texto) {
-    const escapado = String(texto || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;');
-    const urlRegex = /(https?:\/\/[^\s<]+)/g;
-    return escapado.replace(urlRegex, '<a href="$1" target="_blank" rel="noopener noreferrer" class="wall-link">$1</a>');
-},
-
-formatearBytes(bytes) {
-    if (!bytes) return '0 B';
-    const k = 1024;
-    const sizes = ['B', 'KB', 'MB', 'GB'];
-    const i = Math.floor(Math.log(bytes) / Math.log(k));
-    return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${sizes[i]}`;
-},
-
-formatearFechaComentario(iso) {
-    if (!iso) return '';
-    const d = new Date(iso);
-    return d.toLocaleString('es-CL', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
-},
 
                 get paginasFiltradas() {
                     const t = this.busquedaNav.toLowerCase().trim();
@@ -1138,6 +875,7 @@ formatearFechaComentario(iso) {
                     try {
                         const token = sessionStorage.getItem('token');
                         const sesion = JSON.parse(sessionStorage.getItem('usuarioActivo') || 'null');
+                        this.usuarioLogueado = sesion;
                         this.miUsuarioId = sesion ? (sesion.id || sesion._id) : null;
 
                         const urlParams = new URLSearchParams(window.location.search);
@@ -1150,6 +888,16 @@ formatearFechaComentario(iso) {
                             this.esMiPerfil = true;
                             await this.cargarMiPerfil(sesion, token);
                         }
+
+                        this.perfilVisitadoId = String(
+                            visitadoId ||
+                            this.perfilData?._id ||
+                            this.perfilData?.id ||
+                            this.miUsuarioId ||
+                            ''
+                        );
+
+                        await this.cargarComentariosPerfil();
                     } catch (e) {
                         console.error('Error inicializando perfil:', e);
                     } finally {
@@ -1209,6 +957,283 @@ formatearFechaComentario(iso) {
                     await setupPlayerPersistence(this);
                 },
 
+                /* === MURO DE COMENTARIOS & GIFS === */
+                async cargarComentariosPerfil() {
+                    if (!this.perfilVisitadoId) return;
+                    const token = sessionStorage.getItem('token');
+                    if (!token) return;
+
+                    this.cargandoComentarios = true;
+                    try {
+                        const res = await fetch(`${this.getBaseUrl()}/perfil/${encodeURIComponent(this.perfilVisitadoId)}/comentarios`, {
+                            headers: { 'Authorization': `Bearer ${token}` }
+                        });
+                        if (res.ok) {
+                            const rawText = await res.text();
+                            this.comentarios = rawText ? JSON.parse(rawText) : [];
+                        }
+                    } catch (e) {
+                        console.warn('No se pudieron cargar los comentarios aún:', e);
+                    } finally {
+                        this.cargandoComentarios = false;
+                    }
+                },
+
+                imagenesAdjuntas(com) {
+                    return Array.isArray(com?.adjuntos) ? com.adjuntos.filter(a => a.esImagen) : [];
+                },
+
+                archivosAdjuntos(com) {
+                    return Array.isArray(com?.adjuntos) ? com.adjuntos.filter(a => !a.esImagen) : [];
+                },
+
+                agregarArchivos(event) {
+                    const files = Array.from(event.target.files || []);
+                    this.procesarNuevosArchivos(files);
+                    event.target.value = '';
+                },
+
+                soltarArchivos(event) {
+                    this.arrastrandoArchivo = false;
+                    const files = Array.from(event.dataTransfer?.files || []);
+                    this.procesarNuevosArchivos(files);
+                },
+
+                pegarDesdePortapapeles(event) {
+                    const items = Array.from(event.clipboardData?.items || []);
+                    const archivosPegados = [];
+                    for (const item of items) {
+                        if (item.kind === 'file') {
+                            const f = item.getAsFile();
+                            if (f) archivosPegados.push(f);
+                        }
+                    }
+                    if (archivosPegados.length > 0) {
+                        this.procesarNuevosArchivos(archivosPegados);
+                    }
+                },
+
+                procesarNuevosArchivos(files) {
+                    for (const file of files) {
+                        if (this.archivosSeleccionados.length >= 6) {
+                            alert('Máximo 6 archivos por comentario.');
+                            break;
+                        }
+                        if (file.size > 25 * 1024 * 1024) {
+                            alert(`El archivo "${file.name}" supera el límite de 25 MB.`);
+                            continue;
+                        }
+                        const previewUrl = file.type.startsWith('image/') ? URL.createObjectURL(file) : null;
+                        this.archivosSeleccionados.push({ file, previewUrl });
+                    }
+                },
+
+                quitarArchivoSeleccionado(idx) {
+                    const item = this.archivosSeleccionados[idx];
+                    if (item?.previewUrl) URL.revokeObjectURL(item.previewUrl);
+                    this.archivosSeleccionados.splice(idx, 1);
+                },
+
+                insertarLinkRapido() {
+                    const url = prompt('Pega la URL o enlace que quieres compartir:');
+                    if (!url) return;
+                    const limpia = url.trim();
+                    const espacio = this.nuevoComentarioTexto && !this.nuevoComentarioTexto.endsWith(' ') ? ' ' : '';
+                    const combinado = `${this.nuevoComentarioTexto}${espacio}${limpia}`;
+                    if (combinado.length > 500) {
+                        alert('Con ese enlace superarías los 500 caracteres.');
+                        return;
+                    }
+                    this.nuevoComentarioTexto = combinado;
+                },
+
+                async publicarComentario() {
+                    const texto = this.nuevoComentarioTexto.trim();
+                    if (texto.length > 500) return alert('Máximo 500 caracteres.');
+                    if (!texto && !this.gifSeleccionado && this.archivosSeleccionados.length === 0) return;
+
+                    if (!this.perfilVisitadoId) {
+                        this.perfilVisitadoId = String(this.perfilData?._id || this.perfilData?.id || this.miUsuarioId || '');
+                    }
+                    if (!this.perfilVisitadoId) {
+                        alert('No se pudo identificar el perfil destino.');
+                        return;
+                    }
+
+                    const token = sessionStorage.getItem('token');
+                    if (!token) return;
+
+                    this.enviandoComentario = true;
+                    try {
+                        const formData = new FormData();
+                        formData.append('texto', texto);
+                        if (this.gifSeleccionado) {
+                            formData.append('gifUrl', this.gifSeleccionado);
+                        }
+                        for (const item of this.archivosSeleccionados) {
+                            formData.append('archivos', item.file);
+                        }
+
+                        const res = await fetch(`${this.getBaseUrl()}/perfil/${encodeURIComponent(this.perfilVisitadoId)}/comentarios`, {
+                            method: 'POST',
+                            headers: { 'Authorization': `Bearer ${token}` },
+                            body: formData
+                        });
+
+                        const rawText = await res.text();
+                        let data = {};
+                        try { data = rawText ? JSON.parse(rawText) : {}; } catch {}
+
+                        if (!res.ok) {
+                            alert(data.mensaje || `No se pudo publicar (HTTP ${res.status}). Verifica que la ruta del backend esté activa.`);
+                            return;
+                        }
+
+                        this.comentarios.unshift(data);
+                        this.nuevoComentarioTexto = '';
+                        this.gifSeleccionado = '';
+                        this.gifDrawerAbierto = false;
+                        this.archivosSeleccionados.forEach(it => { if (it.previewUrl) URL.revokeObjectURL(it.previewUrl); });
+                        this.archivosSeleccionados = [];
+                    } catch (e) {
+                        console.error('Error al publicar comentario:', e);
+                        alert('Error de conexión al publicar comentario.');
+                    } finally {
+                        this.enviandoComentario = false;
+                    }
+                },
+
+                async toggleLikeComentario(com) {
+                    const token = sessionStorage.getItem('token');
+                    if (!token) return;
+                    try {
+                        const res = await fetch(`${this.getBaseUrl()}/comentarios/${encodeURIComponent(com._id)}/like`, {
+                            method: 'POST',
+                            headers: { 'Authorization': `Bearer ${token}` }
+                        });
+                        if (res.ok) {
+                            const data = await res.json();
+                            com.likes = data.likes;
+                        }
+                    } catch (e) {
+                        console.error(e);
+                    }
+                },
+
+                async eliminarComentario(comentarioId) {
+                    if (!confirm('¿Eliminar este comentario?')) return;
+                    const token = sessionStorage.getItem('token');
+                    if (!token) return;
+
+                    try {
+                        const res = await fetch(`${this.getBaseUrl()}/comentarios/${encodeURIComponent(comentarioId)}`, {
+                            method: 'DELETE',
+                            headers: { 'Authorization': `Bearer ${token}` }
+                        });
+                        if (res.ok) {
+                            this.comentarios = this.comentarios.filter(c => c._id !== comentarioId);
+                        }
+                    } catch (e) {
+                        console.error(e);
+                    }
+                },
+
+                tieneMiLike(com) {
+                    const miId = String(this.usuarioLogueado?._id || this.usuarioLogueado?.id || this.miUsuarioId || '');
+                    return Array.isArray(com.likes) && com.likes.some(id => String(id) === miId);
+                },
+
+                puedeEliminarComentario(com) {
+                    const miId = String(this.usuarioLogueado?._id || this.usuarioLogueado?.id || this.miUsuarioId || '');
+                    return miId && (String(com.autorId) === miId || String(com.perfilId) === miId);
+                },
+
+                async toggleGifDrawer() {
+                    this.gifDrawerAbierto = !this.gifDrawerAbierto;
+                    if (this.gifDrawerAbierto && this.resultadosGifs.length === 0) {
+                        await this.buscarGifs(this.busquedaGif);
+                    }
+                },
+
+                async buscarGifs(query) {
+                    this.cargandoGifs = true;
+                    const q = (query || '').trim();
+                    const tieneKeyReal = this.GIPHY_API_KEY && this.GIPHY_API_KEY !== 'TU_API_KEY_DE_GIPHY_AQUI';
+
+                    if (tieneKeyReal) {
+                        try {
+                            const endpoint = q
+                                ? `https://api.giphy.com/v1/gifs/search?api_key=${encodeURIComponent(this.GIPHY_API_KEY)}&q=${encodeURIComponent(q)}&limit=24&rating=pg-13`
+                                : `https://api.giphy.com/v1/gifs/trending?api_key=${encodeURIComponent(this.GIPHY_API_KEY)}&limit=24&rating=pg-13`;
+
+                            const res = await fetch(endpoint);
+                            if (res.ok) {
+                                const json = await res.json();
+                                this.resultadosGifs = (json.data || []).map(item => ({
+                                    id: item.id,
+                                    preview: item.images?.fixed_width_small?.url || item.images?.fixed_width?.url,
+                                    url: item.images?.downsized_medium?.url || item.images?.original?.url
+                                }));
+                                this.cargandoGifs = false;
+                                return;
+                            }
+                        } catch (e) {
+                            console.warn('Fallo Giphy API, usando galería fallback:', e);
+                        }
+                    }
+
+                    const catalogoFallback = [
+                        { id: '1', tags: 'cat nyan music meme', url: 'https://media.giphy.com/media/sIIhZliB2McAo/giphy.gif' },
+                        { id: '2', tags: 'cat vibing music dance', url: 'https://media.giphy.com/media/GeimqsH0TLDt4tScGw/giphy.gif' },
+                        { id: '3', tags: 'hacker cyber code matrix', url: 'https://media.giphy.com/media/YQitE4YNQNahy/giphy.gif' },
+                        { id: '4', tags: 'anime jojo dio menacing', url: 'https://media.giphy.com/media/kiJEGxbplHfT5zkCDJ/giphy.gif' },
+                        { id: '5', tags: 'fire lit hype party', url: 'https://media.giphy.com/media/3o72FfM5HJydzafgUE/giphy.gif' },
+                        { id: '6', tags: 'gg clap applause bravo', url: 'https://media.giphy.com/media/l3q2XhfQ8oCkm1Ts4/giphy.gif' },
+                        { id: '7', tags: 'doge wow meme', url: 'https://media.giphy.com/media/oBQZIgNobV7emVWvCd/giphy.gif' },
+                        { id: '8', tags: 'pepe frog sad laugh', url: 'https://media.giphy.com/media/5xtDarE6xDVfXhudrVK/giphy.gif' },
+                        { id: '9', tags: 'synthwave retro neon cyber', url: 'https://media.giphy.com/media/26tn33aiTi1jkl6H6/giphy.gif' },
+                        { id: '10', tags: 'dj headphones bass music', url: 'https://media.giphy.com/media/tjpOYwb6P27Cc/giphy.gif' },
+                        { id: '11', tags: 'mind blown explosion', url: 'https://media.giphy.com/media/xT0xeJpnrWC4XWblEk/giphy.gif' },
+                        { id: '12', tags: 'this is fine fire coffee', url: 'https://media.giphy.com/media/QMHoU66sBXqqLqYvGO/giphy.gif' }
+                    ];
+
+                    this.resultadosGifs = q
+                        ? catalogoFallback.filter(g => g.tags.includes(q.toLowerCase()))
+                        : catalogoFallback;
+
+                    if (this.resultadosGifs.length === 0) this.resultadosGifs = catalogoFallback;
+                    this.cargandoGifs = false;
+                },
+
+                seleccionarGif(url) {
+                    this.gifSeleccionado = url;
+                    this.gifDrawerAbierto = false;
+                },
+
+                formatearTextoConLinks(texto) {
+                    const escapado = String(texto || '')
+                        .replace(/&/g, '&amp;')
+                        .replace(/</g, '&lt;')
+                        .replace(/>/g, '&gt;');
+                    const urlRegex = /(https?:\/\/[^\s<]+)/g;
+                    return escapado.replace(urlRegex, '<a href="$1" target="_blank" rel="noopener noreferrer" class="wall-link">$1</a>');
+                },
+
+                formatearBytes(bytes) {
+                    if (!bytes) return '0 B';
+                    const k = 1024;
+                    const sizes = ['B', 'KB', 'MB', 'GB'];
+                    const i = Math.floor(Math.log(bytes) / Math.log(k));
+                    return `${parseFloat((bytes / Math.pow(k, i)).toFixed(1))} ${sizes[i]}`;
+                },
+
+                formatearFechaComentario(iso) {
+                    if (!iso) return '';
+                    const d = new Date(iso);
+                    return d.toLocaleString('es-CL', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+                },
+
+                /* === REPRODUCTOR Y PERFIL === */
                 renderVisualizer() {
                     const canvas = document.getElementById('audioVisualizer');
                     if (!canvas) return; 
@@ -1222,7 +1247,7 @@ formatearFechaComentario(iso) {
                     const baseRadius = size * 0.35;
 
                     const draw = () => {
-                        if (!this.reproduciendo || this.isTimeStopped) return;
+                        if (!this.reproduciendo) return;
                         this.animationFrameId = requestAnimationFrame(draw);
                         ctx.clearRect(0, 0, size, size);
 
@@ -1472,6 +1497,7 @@ formatearFechaComentario(iso) {
                             const usuario = (data?.usuario && typeof data.usuario === 'object') ? data.usuario : data;
                             if (usuario && typeof usuario === 'object') {
                                 this.perfilData = usuario;
+                                this.usuarioLogueado = usuario;
                                 sessionStorage.setItem('usuarioActivo', JSON.stringify(usuario));
                                 this.form = { nombre: usuario.nombre || '', sobreMi: usuario.sobreMi || '', avatar: usuario.avatar || '' };
                             }
@@ -1574,6 +1600,7 @@ formatearFechaComentario(iso) {
                         if (res.ok) {
                             const actualizado = (data?.usuario && typeof data.usuario === 'object') ? data.usuario : data;
                             this.perfilData = { ...this.perfilData, ...actualizado };
+                            this.usuarioLogueado = this.perfilData;
                             sessionStorage.setItem('usuarioActivo', JSON.stringify(this.perfilData));
                             bootstrap.Modal.getInstance(document.getElementById('modalEditar'))?.hide();
                         } else {
