@@ -170,41 +170,57 @@
         .winamp-progress-bg { border: 1px solid #444; height: 22px; position: relative; background: #000; width: 100%; }
         .winamp-progress-fill { height: 100%; background: #0f0; transition: width 0.2s linear; }
 
-        /* Ecualizador Interactivo Real (Centro) */
+        /* === ECUALIZADOR PROFESIONAL DE ESTUDIO (10 BANDAS + PREAMP + LIMITER + VU) === */
         .quantum-eq-panel {
-            background: linear-gradient(180deg, rgba(8, 12, 20, 0.9) 0%, rgba(4, 6, 12, 0.94) 100%);
-            border: 1px solid rgba(0, 240, 255, 0.28);
+            background: linear-gradient(180deg, rgba(7, 11, 19, 0.95) 0%, rgba(3, 5, 10, 0.98) 100%);
+            border: 1px solid rgba(0, 240, 255, 0.32);
             border-radius: 12px;
             padding: 16px 18px;
-            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6), inset 0 0 24px rgba(0, 240, 255, 0.04);
-            backdrop-filter: blur(10px);
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.7), inset 0 0 28px rgba(0, 240, 255, 0.05);
+            backdrop-filter: blur(12px);
+        }
+        .eq-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
         }
         .eq-preset-btn {
             background: rgba(255, 255, 255, 0.04);
             border: 1px solid rgba(0, 240, 255, 0.22);
             color: #94a3b8;
             font-family: monospace;
-            font-size: 0.7rem;
-            padding: 3px 9px;
+            font-size: 0.68rem;
+            padding: 3px 8px;
             border-radius: 5px;
-            transition: all 0.2s ease;
+            transition: all 0.18s ease;
         }
         .eq-preset-btn:hover {
             color: #fff;
             border-color: var(--cyan, #00f0ff);
         }
         .eq-preset-btn.active {
-            background: rgba(0, 240, 255, 0.18);
+            background: rgba(0, 240, 255, 0.2);
             color: #00f0ff;
             border-color: #00f0ff;
-            box-shadow: 0 0 10px rgba(0, 240, 255, 0.25);
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.28);
+        }
+        .eq-visualizer-row {
+            display: grid;
+            grid-template-columns: 1fr 44px;
+            gap: 10px;
+            align-items: stretch;
         }
         .eq-canvas-wrap {
             position: relative;
             width: 100%;
-            height: 138px;
-            background: #030509;
-            border: 1px solid rgba(0, 240, 255, 0.18);
+            height: 175px;
+            background: radial-gradient(circle at 50% 0%, rgba(0, 240, 255, 0.07), #020408 75%);
+            border: 1px solid rgba(0, 240, 255, 0.22);
             border-radius: 8px;
             overflow: hidden;
         }
@@ -213,33 +229,111 @@
             height: 100%;
             display: block;
         }
+        .eq-vu-rack {
+            background: #020408;
+            border: 1px solid rgba(0, 240, 255, 0.2);
+            border-radius: 8px;
+            padding: 6px 5px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            font-family: monospace;
+        }
+        .eq-vu-bars {
+            display: flex;
+            gap: 4px;
+            height: 126px;
+            align-items: flex-end;
+            width: 100%;
+            justify-content: center;
+        }
+        .eq-vu-col {
+            width: 9px;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 3px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+        }
+        .eq-vu-fill {
+            width: 100%;
+            background: linear-gradient(to top, #22c55e 0%, #00f0ff 65%, #f59e0b 86%, #ef4444 100%);
+            transition: height 0.06s linear;
+        }
+        .eq-master-strip {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 12px;
+            padding: 9px 12px;
+            background: rgba(255, 255, 255, 0.025);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 8px;
+            font-family: monospace;
+        }
+        .eq-h-range {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.14);
+            border-radius: 999px;
+            outline: none;
+        }
+        .eq-h-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            background: #00f0ff;
+            border: 2px solid #04070d;
+            box-shadow: 0 0 8px rgba(0, 240, 255, 0.8);
+        }
+        .eq-h-range::-moz-range-thumb {
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            background: #00f0ff;
+            border: 2px solid #04070d;
+            box-shadow: 0 0 8px rgba(0, 240, 255, 0.8);
+        }
         .eq-sliders-grid {
             display: grid;
-            grid-template-columns: repeat(7, 1fr);
-            gap: 8px;
-            margin-top: 14px;
-            padding-top: 10px;
-            border-top: 1px solid rgba(255, 255, 255, 0.06);
+            grid-template-columns: repeat(10, 1fr);
+            gap: 6px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid rgba(255, 255, 255, 0.07);
         }
         .eq-band-col {
             display: flex;
             flex-direction: column;
             align-items: center;
             background: rgba(255, 255, 255, 0.02);
-            border: 1px solid rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.05);
             border-radius: 8px;
-            padding: 8px 4px;
+            padding: 8px 2px;
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+        .eq-band-col:hover {
+            border-color: rgba(0, 240, 255, 0.38);
+            background: rgba(0, 240, 255, 0.04);
         }
         .eq-db-val {
             font-family: monospace;
-            font-size: 0.68rem;
+            font-size: 0.64rem;
             color: #00f0ff;
             margin-bottom: 6px;
+            user-select: none;
         }
         .eq-slider-slot {
             position: relative;
-            height: 112px;
-            width: 28px;
+            height: 124px;
+            width: 24px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -247,19 +341,19 @@
         .eq-slider-slot::before {
             content: '';
             position: absolute;
-            left: 4px;
-            right: 4px;
+            left: 3px;
+            right: 3px;
             top: 50%;
             height: 1px;
-            background: rgba(0, 240, 255, 0.3);
+            background: rgba(0, 240, 255, 0.35);
             pointer-events: none;
         }
         .eq-v-range {
             -webkit-appearance: none;
             appearance: none;
-            width: 106px;
-            height: 6px;
-            background: rgba(255, 255, 255, 0.12);
+            width: 116px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.13);
             border-radius: 999px;
             outline: none;
             transform: rotate(-90deg);
@@ -267,16 +361,16 @@
         .eq-v-range::-webkit-slider-thumb {
             -webkit-appearance: none;
             appearance: none;
-            width: 15px;
-            height: 15px;
+            width: 14px;
+            height: 14px;
             border-radius: 50%;
             background: #00f0ff;
             border: 2px solid #04070d;
             box-shadow: 0 0 10px rgba(0, 240, 255, 0.85);
         }
         .eq-v-range::-moz-range-thumb {
-            width: 15px;
-            height: 15px;
+            width: 14px;
+            height: 14px;
             border-radius: 50%;
             background: #00f0ff;
             border: 2px solid #04070d;
@@ -284,17 +378,16 @@
         }
         .eq-freq-lbl {
             font-family: monospace;
-            font-size: 0.7rem;
+            font-size: 0.66rem;
             color: #cbd5e1;
             margin-top: 6px;
+            user-select: none;
         }
 
         .clippy-box { position: fixed; bottom: 90px; left: 20px; z-index: 9000; display: flex; align-items: flex-end; gap: 10px; }
         .clippy-img { width: 80px; }
         .clippy-bubble { background: #FFFFCC; border: 2px solid #000; border-radius: 10px; padding: 10px; font-family: 'Comic Sans MS', cursive; font-size: 0.8rem; color: #000; max-width: 200px; box-shadow: 2px 2px 10px rgba(0,0,0,0.3); position: relative; }
         .clippy-close { position: absolute; top: 2px; right: 5px; font-weight: bold; cursor: pointer; font-family: sans-serif; }
-
-        .bsod-overlay { position: fixed; inset: 0; background: #0000AA; color: #fff; font-family: 'Lucida Console', monospace; z-index: 999999; padding: 50px; font-size: 1.2rem; display: flex; flex-direction: column; }
 
         .marquee-container { width: 100%; overflow: hidden; background: #000; color: #0f0; border-bottom: 1px solid #333; border-top: 1px solid #333; white-space: nowrap; font-family: 'Courier New', monospace; font-size: 0.9rem; padding: 3px 0; }
         .marquee-content { display: inline-block; animation: marquee 20s linear infinite; }
@@ -520,7 +613,8 @@
             .quantum-cursor-dot, .quantum-cursor-aura { display: none !important; }
             *, *::before, *::after { cursor: auto !important; }
             .clippy-box { display: none !important; }
-            .eq-sliders-grid { gap: 4px; }
+            .eq-sliders-grid { grid-template-columns: repeat(5, 1fr); gap: 6px; }
+            .eq-master-strip { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -541,12 +635,6 @@
             <span class="clippy-close" @click="clippyVisible = false">✖</span>
             ¡Hola! Parece que quieres escuchar música. ¿Te ayudo? 😉
         </div>
-    </div>
-
-    <div x-show="bsodVisible" x-cloak class="bsod-overlay" @click="bsodVisible = false">
-        <p class="mb-4">A fatal exception 0E has occurred at 0028:C0011E36 in VXD VMM(01) + 00010E36. The current application will be terminated.</p>
-        <p class="mb-4">* Press any key to terminate the current application.</p>
-        <p class="text-center mt-5">Press any key to continue _</p>
     </div>
 
     <div class="zawarudo-overlay" x-show="isTimeStopped" x-cloak :class="zaWarudoPhase ? `phase-${zaWarudoPhase}` : ''">
@@ -697,7 +785,7 @@
                     </div>
                 </section>
 
-                <!-- PUBLICIDAD INTERCAMBIADA AL LUGAR DE MYSPACE TOP 8 -->
+                <!-- PUBLICIDAD ARRIBA -->
                 <section class="mb-4">
                     <div class="udp-ad-card">
                         <div class="d-flex justify-content-between align-items-center mb-2">
@@ -724,7 +812,7 @@
                     </div>
                 </section>
 
-                <!-- MYSPACE TOP 8 INTERCAMBIADO AL LUGAR DE LA PUBLICIDAD -->
+                <!-- MYSPACE TOP 8 ABAJO -->
                 <section class="mb-4">
                     <h4 class="fw-bold font-monospace text-cyan mb-2 fs-6">MYSPACE TOP 8</h4>
                     <div class="myspace-top8">
@@ -763,26 +851,38 @@
                     </div>
                 </section>
 
-                <!-- ECUALIZADOR INTERACTIVO REAL EN TIEMPO REAL -->
+                <!-- ECUALIZADOR PROFESIONAL DE ESTUDIO EN TIEMPO REAL -->
                 <section class="mb-4">
                     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
                         <div class="d-flex align-items-center gap-2">
-                            <h4 class="fw-bold font-monospace text-cyan mb-0 fs-5">SYS.EQUALIZER // REAL-TIME DSP</h4>
+                            <h4 class="fw-bold font-monospace text-cyan mb-0 fs-5">SYS.EQUALIZER // PRO STUDIO DSP</h4>
                             <span class="badge font-monospace"
                                   :class="reproduciendo ? 'bg-info text-dark' : 'bg-dark text-secondary border border-secondary'"
                                   style="font-size: 0.65rem;"
-                                  x-text="reproduciendo ? '● LIVE FFT' : 'STANDBY'"></span>
+                                  x-text="reproduciendo ? '● LIVE 10-BAND' : 'STANDBY'"></span>
                         </div>
                         <div class="d-flex flex-wrap align-items-center gap-1">
-                            <template x-for="pName in ['FLAT', 'BASS', 'CYBER', 'VOCAL', 'CLUB']" :key="pName">
-                                <button type="button"
-                                        class="eq-preset-btn"
-                                        :class="{ 'active': eqPreset === pName && eqEnabled }"
-                                        @click="aplicarPresetEQ(pName)"
-                                        x-text="pName"></button>
-                            </template>
+                            <button type="button"
+                                    class="eq-preset-btn"
+                                    :class="{ 'active': eqVizMode === 'HYBRID' }"
+                                    @click="eqVizMode = 'HYBRID'"
+                                    title="Espectro + Curva EQ">HYBRID</button>
+                            <button type="button"
+                                    class="eq-preset-btn"
+                                    :class="{ 'active': eqVizMode === 'SCOPE' }"
+                                    @click="eqVizMode = 'SCOPE'"
+                                    title="Osciloscopio en tiempo real">SCOPE</button>
+                            <button type="button"
+                                    class="eq-preset-btn"
+                                    :class="{ 'active': eqVizMode === 'MIRROR' }"
+                                    @click="eqVizMode = 'MIRROR'"
+                                    title="Analizador simétrico">MIRROR</button>
                             <button type="button"
                                     class="eq-preset-btn ms-1"
+                                    @click="resetearEQ()"
+                                    title="Dejar todas las bandas en 0 dB">0dB</button>
+                            <button type="button"
+                                    class="eq-preset-btn"
                                     :class="eqEnabled ? 'active' : 'text-danger border-danger'"
                                     @click="toggleEQ()"
                                     x-text="eqEnabled ? 'DSP: ON' : 'BYPASS'"></button>
@@ -790,20 +890,94 @@
                     </div>
 
                     <div class="quantum-eq-panel">
-                        <div class="eq-canvas-wrap">
-                            <canvas id="realtimeEqCanvas"></canvas>
+                        <!-- Barra de Presets de Estudio -->
+                        <div class="eq-toolbar">
+                            <div class="d-flex flex-wrap align-items-center gap-1">
+                                <span class="text-secondary font-monospace me-1" style="font-size: 0.68rem;">PRESET:</span>
+                                <template x-for="pName in ['FLAT', 'BASS', 'CYBER', 'VOCAL', 'CLUB', 'ROCK', 'LO-FI', 'ACOUSTIC', 'V-SHAPE']" :key="pName">
+                                    <button type="button"
+                                            class="eq-preset-btn"
+                                            :class="{ 'active': eqPreset === pName && eqEnabled }"
+                                            @click="aplicarPresetEQ(pName)"
+                                            x-text="pName"></button>
+                                </template>
+                            </div>
+                            <span class="text-secondary font-monospace" style="font-size: 0.65rem;">
+                                <span class="text-info">TIP:</span> Arrastra puntos en gráfica · Doble clic = 0dB
+                            </span>
                         </div>
 
+                        <!-- Pantalla FFT / Osciloscopio + Vúmetro Pico -->
+                        <div class="eq-visualizer-row">
+                            <div class="eq-canvas-wrap">
+                                <canvas id="realtimeEqCanvas"></canvas>
+                            </div>
+
+                            <div class="eq-vu-rack" title="Medidor de nivel pico master">
+                                <span class="text-info" style="font-size: 0.58rem;">PEAK</span>
+                                <div class="eq-vu-bars">
+                                    <div class="eq-vu-col">
+                                        <div class="eq-vu-fill" :style="`height: ${vuLeft}%;`"></div>
+                                    </div>
+                                    <div class="eq-vu-col">
+                                        <div class="eq-vu-fill" :style="`height: ${vuRight}%;`"></div>
+                                    </div>
+                                </div>
+                                <span class="text-secondary" style="font-size: 0.56rem;" x-text="vuDbText"></span>
+                            </div>
+                        </div>
+
+                        <!-- Controles Master: Preamp, Factor Q y Limitador -->
+                        <div class="eq-master-strip">
+                            <div>
+                                <div class="d-flex justify-content-between align-items-center mb-1" style="font-size: 0.68rem;">
+                                    <span class="text-secondary">PREAMP GAIN</span>
+                                    <span class="text-cyan fw-bold" x-text="(eqPreamp > 0 ? '+' : '') + eqPreamp.toFixed(1) + ' dB'"></span>
+                                </div>
+                                <input type="range" class="eq-h-range" min="-12" max="12" step="0.5"
+                                       :value="eqPreamp"
+                                       @dblclick="actualizarPreamp(0)"
+                                       @input="actualizarPreamp($event.target.value)">
+                            </div>
+
+                            <div>
+                                <div class="d-flex justify-content-between align-items-center mb-1" style="font-size: 0.68rem;">
+                                    <span class="text-secondary">Q-FACTOR (ANCHO)</span>
+                                    <span class="text-cyan fw-bold" x-text="eqQFactor.toFixed(1)"></span>
+                                </div>
+                                <div class="d-flex gap-1">
+                                    <button type="button" class="eq-preset-btn flex-grow-1 py-0" :class="{ 'active': eqQFactor === 0.8 }" @click="cambiarFactorQ(0.8)">WIDE</button>
+                                    <button type="button" class="eq-preset-btn flex-grow-1 py-0" :class="{ 'active': eqQFactor === 1.4 }" @click="cambiarFactorQ(1.4)">STD</button>
+                                    <button type="button" class="eq-preset-btn flex-grow-1 py-0" :class="{ 'active': eqQFactor === 2.8 }" @click="cambiarFactorQ(2.8)">SHARP</button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div class="d-flex justify-content-between align-items-center mb-1" style="font-size: 0.68rem;">
+                                    <span class="text-secondary">MASTER LIMITER</span>
+                                    <span :class="eqLimiterOn ? 'text-success' : 'text-secondary'" x-text="eqLimiterOn ? `ACTIVE (${limiterGrDb}dB)` : 'OFF'"></span>
+                                </div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <button type="button"
+                                            class="eq-preset-btn flex-grow-1 py-0"
+                                            :class="{ 'active': eqLimiterOn }"
+                                            @click="toggleLimiter()"
+                                            x-text="eqLimiterOn ? 'ANTI-CLIP: ON' : 'ANTI-CLIP: OFF'"></button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 10 Faders ISO Profesionales -->
                         <div class="eq-sliders-grid">
                             <template x-for="(band, bIdx) in eqBands" :key="band.freq">
-                                <div class="eq-band-col">
-                                    <span class="eq-db-val" x-text="(band.gain > 0 ? '+' : '') + band.gain + 'dB'"></span>
+                                <div class="eq-band-col" @dblclick="actualizarBandaEQ(bIdx, 0)">
+                                    <span class="eq-db-val" x-text="(band.gain > 0 ? '+' : '') + band.gain.toFixed(1)"></span>
                                     <div class="eq-slider-slot">
                                         <input type="range"
                                                class="eq-v-range"
                                                min="-12"
                                                max="12"
-                                               step="1"
+                                               step="0.5"
                                                :value="band.gain"
                                                @input="actualizarBandaEQ(bIdx, $event.target.value)">
                                     </div>
@@ -812,10 +986,6 @@
                             </template>
                         </div>
                     </div>
-                </section>
-
-                <section>
-                    <button class="btn btn-danger w-100 fw-bold font-monospace py-2 fs-6" @click="bsodVisible = true">SIMULAR BSOD</button>
                 </section>
             </div>
 
@@ -856,7 +1026,7 @@
                             <div class="mt-1">
                                 <img src="../img/Trollface.png" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/4/4e/Trollface.svg'" class="yotsuba-img" style="background:#fff;" loading="lazy">
                                 <div class="yotsuba-greentext">
-                                    >be me<br>>coding a music app for school<br>>adds Nyan Cat, Doom &amp; live DSP EQ<br>>just web 1.0 things.jpg
+                                    >be me<br>>coding a music app for school<br>>adds Nyan Cat, Doom &amp; 10-band studio EQ<br>>just web 1.0 things.jpg
                                 </div>
                             </div>
                             <div class="clearfix"></div>
@@ -870,7 +1040,7 @@
                     </div>
                 </section>
 
-                <!-- LISTA DE USUARIOS ACTIVOS Y CONECTADOS EN TIEMPO REAL (REEMPLAZA AL GUESTBOOK) -->
+                <!-- LISTA DE USUARIOS ACTIVOS Y CONECTADOS EN TIEMPO REAL -->
                 <section class="mb-4">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <h4 class="fw-bold font-monospace text-cyan mb-0 fs-6 d-flex align-items-center gap-2">
@@ -884,7 +1054,7 @@
 
                     <div class="online-users-box">
                         <div class="d-flex justify-content-between align-items-center pb-2 mb-2 border-bottom border-secondary border-opacity-25" style="font-size: 0.68rem;">
-                            <span class="text-secondary">PRESENCE // LIVE_NODES</span>
+                            <span class="text-secondary" x-text="presenceBackendMode === 'mqtt' ? 'LIVE_RELAY // CROSS-IP' : 'SERVER_SYNC // LIVE'"></span>
                             <span class="text-info" x-text="`SYNC ${ultimaSyncConectados}`"></span>
                         </div>
 
@@ -908,13 +1078,9 @@
                                             <div class="text-secondary text-truncate" style="font-size: 0.68rem;" x-text="u.estado"></div>
                                         </div>
                                     </div>
-                                    <span class="text-success flex-shrink-0" style="font-size: 0.65rem;">● ACTIVO</span>
+                                    <span class="text-success flex-shrink-0" style="font-size: 0.65rem;">● EN LÍNEA</span>
                                 </div>
                             </template>
-
-                            <div x-show="cargandoConectados && usuariosConectados.length === 0" class="text-center text-secondary py-2" style="font-size: 0.75rem;">
-                                Escaneando nodos activos...
-                            </div>
                         </div>
                     </div>
                 </section>
@@ -1061,34 +1227,51 @@
                 cola: [], audio: null, indiceActual: -1, reproduciendo: false, aleatorio: false,
                 dragIndex: null, dragOverIndex: null,
                 tiempoActual: 0, duracion: 0, progreso: 0, volumen: 25, volumenPrevio: 25,
-                isTimeStopped: false, zaWarudoPhase: '', bsodVisible: false, clippyVisible: true,
+                isTimeStopped: false, zaWarudoPhase: '', clippyVisible: true,
                 clicsSecretos: 0, ultimoClicTiempo: 0, doomAbierto: false, doomIniciado: false,
                 audioContext: null, analyser: null, dataArray: null, sourceNode: null, animationFrameId: null,
                 playlistExpandida: null,
 
-                // Estado del Ecualizador Interactivo Real
+                // Estado del Ecualizador Profesional de Estudio (10 Bandas ISO + Preamp + Limiter + VU)
                 eqEnabled: true,
                 eqPreset: 'FLAT',
+                eqVizMode: 'HYBRID', // 'HYBRID' | 'SCOPE' | 'MIRROR'
+                eqPreamp: 0,
+                eqQFactor: 1.4,
+                eqLimiterOn: true,
+                limiterGrDb: '0.0',
+                vuLeft: 4,
+                vuRight: 4,
+                vuDbText: '-∞dB',
                 eqBands: [
-                    { freq: 60,    label: '60Hz',  type: 'lowshelf',  gain: 0 },
-                    { freq: 170,   label: '170Hz', type: 'peaking',   gain: 0 },
-                    { freq: 350,   label: '350Hz', type: 'peaking',   gain: 0 },
+                    { freq: 31,    label: '31Hz',  type: 'lowshelf',  gain: 0 },
+                    { freq: 62,    label: '62Hz',  type: 'peaking',   gain: 0 },
+                    { freq: 125,   label: '125Hz', type: 'peaking',   gain: 0 },
+                    { freq: 250,   label: '250Hz', type: 'peaking',   gain: 0 },
+                    { freq: 500,   label: '500Hz', type: 'peaking',   gain: 0 },
                     { freq: 1000,  label: '1kHz',  type: 'peaking',   gain: 0 },
-                    { freq: 3000,  label: '3kHz',  type: 'peaking',   gain: 0 },
-                    { freq: 6000,  label: '6kHz',  type: 'peaking',   gain: 0 },
-                    { freq: 12000, label: '12kHz', type: 'highshelf', gain: 0 }
+                    { freq: 2000,  label: '2kHz',  type: 'peaking',   gain: 0 },
+                    { freq: 4000,  label: '4kHz',  type: 'peaking',   gain: 0 },
+                    { freq: 8000,  label: '8kHz',  type: 'peaking',   gain: 0 },
+                    { freq: 16000, label: '16kHz', type: 'highshelf', gain: 0 }
                 ],
+                preampNode: null,
                 eqFilters: [],
+                limiterNode: null,
                 eqAnalyser: null,
                 eqFreqData: null,
-                eqPeaks: new Float32Array(42),
+                eqTimeData: null,
+                eqPeaks: new Float32Array(50),
 
-                // Estado de Usuarios Activos y Conectados en Tiempo Real
+                // Estado de Usuarios Activos y Conectados en Tiempo Real (Cross-PC / Cross-IP)
                 usuariosConectados: [],
-                cargandoConectados: true,
-                ultimaSyncConectados: '--:--',
-                presenceChannel: null,
+                ultimaSyncConectados: '--:--:--',
+                presenceBackendMode: 'auto', // 'auto' -> 'api' o 'mqtt' (cross-IP)
                 presenceTimer: null,
+                mqttClient: null,
+                mqttPeersMap: new Map(),
+                _syncInFlight: false,
+                _lastPresenceHash: '',
 
                 get paginasFiltradas() {
                     const t = this.busquedaNav.toLowerCase().trim();
@@ -1137,6 +1320,10 @@
                     this.initDvdLogo();
                     this.initNyanCat();
                     this.listenKonamiCode();
+                    this.cargarAjustesEQ();
+
+                    // Mostrar inmediatamente tu nodo sin parpadeos
+                    this.reconstruirListaConectados();
 
                     try {
                         const [resCatalogo, resAudius, usuario] = await Promise.all([
@@ -1152,6 +1339,7 @@
                         if (usuario) {
                             this.usuario = usuario;
                             this.playlists = usuario.playlists || [];
+                            this.reconstruirListaConectados();
                         }
                     } catch (e) { 
                         console.error(e); 
@@ -1176,11 +1364,11 @@
                             this.audioContext.resume().catch(() => {});
                         }
                         this.renderVisualizer();
-                        this.publicarPresenciaLocal();
+                        this.emitirLatidoPresencia();
                     });
                     this.audio.addEventListener('pause', () => {
                         this.reproduciendo = false;
-                        this.publicarPresenciaLocal();
+                        this.emitirLatidoPresencia();
                     });
                     this.audio.addEventListener('error', async () => {
                         const actual = this.cancionActual;
@@ -1221,163 +1409,282 @@
                     this.initUsuariosConectados();
                 },
 
-                /* === LISTA DE USUARIOS ACTIVOS Y CONECTADOS EN TIEMPO REAL === */
-                obtenerSesionLocal() {
-                    if (this.usuario) return this.usuario;
-                    try {
-                        const raw = sessionStorage.getItem('usuarioActivo');
-                        return raw ? JSON.parse(raw) : null;
-                    } catch {
-                        return null;
+                /* === PRESENCIA EN TIEMPO REAL ENTRE DISTINTOS PC E IPS (SIN PARPADEO) === */
+                obtenerPerfilActualPresencia() {
+                    let base = this.usuario;
+                    if (!base) {
+                        try {
+                            const raw = sessionStorage.getItem('usuarioActivo');
+                            base = raw ? JSON.parse(raw) : null;
+                        } catch {
+                            base = null;
+                        }
                     }
+                    const id = String(base?._id || base?.id || base?.usuario || 'guest');
+                    const handle = base?.usuario || 'operador';
+                    return {
+                        _id: base?._id || base?.id || '',
+                        key: id,
+                        nombre: base?.nombre || handle,
+                        usuario: handle,
+                        avatar: base?.avatar || '../img/usuario-sin-foto.jpg',
+                        track: (this.reproduciendo && this.cancionActual) ? this.cancionActual.titulo : '',
+                        ts: Date.now()
+                    };
                 },
 
-                publicarPresenciaLocal() {
-                    const yo = this.obtenerSesionLocal();
-                    if (!yo) return;
-                    const idKey = String(yo._id || yo.id || yo.usuario || 'local');
-                    const payload = {
-                        _id: yo._id || yo.id || '',
-                        nombre: yo.nombre || yo.usuario || 'Operador',
-                        usuario: yo.usuario || 'operador',
-                        avatar: yo.avatar || '../img/usuario-sin-foto.jpg',
-                        track: (this.reproduciendo && this.cancionActual) ? this.cancionActual.titulo : '',
-                        lastSeen: Date.now()
-                    };
+                reconstruirListaConectados(peersExternos = null) {
+                    const yo = this.obtenerPerfilActualPresencia();
+                    const mapa = new Map();
 
-                    try {
-                        const mapa = JSON.parse(localStorage.getItem('hourtz_live_nodes') || '{}');
-                        mapa[idKey] = payload;
-                        const ahora = Date.now();
-                        Object.keys(mapa).forEach((k) => {
-                            if (ahora - (mapa[k]?.lastSeen || 0) > 60000) delete mapa[k];
+                    mapa.set(yo.key, {
+                        key: yo.key,
+                        _id: yo._id,
+                        nombre: yo.nombre,
+                        avatar: yo.avatar,
+                        estado: yo.track ? `♪ ${yo.track}` : `@${yo.usuario} · En línea`,
+                        esTu: true
+                    });
+
+                    const fuente = peersExternos || Array.from(this.mqttPeersMap.values());
+                    const ahora = Date.now();
+
+                    fuente.forEach((p) => {
+                        if (!p) return;
+                        const k = String(p._id || p.id || p.usuario || p.key || '');
+                        if (!k || k === yo.key) return;
+                        if (p.ts && (ahora - p.ts > 26000)) return;
+
+                        mapa.set(k, {
+                            key: k,
+                            _id: p._id || p.id || '',
+                            nombre: p.nombre || p.usuario || 'Operador',
+                            avatar: p.avatar || '../img/usuario-sin-foto.jpg',
+                            estado: p.track ? `♪ ${p.track}` : `@${p.usuario || 'online'} · Conectado`,
+                            esTu: false
                         });
-                        localStorage.setItem('hourtz_live_nodes', JSON.stringify(mapa));
-                    } catch {}
+                    });
 
-                    if (this.presenceChannel) {
-                        try { this.presenceChannel.postMessage({ type: 'HEARTBEAT', user: payload }); } catch {}
+                    const nuevaLista = Array.from(mapa.values());
+                    const hash = nuevaLista.map(x => `${x.key}|${x.nombre}|${x.estado}`).join(';;');
+
+                    if (hash !== this._lastPresenceHash) {
+                        this._lastPresenceHash = hash;
+                        this.usuariosConectados = nuevaLista;
                     }
+                    this.ultimaSyncConectados = new Date().toTimeString().slice(0, 8);
                 },
 
                 async initUsuariosConectados() {
-                    if ('BroadcastChannel' in window) {
-                        this.presenceChannel = new BroadcastChannel('hourtz_online_presence');
-                        this.presenceChannel.onmessage = () => {
-                            this.sincronizarUsuariosConectados();
-                        };
-                    }
-
-                    window.addEventListener('storage', (e) => {
-                        if (e.key === 'hourtz_live_nodes') this.sincronizarUsuariosConectados();
+                    window.addEventListener('beforeunload', () => this.notificarSalidaPresencia());
+                    document.addEventListener('visibilitychange', () => {
+                        if (document.visibilityState === 'visible') this.emitirLatidoPresencia();
                     });
 
-                    window.addEventListener('beforeunload', () => {
-                        const yo = this.obtenerSesionLocal();
-                        if (!yo) return;
-                        const idKey = String(yo._id || yo.id || yo.usuario || 'local');
+                    await this.emitirLatidoPresencia();
+                    this.presenceTimer = setInterval(() => this.emitirLatidoPresencia(), 8000);
+                },
+
+                async emitirLatidoPresencia() {
+                    if (this._syncInFlight) return;
+                    this._syncInFlight = true;
+
+                    try {
+                        const yo = this.obtenerPerfilActualPresencia();
+
+                        if (this.presenceBackendMode === 'mqtt') {
+                            this.publicarMqttPresencia(yo);
+                            this.reconstruirListaConectados();
+                            return;
+                        }
+
+                        const token = sessionStorage.getItem('token');
+                        const baseUrl = typeof API_URL !== 'undefined' ? API_URL : 'http://184.197.72.83/api/auth';
+
+                        if (!token) {
+                            this.presenceBackendMode = 'mqtt';
+                            await this.iniciarMqttPresencia();
+                            return;
+                        }
+
+                        const res = await fetch(`${baseUrl}/presencia`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'Authorization': `Bearer ${token}`
+                            },
+                            body: JSON.stringify(yo)
+                        });
+
+                        if (res.ok) {
+                            this.presenceBackendMode = 'api';
+                            const data = await res.json();
+                            const lista = Array.isArray(data) ? data : (Array.isArray(data?.online) ? data.online : []);
+                            this.reconstruirListaConectados(lista);
+                        } else if (res.status === 404 || res.status === 405) {
+                            this.presenceBackendMode = 'mqtt';
+                            await this.iniciarMqttPresencia();
+                        } else {
+                            this.reconstruirListaConectados();
+                        }
+                    } catch {
+                        if (this.presenceBackendMode === 'auto') {
+                            this.presenceBackendMode = 'mqtt';
+                            await this.iniciarMqttPresencia();
+                        } else {
+                            this.reconstruirListaConectados();
+                        }
+                    } finally {
+                        this._syncInFlight = false;
+                    }
+                },
+
+                cargarLibreriaMqtt() {
+                    return new Promise((resolve) => {
+                        if (window.mqtt) return resolve(true);
+                        const urls = [
+                            'https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js',
+                            'https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js'
+                        ];
+                        let idx = 0;
+                        const tryLoad = () => {
+                            if (idx >= urls.length) return resolve(false);
+                            const s = document.createElement('script');
+                            s.src = urls[idx++];
+                            s.async = true;
+                            s.onload = () => resolve(Boolean(window.mqtt));
+                            s.onerror = tryLoad;
+                            document.head.appendChild(s);
+                        };
+                        tryLoad();
+                    });
+                },
+
+                async iniciarMqttPresencia() {
+                    if (this.mqttClient) {
+                        this.publicarMqttPresencia(this.obtenerPerfilActualPresencia());
+                        return;
+                    }
+
+                    const cargado = await this.cargarLibreriaMqtt();
+                    if (!cargado || !window.mqtt) {
+                        this.reconstruirListaConectados();
+                        return;
+                    }
+
+                    const yo = this.obtenerPerfilActualPresencia();
+                    const topicBase = 'hourtz/matrix/184_197_72_83/presence';
+                    const miTopic = `${topicBase}/${encodeURIComponent(yo.key)}`;
+
+                    this.mqttClient = window.mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
+                        clientId: `hz_${yo.key}_${Math.random().toString(36).slice(2, 7)}`,
+                        clean: true,
+                        keepalive: 15,
+                        reconnectPeriod: 3000,
+                        will: {
+                            topic: miTopic,
+                            payload: '',
+                            qos: 0,
+                            retain: true
+                        }
+                    });
+
+                    this.mqttClient.on('connect', () => {
+                        this.mqttClient.subscribe(`${topicBase}/+`, { qos: 0 });
+                        this.publicarMqttPresencia(this.obtenerPerfilActualPresencia());
+                    });
+
+                    this.mqttClient.on('message', (topic, message) => {
+                        const peerKey = decodeURIComponent(topic.split('/').pop() || '');
+                        if (!peerKey || peerKey === yo.key) return;
+
+                        const raw = message ? message.toString() : '';
+                        if (!raw) {
+                            this.mqttPeersMap.delete(peerKey);
+                            this.reconstruirListaConectados();
+                            return;
+                        }
+
                         try {
-                            const mapa = JSON.parse(localStorage.getItem('hourtz_live_nodes') || '{}');
-                            delete mapa[idKey];
-                            localStorage.setItem('hourtz_live_nodes', JSON.stringify(mapa));
+                            const data = JSON.parse(raw);
+                            if (data && (Date.now() - (data.ts || 0) <= 26000)) {
+                                this.mqttPeersMap.set(peerKey, { ...data, key: peerKey });
+                            } else {
+                                this.mqttPeersMap.delete(peerKey);
+                            }
+                            this.reconstruirListaConectados();
                         } catch {}
                     });
-
-                    await this.sincronizarUsuariosConectados();
-                    this.presenceTimer = setInterval(() => this.sincronizarUsuariosConectados(), 15000);
                 },
 
-                async sincronizarUsuariosConectados() {
-                    this.publicarPresenciaLocal();
+                publicarMqttPresencia(yo) {
+                    if (!this.mqttClient || !this.mqttClient.connected) return;
+                    const miTopic = `hourtz/matrix/184_197_72_83/presence/${encodeURIComponent(yo.key)}`;
+                    this.mqttClient.publish(miTopic, JSON.stringify({ ...yo, ts: Date.now() }), {
+                        qos: 0,
+                        retain: true
+                    });
+                },
 
-                    const yo = this.obtenerSesionLocal();
-                    const miId = String(yo?._id || yo?.id || '');
-                    const miHandle = (yo?.usuario || '').toLowerCase();
-                    const listaMap = new Map();
-
-                    if (yo) {
-                        const keyYo = miId || miHandle || 'me';
-                        listaMap.set(keyYo, {
-                            key: keyYo,
-                            _id: miId,
-                            nombre: yo.nombre || yo.usuario || 'Operador',
-                            avatar: yo.avatar || '../img/usuario-sin-foto.jpg',
-                            estado: (this.reproduciendo && this.cancionActual)
-                                ? `♪ ${this.cancionActual.titulo}`
-                                : `@${yo.usuario || 'online'} · En línea`,
-                            esTu: true
-                        });
-                    }
-
-                    // Sesiones activas detectadas en el navegador
-                    try {
-                        const mapa = JSON.parse(localStorage.getItem('hourtz_live_nodes') || '{}');
-                        const ahora = Date.now();
-                        Object.entries(mapa).forEach(([k, u]) => {
-                            if (ahora - (u?.lastSeen || 0) <= 60000 && !listaMap.has(k)) {
-                                listaMap.set(k, {
-                                    key: k,
-                                    _id: u._id || '',
-                                    nombre: u.nombre || u.usuario || 'Usuario',
-                                    avatar: u.avatar || '../img/usuario-sin-foto.jpg',
-                                    estado: u.track ? `♪ ${u.track}` : `@${u.usuario || 'online'} · Conectado`,
-                                    esTu: false
-                                });
-                            }
-                        });
-                    } catch {}
-
-                    // Consultar usuarios conectados/registrados en la API
-                    const token = sessionStorage.getItem('token');
-                    const baseUrl = typeof API_URL !== 'undefined' ? API_URL : 'http://184.197.72.83/api/auth';
-                    if (token) {
-                        try {
-                            let usuariosApi = [];
-                            const resAll = await fetch(`${baseUrl}/usuarios?q=`, {
-                                headers: { "Authorization": `Bearer ${token}` }
-                            });
-                            if (resAll.ok) {
-                                const data = await resAll.json();
-                                if (Array.isArray(data)) usuariosApi = data;
-                            }
-
-                            if (usuariosApi.length === 0) {
-                                const [rA, rE] = await Promise.all([
-                                    fetch(`${baseUrl}/usuarios?q=a`, { headers: { "Authorization": `Bearer ${token}` } }).then(r => r.ok ? r.json() : []).catch(() => []),
-                                    fetch(`${baseUrl}/usuarios?q=e`, { headers: { "Authorization": `Bearer ${token}` } }).then(r => r.ok ? r.json() : []).catch(() => [])
-                                ]);
-                                usuariosApi = [...(Array.isArray(rA) ? rA : []), ...(Array.isArray(rE) ? rE : [])];
-                            }
-
-                            usuariosApi.forEach((u) => {
-                                const uid = String(u._id || '');
-                                const uHandle = (u.usuario || '').toLowerCase();
-                                const key = uid || uHandle;
-                                if (!key) return;
-                                const esYo = (miId && uid === miId) || (miHandle && uHandle === miHandle);
-                                if (!listaMap.has(key) && !esYo) {
-                                    listaMap.set(key, {
-                                        key,
-                                        _id: uid,
-                                        nombre: u.nombre || u.usuario || 'Usuario',
-                                        avatar: u.avatar || '../img/usuario-sin-foto.jpg',
-                                        estado: `@${u.usuario || 'operador'} · En Matrix`,
-                                        esTu: false
-                                    });
-                                }
-                            });
-                        } catch (e) {
-                            console.warn('No se pudo actualizar lista de usuarios:', e);
+                notificarSalidaPresencia() {
+                    const yo = this.obtenerPerfilActualPresencia();
+                    if (this.presenceBackendMode === 'api') {
+                        const token = sessionStorage.getItem('token');
+                        const baseUrl = typeof API_URL !== 'undefined' ? API_URL : 'http://184.197.72.83/api/auth';
+                        if (token) {
+                            fetch(`${baseUrl}/presencia/salir`, {
+                                method: 'POST',
+                                keepalive: true,
+                                headers: {
+                                    'Content-Type': 'application/json',
+                                    'Authorization': `Bearer ${token}`
+                                },
+                                body: JSON.stringify({ _id: yo._id || yo.key })
+                            }).catch(() => {});
                         }
                     }
-
-                    this.usuariosConectados = Array.from(listaMap.values());
-                    this.cargandoConectados = false;
-                    const now = new Date();
-                    this.ultimaSyncConectados = now.toTimeString().slice(0, 8);
+                    if (this.mqttClient && this.mqttClient.connected) {
+                        const miTopic = `hourtz/matrix/184_197_72_83/presence/${encodeURIComponent(yo.key)}`;
+                        this.mqttClient.publish(miTopic, '', { qos: 0, retain: true });
+                        this.mqttClient.end(true);
+                    }
                 },
 
-                /* === MOTOR DSP REAL DEL ECUALIZADOR === */
+                /* === MOTOR DSP PROFESIONAL DEL ECUALIZADOR (10 BANDAS + PREAMP + LIMITER + VU) === */
+                cargarAjustesEQ() {
+                    try {
+                        const saved = JSON.parse(localStorage.getItem('hourtz_pro_eq_v1') || 'null');
+                        if (!saved) return;
+                        if (typeof saved.eqEnabled === 'boolean') this.eqEnabled = saved.eqEnabled;
+                        if (typeof saved.eqPreset === 'string') this.eqPreset = saved.eqPreset;
+                        if (typeof saved.eqPreamp === 'number') this.eqPreamp = saved.eqPreamp;
+                        if (typeof saved.eqQFactor === 'number') this.eqQFactor = saved.eqQFactor;
+                        if (typeof saved.eqLimiterOn === 'boolean') this.eqLimiterOn = saved.eqLimiterOn;
+                        if (Array.isArray(saved.gains) && saved.gains.length === this.eqBands.length) {
+                            saved.gains.forEach((g, i) => {
+                                this.eqBands[i].gain = Math.max(-12, Math.min(12, Number(g) || 0));
+                            });
+                        }
+                    } catch {}
+                },
+
+                guardarAjustesEQ() {
+                    try {
+                        localStorage.setItem('hourtz_pro_eq_v1', JSON.stringify({
+                            eqEnabled: this.eqEnabled,
+                            eqPreset: this.eqPreset,
+                            eqPreamp: this.eqPreamp,
+                            eqQFactor: this.eqQFactor,
+                            eqLimiterOn: this.eqLimiterOn,
+                            gains: this.eqBands.map(b => b.gain)
+                        }));
+                    } catch {}
+                },
+
+                dbToLinear(db) {
+                    return Math.pow(10, db / 20);
+                },
+
                 initAudioEqualizer() {
                     try {
                         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1386,36 +1693,54 @@
                         this.audioContext = new AudioCtx();
                         this.sourceNode = this.audioContext.createMediaElementSource(this.audio);
 
+                        // 1. Preamplificador de entrada
+                        this.preampNode = this.audioContext.createGain();
+                        this.preampNode.gain.value = this.eqEnabled ? this.dbToLinear(this.eqPreamp) : 1;
+
+                        // 2. Cadena de 10 filtros Biquad ISO
                         this.eqFilters = this.eqBands.map((band) => {
                             const filter = this.audioContext.createBiquadFilter();
                             filter.type = band.type;
                             filter.frequency.value = band.freq;
-                            filter.Q.value = 1.15;
+                            filter.Q.value = this.eqQFactor;
                             filter.gain.value = this.eqEnabled ? band.gain : 0;
                             return filter;
                         });
 
+                        // 3. Limitador Master Anti-Clipping
+                        this.limiterNode = this.audioContext.createDynamicsCompressor();
+                        this.limiterNode.threshold.value = this.eqLimiterOn ? -2.0 : 0.0;
+                        this.limiterNode.knee.value = 3.0;
+                        this.limiterNode.ratio.value = this.eqLimiterOn ? 14.0 : 1.0;
+                        this.limiterNode.attack.value = 0.003;
+                        this.limiterNode.release.value = 0.14;
+
+                        // 4. Analizador FFT + Osciloscopio
                         this.eqAnalyser = this.audioContext.createAnalyser();
-                        this.eqAnalyser.fftSize = 256;
+                        this.eqAnalyser.fftSize = 512;
                         this.eqAnalyser.smoothingTimeConstant = 0.78;
                         this.eqFreqData = new Uint8Array(this.eqAnalyser.frequencyBinCount);
+                        this.eqTimeData = new Uint8Array(this.eqAnalyser.fftSize);
 
-                        let prevNode = this.sourceNode;
+                        // Conectar: source -> preamp -> 10 bandas -> limiter -> analyser -> destination
+                        this.sourceNode.connect(this.preampNode);
+                        let prevNode = this.preampNode;
                         for (const filter of this.eqFilters) {
                             prevNode.connect(filter);
                             prevNode = filter;
                         }
-                        prevNode.connect(this.eqAnalyser);
+                        prevNode.connect(this.limiterNode);
+                        this.limiterNode.connect(this.eqAnalyser);
                         this.eqAnalyser.connect(this.audioContext.destination);
                     } catch (e) {
-                        console.warn('No se pudo iniciar cadena Web Audio EQ:', e);
+                        console.warn('No se pudo iniciar cadena Web Audio EQ Pro:', e);
                     }
 
                     this.startEqualizerLoop();
                 },
 
                 actualizarBandaEQ(idx, rawVal) {
-                    const val = Math.max(-12, Math.min(12, Number(rawVal) || 0));
+                    const val = Math.max(-12, Math.min(12, Math.round((Number(rawVal) || 0) * 2) / 2));
                     this.eqBands[idx].gain = val;
                     this.eqPreset = 'CUSTOM';
 
@@ -1425,15 +1750,59 @@
                     if (this.eqFilters[idx] && this.eqEnabled) {
                         this.eqFilters[idx].gain.setTargetAtTime(val, this.audioContext.currentTime, 0.015);
                     }
+                    this.guardarAjustesEQ();
+                },
+
+                actualizarPreamp(rawVal) {
+                    const val = Math.max(-12, Math.min(12, Math.round((Number(rawVal) || 0) * 2) / 2));
+                    this.eqPreamp = val;
+                    if (this.audioContext && this.audioContext.state === 'suspended') {
+                        this.audioContext.resume().catch(() => {});
+                    }
+                    if (this.preampNode) {
+                        const targetLinear = this.eqEnabled ? this.dbToLinear(val) : 1;
+                        this.preampNode.gain.setTargetAtTime(targetLinear, this.audioContext.currentTime, 0.015);
+                    }
+                    this.guardarAjustesEQ();
+                },
+
+                cambiarFactorQ(qVal) {
+                    this.eqQFactor = qVal;
+                    if (this.audioContext) {
+                        this.eqFilters.forEach((f) => {
+                            if (f.type === 'peaking') {
+                                f.Q.setTargetAtTime(qVal, this.audioContext.currentTime, 0.02);
+                            }
+                        });
+                    }
+                    this.guardarAjustesEQ();
+                },
+
+                toggleLimiter() {
+                    this.eqLimiterOn = !this.eqLimiterOn;
+                    if (this.limiterNode && this.audioContext) {
+                        this.limiterNode.threshold.setTargetAtTime(this.eqLimiterOn ? -2.0 : 0.0, this.audioContext.currentTime, 0.02);
+                        this.limiterNode.ratio.setTargetAtTime(this.eqLimiterOn ? 14.0 : 1.0, this.audioContext.currentTime, 0.02);
+                    }
+                    this.guardarAjustesEQ();
+                },
+
+                resetearEQ() {
+                    this.aplicarPresetEQ('FLAT');
+                    this.actualizarPreamp(0);
                 },
 
                 aplicarPresetEQ(nombre) {
                     const presets = {
-                        FLAT:  [0, 0, 0, 0, 0, 0, 0],
-                        BASS:  [9, 7, 3, 0, -1, 1, 2],
-                        CYBER: [7, 4, -2, 1, 5, 7, 8],
-                        VOCAL: [-3, -2, 2, 5, 6, 3, 1],
-                        CLUB:  [8, 6, 1, -2, 2, 5, 7]
+                        FLAT:       [0,   0,   0,   0,   0,   0,   0,   0,   0,   0],
+                        BASS:       [8.5, 7,   4.5, 1.5, -1,  -1.5, 0,  1,   2,   2.5],
+                        CYBER:      [7.5, 5.5, 2,   -2,  -1,  2,   4.5, 6.5, 7.5, 8.5],
+                        VOCAL:      [-4,  -3,  -1.5, 1,  3.5, 5.5, 6,   4,   2,   0.5],
+                        CLUB:       [8,   6.5, 3,   -1.5, -2, 1,   3.5, 5.5, 6.5, 7.5],
+                        ROCK:       [5.5, 4.5, 2,   -1.5, -2.5, 0.5, 3, 5,   6,   6.5],
+                        'LO-FI':    [3,   4.5, 3.5, 1.5, 0,   -2,  -4.5, -7, -9.5, -11],
+                        ACOUSTIC:   [3,   2.5, 1.5, 0.5, 1.5, 2,   3,   4,   3.5, 3],
+                        'V-SHAPE':  [7,   5.5, 2.5, -2,  -4,  -3,  1,   4.5, 6.5, 7.5]
                     };
                     const vals = presets[nombre] || presets.FLAT;
                     this.eqPreset = nombre;
@@ -1442,12 +1811,16 @@
                     if (this.audioContext && this.audioContext.state === 'suspended') {
                         this.audioContext.resume().catch(() => {});
                     }
+                    if (this.preampNode) {
+                        this.preampNode.gain.setTargetAtTime(this.dbToLinear(this.eqPreamp), this.audioContext.currentTime, 0.02);
+                    }
                     vals.forEach((g, i) => {
                         this.eqBands[i].gain = g;
                         if (this.eqFilters[i]) {
                             this.eqFilters[i].gain.setTargetAtTime(g, this.audioContext.currentTime, 0.02);
                         }
                     });
+                    this.guardarAjustesEQ();
                 },
 
                 toggleEQ() {
@@ -1455,12 +1828,16 @@
                     if (this.audioContext && this.audioContext.state === 'suspended') {
                         this.audioContext.resume().catch(() => {});
                     }
+                    if (this.preampNode) {
+                        this.preampNode.gain.setTargetAtTime(this.eqEnabled ? this.dbToLinear(this.eqPreamp) : 1, this.audioContext.currentTime, 0.02);
+                    }
                     this.eqBands.forEach((band, i) => {
                         if (this.eqFilters[i]) {
                             const target = this.eqEnabled ? band.gain : 0;
                             this.eqFilters[i].gain.setTargetAtTime(target, this.audioContext.currentTime, 0.02);
                         }
                     });
+                    this.guardarAjustesEQ();
                 },
 
                 startEqualizerLoop() {
@@ -1474,7 +1851,7 @@
                         const nx = Math.max(0, Math.min(0.999, (clientX - rect.left) / rect.width));
                         const ny = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
                         const bandIdx = Math.floor(nx * this.eqBands.length);
-                        const gainVal = Math.round((0.5 - ny) * 24);
+                        const gainVal = Math.round(((0.5 - ny) * 24) * 2) / 2;
                         this.actualizarBandaEQ(bandIdx, gainVal);
                     };
 
@@ -1505,60 +1882,135 @@
                         ctx.scale(dpr, dpr);
                         ctx.clearRect(0, 0, w, h);
 
-                        ctx.strokeStyle = 'rgba(0, 240, 255, 0.08)';
-                        ctx.lineWidth = 1;
-                        [0.2, 0.5, 0.8].forEach((ry) => {
+                        // Grilla dB de estudio (+6dB, 0dB, -6dB)
+                        ctx.font = '9px monospace';
+                        ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
+                        [
+                            { ry: 0.25, lbl: '+6dB' },
+                            { ry: 0.50, lbl: ' 0dB' },
+                            { ry: 0.75, lbl: '-6dB' }
+                        ].forEach((row) => {
+                            ctx.strokeStyle = row.ry === 0.5 ? 'rgba(0, 240, 255, 0.22)' : 'rgba(0, 240, 255, 0.08)';
+                            ctx.lineWidth = 1;
                             ctx.beginPath();
-                            ctx.moveTo(0, h * ry);
-                            ctx.lineTo(w, h * ry);
+                            ctx.moveTo(0, h * row.ry);
+                            ctx.lineTo(w, h * row.ry);
                             ctx.stroke();
+                            ctx.fillText(row.lbl, 5, h * row.ry - 3);
                         });
 
                         let hasRealAudio = false;
                         if (this.eqAnalyser && this.eqFreqData && this.reproduciendo && !this.isTimeStopped) {
                             this.eqAnalyser.getByteFrequencyData(this.eqFreqData);
-                            for (let k = 0; k < 48; k++) {
+                            if (this.eqTimeData) this.eqAnalyser.getByteTimeDomainData(this.eqTimeData);
+                            for (let k = 0; k < 64; k++) {
                                 if (this.eqFreqData[k] > 0) { hasRealAudio = true; break; }
                             }
                         }
 
-                        const barW = (w / numBars) - 2;
-                        const grad = ctx.createLinearGradient(0, h, 0, 0);
-                        grad.addColorStop(0, 'rgba(0, 140, 180, 0.45)');
-                        grad.addColorStop(0.65, 'rgba(0, 240, 255, 0.88)');
-                        grad.addColorStop(1, '#ffffff');
-
-                        for (let i = 0; i < numBars; i++) {
-                            let norm = 0.03;
-                            if (this.reproduciendo && !this.isTimeStopped) {
-                                if (hasRealAudio) {
-                                    const binIdx = Math.min(95, Math.floor(Math.pow(i / numBars, 1.35) * 90));
-                                    norm = (this.eqFreqData[binIdx] || 0) / 255;
-                                } else {
-                                    const t = (this.audio?.currentTime || 0) * 5.5;
-                                    const bandInfluence = 1 + (this.eqEnabled ? this.eqBands[Math.min(6, Math.floor((i / numBars) * 7))].gain / 24 : 0);
-                                    norm = Math.min(1, Math.abs(Math.sin(t + i * 0.32) * Math.cos(t * 0.65 - i * 0.18)) * 0.72 * bandInfluence);
-                                }
-                            }
-
-                            if (norm > this.eqPeaks[i]) {
-                                this.eqPeaks[i] = norm;
-                            } else {
-                                this.eqPeaks[i] = Math.max(0.02, this.eqPeaks[i] - 0.012);
-                            }
-
-                            const barH = Math.max(3, norm * (h - 14));
-                            const x = i * (w / numBars) + 1;
-                            const y = h - barH;
-
-                            ctx.fillStyle = grad;
-                            ctx.fillRect(x, y, Math.max(2, barW), barH);
-
-                            const peakY = h - Math.max(5, this.eqPeaks[i] * (h - 14)) - 2;
-                            ctx.fillStyle = 'rgba(224, 252, 255, 0.9)';
-                            ctx.fillRect(x, peakY, Math.max(2, barW), 2);
+                        // Actualizar reducción de ganancia del limitador
+                        if (this.limiterNode && this.eqLimiterOn && this.reproduciendo) {
+                            const red = Math.min(0, this.limiterNode.reduction || 0);
+                            this.limiterGrDb = red.toFixed(1);
+                        } else {
+                            this.limiterGrDb = '0.0';
                         }
 
+                        let energySum = 0;
+
+                        if (this.eqVizMode === 'SCOPE') {
+                            // Modo Osciloscopio en Tiempo Real
+                            ctx.beginPath();
+                            const slices = 128;
+                            const t = (this.audio?.currentTime || 0) * 8;
+                            for (let i = 0; i < slices; i++) {
+                                const x = (i / (slices - 1)) * w;
+                                let sample = 0;
+                                if (this.reproduciendo && !this.isTimeStopped) {
+                                    if (hasRealAudio && this.eqTimeData) {
+                                        const idx = Math.floor((i / slices) * this.eqTimeData.length);
+                                        sample = (this.eqTimeData[idx] - 128) / 128;
+                                    } else {
+                                        sample = Math.sin(t * 3 + i * 0.24) * Math.cos(t * 1.4 - i * 0.09) * 0.55;
+                                    }
+                                }
+                                energySum += Math.abs(sample);
+                                const y = (h * 0.5) + sample * (h * 0.42);
+                                if (i === 0) ctx.moveTo(x, y);
+                                else ctx.lineTo(x, y);
+                            }
+                            ctx.strokeStyle = '#22c55e';
+                            ctx.lineWidth = 2;
+                            ctx.shadowColor = '#22c55e';
+                            ctx.shadowBlur = 8;
+                            ctx.stroke();
+                            ctx.shadowBlur = 0;
+                        } else {
+                            // Modo HYBRID o MIRROR (Espectro Logarítmico 50 bandas + Peak Hold)
+                            const barW = (w / numBars) - 1.5;
+                            const grad = ctx.createLinearGradient(0, h, 0, 0);
+                            grad.addColorStop(0, 'rgba(0, 125, 175, 0.35)');
+                            grad.addColorStop(0.55, 'rgba(0, 240, 255, 0.85)');
+                            grad.addColorStop(0.9, '#a5f3fc');
+                            grad.addColorStop(1, '#ffffff');
+
+                            for (let i = 0; i < numBars; i++) {
+                                let norm = 0.025;
+                                if (this.reproduciendo && !this.isTimeStopped) {
+                                    if (hasRealAudio) {
+                                        const binIdx = Math.min(180, Math.floor(Math.pow(i / numBars, 1.45) * 165));
+                                        norm = (this.eqFreqData[binIdx] || 0) / 255;
+                                    } else {
+                                        const t = (this.audio?.currentTime || 0) * 5.8;
+                                        const bIdx = Math.min(9, Math.floor((i / numBars) * 10));
+                                        const bandFactor = 1 + (this.eqEnabled ? (this.eqBands[bIdx].gain + this.eqPreamp * 0.5) / 22 : 0);
+                                        norm = Math.min(1, Math.max(0.03, Math.abs(Math.sin(t + i * 0.28) * Math.cos(t * 0.62 - i * 0.16)) * 0.74 * bandFactor));
+                                    }
+                                }
+
+                                energySum += norm;
+
+                                if (norm > this.eqPeaks[i]) {
+                                    this.eqPeaks[i] = norm;
+                                } else {
+                                    this.eqPeaks[i] = Math.max(0.02, this.eqPeaks[i] - 0.011);
+                                }
+
+                                const x = i * (w / numBars) + 0.75;
+                                ctx.fillStyle = grad;
+
+                                if (this.eqVizMode === 'MIRROR') {
+                                    const halfH = Math.max(2, norm * (h * 0.44));
+                                    ctx.fillRect(x, (h * 0.5) - halfH, Math.max(2, barW), halfH * 2);
+                                } else {
+                                    const barH = Math.max(3, norm * (h - 14));
+                                    const y = h - barH;
+                                    ctx.fillRect(x, y, Math.max(2, barW), barH);
+
+                                    const peakY = h - Math.max(5, this.eqPeaks[i] * (h - 14)) - 2;
+                                    ctx.fillStyle = 'rgba(224, 252, 255, 0.92)';
+                                    ctx.fillRect(x, peakY, Math.max(2, barW), 2);
+                                }
+                            }
+                            energySum = energySum / numBars;
+                        }
+
+                        // Actualizar Vúmetro Estéreo + lectura dBFS
+                        if (this.reproduciendo && !this.isTimeStopped) {
+                            const avgLevel = this.eqVizMode === 'SCOPE' ? (energySum / 128) * 1.8 : energySum * 1.35;
+                            const clamped = Math.max(0.03, Math.min(1, avgLevel));
+                            const jitter = Math.sin((this.audio?.currentTime || 0) * 19) * 0.04;
+                            this.vuLeft = Math.round(Math.max(4, Math.min(100, (clamped + jitter) * 100)));
+                            this.vuRight = Math.round(Math.max(4, Math.min(100, (clamped - jitter) * 100)));
+                            const dbVal = (20 * Math.log10(clamped)).toFixed(1);
+                            this.vuDbText = `${dbVal}dB`;
+                        } else {
+                            this.vuLeft = 3;
+                            this.vuRight = 3;
+                            this.vuDbText = '-∞dB';
+                        }
+
+                        // Curva Spline Suavizada de Respuesta EQ (10 nodos arrastrables)
                         ctx.beginPath();
                         const pts = this.eqBands.map((b, idx) => {
                             const px = ((idx + 0.5) / this.eqBands.length) * w;
@@ -1577,17 +2029,20 @@
                         ctx.quadraticCurveTo(lastPt.x, lastPt.y, w, lastPt.y);
 
                         ctx.strokeStyle = this.eqEnabled ? '#00f0ff' : 'rgba(148, 163, 184, 0.45)';
-                        ctx.lineWidth = 2;
+                        ctx.lineWidth = 2.2;
                         ctx.shadowColor = '#00f0ff';
-                        ctx.shadowBlur = this.eqEnabled ? 8 : 0;
+                        ctx.shadowBlur = this.eqEnabled ? 9 : 0;
                         ctx.stroke();
                         ctx.shadowBlur = 0;
 
                         pts.forEach((pt) => {
                             ctx.fillStyle = this.eqEnabled ? '#ffffff' : '#64748b';
                             ctx.beginPath();
-                            ctx.arc(pt.x, pt.y, 3.2, 0, Math.PI * 2);
+                            ctx.arc(pt.x, pt.y, 3.3, 0, Math.PI * 2);
                             ctx.fill();
+                            ctx.strokeStyle = '#04070d';
+                            ctx.lineWidth = 1;
+                            ctx.stroke();
                         });
 
                         ctx.restore();
@@ -1796,7 +2251,7 @@
                     this.audio.src = srcAudio;
                     this.audio.load();
                     this.audio.play().catch(e => console.error('Error al reproducir:', e));
-                    this.sincronizarUsuariosConectados();
+                    this.emitirLatidoPresencia();
                     if (abrir) this.abrirOffcanvas();
                 },
                 reproducirCancion(cancion, abrir = false) {
@@ -1831,17 +2286,17 @@
                         if (typeof window.__hourtzSafePlay === 'function') {
                             window.__hourtzSafePlay(this.audio, this.cancionActual).then(() => {
                                 this.renderVisualizer();
-                                this.sincronizarUsuariosConectados();
+                                this.emitirLatidoPresencia();
                             });
                         } else {
                             this.audio.play().catch(() => {});
                             this.renderVisualizer();
-                            this.sincronizarUsuariosConectados();
+                            this.emitirLatidoPresencia();
                         }
                     } else {
                         if (window.__hourtzPlayer) window.__hourtzPlayer._pendingResume = false;
                         this.audio.pause();
-                        this.sincronizarUsuariosConectados();
+                        this.emitirLatidoPresencia();
                     }
                 },
                 siguiente() {
@@ -1861,7 +2316,7 @@
                         this.duracion = 0;
                         this.progreso = 0;
                         cancelAnimationFrame(this.animationFrameId);
-                        this.sincronizarUsuariosConectados();
+                        this.emitirLatidoPresencia();
                         return;
                     }
 
@@ -1887,7 +2342,7 @@
                         this.duracion = 0;
                         this.progreso = 0;
                         cancelAnimationFrame(this.animationFrameId);
-                        this.sincronizarUsuariosConectados();
+                        this.emitirLatidoPresencia();
                         return;
                     }
 
