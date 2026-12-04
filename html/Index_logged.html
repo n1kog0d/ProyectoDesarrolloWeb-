@@ -17,23 +17,22 @@
         })();
     </script>
     <style>
-        
         .udp-ad-card {
             background: linear-gradient(160deg, #101622 0%, #090c12 100%);
             border: 1px solid rgba(0, 240, 255, 0.25);
             border-radius: 10px;
-            padding: 12px;
+            padding: 15px;
             box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
         }
         .udp-ad-badge {
-            font-size: 0.65rem;
+            font-size: 0.7rem;
             letter-spacing: 1px;
             color: #9fb3c8;
             font-family: monospace;
         }
         .udp-ad-img {
             width: 100%;
-            height: 150px;
+            height: 185px;
             object-fit: cover;
             border-radius: 8px;
             border: 1px solid rgba(255, 255, 255, 0.08);
@@ -42,7 +41,7 @@
             background: var(--cyan, #00f0ff);
             color: #050505;
             font-weight: 700;
-            font-size: 0.8rem;
+            font-size: 0.85rem;
             border-radius: 6px;
             text-decoration: none;
             transition: opacity 0.2s ease, transform 0.2s ease;
@@ -74,25 +73,223 @@
         .nyan-trail { width: 200px; height: 30px; background: linear-gradient(to right, transparent, #ff0000 10%, #ff9900 20%, #ffff00 30%, #33ff00 40%, #00ffff 50%, #0000ff 60%, #9900ff 70%, #ff00ff 80%, transparent 90%); opacity: 0.8; }
         .nyan-cat-img { width: 80px; image-rendering: pixelated; }
 
-        .retro-box { background: #000; border: 2px solid #555; padding: 10px; box-shadow: inset -2px -2px 0px #222, inset 2px 2px 0px #888; font-family: 'Courier New', monospace; color: #0f0; word-wrap: break-word; }
-        .hit-counter { background: #000; color: #0f0; font-family: 'Courier New', monospace; border: 2px solid #555; padding: 5px 10px; font-size: 1.2rem; letter-spacing: 3px; text-shadow: 0 0 5px #0f0; }
+        .retro-box { background: rgba(0, 0, 0, 0.88); border: 2px solid #555; padding: 14px; box-shadow: inset -2px -2px 0px #222, inset 2px 2px 0px #888; font-family: 'Courier New', monospace; color: #0f0; word-wrap: break-word; }
+        .hit-counter { background: #000; color: #0f0; font-family: 'Courier New', monospace; border: 2px solid #555; padding: 7px 14px; font-size: 1.4rem; letter-spacing: 3px; text-shadow: 0 0 6px #0f0; }
 
-        .myspace-top8 { background: #fff; border: 2px solid #000; padding: 10px; }
-        .myspace-top8 img { width: 50px; height: 50px; object-fit: cover; border: 1px solid #ccc; margin: 2px; }
+        /* Lista de Usuarios Activos y Conectados en Tiempo Real */
+        .online-users-box {
+            background: rgba(5, 9, 16, 0.92);
+            border: 1px solid rgba(0, 240, 255, 0.32);
+            border-radius: 10px;
+            padding: 12px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5), inset 0 0 18px rgba(0, 240, 255, 0.04);
+            font-family: monospace;
+        }
+        .online-pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #22c55e;
+            box-shadow: 0 0 8px #22c55e;
+            display: inline-block;
+            animation: onlinePulse 1.6s infinite ease-in-out;
+        }
+        @keyframes onlinePulse {
+            0%, 100% { transform: scale(0.92); opacity: 0.75; }
+            50% { transform: scale(1.2); opacity: 1; }
+        }
+        .online-user-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 7px 8px;
+            border-radius: 7px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: border-color 0.2s ease, background 0.2s ease;
+        }
+        .online-user-row:hover {
+            border-color: rgba(0, 240, 255, 0.4);
+            background: rgba(0, 240, 255, 0.06);
+        }
+        .online-avatar-wrap {
+            position: relative;
+            flex-shrink: 0;
+        }
+        .online-avatar-wrap img {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid rgba(0, 240, 255, 0.35);
+        }
+        .online-avatar-status {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: #22c55e;
+            border: 1.5px solid #050910;
+        }
 
-        .yotsuba-board { background: #FFFFEE; color: #800000; font-family: 'Arial', Helvetica, sans-serif; font-size: 13px; border: 1px solid #D9D9D9; padding: 10px; }
-        .yotsuba-title { color: #AF0A0F; font-family: 'Tahoma', sans-serif; font-size: 28px; font-weight: bold; text-align: center; letter-spacing: -1px; margin-bottom: 10px; }
-        .yotsuba-post { background: #F0E0D6; border: 1px solid #D9BFB7; padding: 5px; margin-bottom: 10px; }
-        .yotsuba-info { color: #117743; font-weight: bold; font-size: 12px; }
+        .myspace-top8 { background: #fff; border: 2px solid #000; padding: 12px; }
+        .myspace-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+        .myspace-grid img { width: 100%; aspect-ratio: 1; object-fit: cover; border: 1px solid #bbb; display: block; }
+
+        .retro-badge-btn {
+            flex: 1;
+            min-width: 115px;
+            height: 38px;
+            background: #111;
+            border: 1px solid #444;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            font-size: 9.5px;
+            line-height: 1.15;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+            box-shadow: inset 1px 1px 0 #333, inset -1px -1px 0 #000;
+        }
+
+        /* /b/ - Random compacto para la columna derecha */
+        .yotsuba-board { background: #FFFFEE; color: #800000; font-family: 'Arial', Helvetica, sans-serif; font-size: 11.5px; line-height: 1.35; border: 1px solid #D9D9D9; padding: 8px; }
+        .yotsuba-title { color: #AF0A0F; font-family: 'Tahoma', sans-serif; font-size: 19px; font-weight: bold; text-align: center; letter-spacing: -0.5px; margin-bottom: 6px; border-bottom: 1px solid #e6d8c8; padding-bottom: 3px; }
+        .yotsuba-post { background: #F0E0D6; border: 1px solid #D9BFB7; padding: 6px; margin-bottom: 6px; }
+        .yotsuba-post:last-child { margin-bottom: 0; }
+        .yotsuba-info { color: #117743; font-weight: bold; font-size: 10.5px; }
         .yotsuba-greentext { color: #789922; }
         .yotsuba-quote { color: #DD0000; }
-        .yotsuba-img { float: left; margin-right: 10px; border: 1px solid #D9BFB7; max-width: 100px; height: auto; }
+        .yotsuba-img { float: left; margin-right: 8px; margin-bottom: 2px; border: 1px solid #D9BFB7; width: 54px; height: 54px; object-fit: contain; }
 
-        .winamp-player { background: #222; border: 2px solid #555; color: #0f0; font-family: monospace; padding: 10px; display: flex; flex-direction: column; gap: 5px; box-shadow: inset -1px -1px #000, inset 1px 1px #888; }
-        .winamp-progress-bg { border: 1px solid #444; height: 20px; position: relative; background: #000; width: 100%; }
+        .winamp-player { background: #222; border: 2px solid #555; color: #0f0; font-family: monospace; padding: 13px; display: flex; flex-direction: column; gap: 7px; box-shadow: inset -1px -1px #000, inset 1px 1px #888; }
+        .winamp-progress-bg { border: 1px solid #444; height: 22px; position: relative; background: #000; width: 100%; }
         .winamp-progress-fill { height: 100%; background: #0f0; transition: width 0.2s linear; }
 
-        .clippy-box { position: fixed; bottom: 20px; left: 20px; z-index: 9000; display: flex; align-items: flex-end; gap: 10px; }
+        /* Ecualizador Interactivo Real (Centro) */
+        .quantum-eq-panel {
+            background: linear-gradient(180deg, rgba(8, 12, 20, 0.9) 0%, rgba(4, 6, 12, 0.94) 100%);
+            border: 1px solid rgba(0, 240, 255, 0.28);
+            border-radius: 12px;
+            padding: 16px 18px;
+            box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6), inset 0 0 24px rgba(0, 240, 255, 0.04);
+            backdrop-filter: blur(10px);
+        }
+        .eq-preset-btn {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(0, 240, 255, 0.22);
+            color: #94a3b8;
+            font-family: monospace;
+            font-size: 0.7rem;
+            padding: 3px 9px;
+            border-radius: 5px;
+            transition: all 0.2s ease;
+        }
+        .eq-preset-btn:hover {
+            color: #fff;
+            border-color: var(--cyan, #00f0ff);
+        }
+        .eq-preset-btn.active {
+            background: rgba(0, 240, 255, 0.18);
+            color: #00f0ff;
+            border-color: #00f0ff;
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.25);
+        }
+        .eq-canvas-wrap {
+            position: relative;
+            width: 100%;
+            height: 138px;
+            background: #030509;
+            border: 1px solid rgba(0, 240, 255, 0.18);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        #realtimeEqCanvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        .eq-sliders-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            margin-top: 14px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.06);
+        }
+        .eq-band-col {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 8px;
+            padding: 8px 4px;
+        }
+        .eq-db-val {
+            font-family: monospace;
+            font-size: 0.68rem;
+            color: #00f0ff;
+            margin-bottom: 6px;
+        }
+        .eq-slider-slot {
+            position: relative;
+            height: 112px;
+            width: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .eq-slider-slot::before {
+            content: '';
+            position: absolute;
+            left: 4px;
+            right: 4px;
+            top: 50%;
+            height: 1px;
+            background: rgba(0, 240, 255, 0.3);
+            pointer-events: none;
+        }
+        .eq-v-range {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 106px;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 999px;
+            outline: none;
+            transform: rotate(-90deg);
+        }
+        .eq-v-range::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #00f0ff;
+            border: 2px solid #04070d;
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.85);
+        }
+        .eq-v-range::-moz-range-thumb {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            background: #00f0ff;
+            border: 2px solid #04070d;
+            box-shadow: 0 0 10px rgba(0, 240, 255, 0.85);
+        }
+        .eq-freq-lbl {
+            font-family: monospace;
+            font-size: 0.7rem;
+            color: #cbd5e1;
+            margin-top: 6px;
+        }
+
+        .clippy-box { position: fixed; bottom: 90px; left: 20px; z-index: 9000; display: flex; align-items: flex-end; gap: 10px; }
         .clippy-img { width: 80px; }
         .clippy-bubble { background: #FFFFCC; border: 2px solid #000; border-radius: 10px; padding: 10px; font-family: 'Comic Sans MS', cursive; font-size: 0.8rem; color: #000; max-width: 200px; box-shadow: 2px 2px 10px rgba(0,0,0,0.3); position: relative; }
         .clippy-close { position: absolute; top: 2px; right: 5px; font-weight: bold; cursor: pointer; font-family: sans-serif; }
@@ -105,21 +302,19 @@
 
         #dvd-logo { position: fixed; top: 0; left: 0; width: 100px; height: auto; z-index: 1; opacity: 0.2; pointer-events: none; will-change: transform; }
 
-        .horizontal-carousel { display: flex; overflow-x: auto; gap: 1.5rem; padding: 1rem 0.5rem 2rem 0.5rem; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; scrollbar-width: none; user-select: none; }
+        .horizontal-carousel { display: flex; overflow-x: auto; gap: 1.35rem; padding: 0.75rem 0.35rem 1.5rem 0.35rem; scroll-behavior: smooth; -webkit-overflow-scrolling: touch; scrollbar-width: none; user-select: none; }
         .horizontal-carousel::-webkit-scrollbar { display: none; }
         .horizontal-carousel.active { cursor: grabbing !important; }
-        .carousel-item-custom { flex: 0 0 auto; width: 220px; transition: transform 0.3s ease; }
+        .carousel-item-custom { flex: 0 0 auto; width: 245px; transition: transform 0.3s ease; }
         .carousel-item-custom:hover { transform: translateY(-5px); }
-        .carousel-card { background: var(--panel-glass); border: 1px solid rgba(255,255,255,0.05); border-radius: 12px; padding: 12px; height: 100%; display: flex; flex-direction: column; position: relative; overflow: hidden; }
-        .carousel-card:hover { border-color: var(--cyan); box-shadow: 0 10px 20px rgba(0,240,255,0.1); }
-        .carousel-img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; margin-bottom: 10px; pointer-events: none; }
-        .carousel-title { font-size: 0.95rem; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-        .carousel-artist { font-size: 0.8rem; color: #889; font-family: monospace; }
-        .carousel-play-btn { position: absolute; bottom: 70px; right: 20px; width: 45px; height: 45px; border-radius: 50%; background: var(--cyan); color: #000; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 15px rgba(0,240,255,0.4); opacity: 0; transform: translateY(10px); transition: all 0.3s ease; border: none; }
+        .carousel-card { background: var(--panel-glass); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 14px; height: 100%; display: flex; flex-direction: column; position: relative; overflow: hidden; }
+        .carousel-card:hover { border-color: var(--cyan); box-shadow: 0 10px 24px rgba(0,240,255,0.14); }
+        .carousel-img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; margin-bottom: 12px; pointer-events: none; }
+        .carousel-title { font-size: 1rem; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .carousel-artist { font-size: 0.84rem; color: #94a3b8; font-family: monospace; }
+        .carousel-play-btn { position: absolute; bottom: 76px; right: 22px; width: 48px; height: 48px; border-radius: 50%; background: var(--cyan); color: #000; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 15px rgba(0,240,255,0.45); opacity: 0; transform: translateY(10px); transition: all 0.3s ease; border: none; font-size: 1.05rem; }
         .carousel-card:hover .carousel-play-btn { opacity: 1; transform: translateY(0); }
         body.offcanvas-open .quantum-mini-player { display: none !important; }
-
-        .poll-box { background: #f0f0f0; border: 2px solid #333; color: #000; padding: 10px; font-family: Arial, sans-serif; }
 
         .visualizer-container { position: relative; width: 100%; height: 300px; background: #000; display: flex; align-items: center; justify-content: center; border-bottom: 1px solid rgba(255,255,255,0.05); overflow: hidden; }
         #audioVisualizer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
@@ -325,6 +520,7 @@
             .quantum-cursor-dot, .quantum-cursor-aura { display: none !important; }
             *, *::before, *::after { cursor: auto !important; }
             .clippy-box { display: none !important; }
+            .eq-sliders-grid { gap: 4px; }
         }
     </style>
 </head>
@@ -366,14 +562,14 @@
     </div>
 
     <nav class="navbar navbar-expand-lg navbar-dark quantum-navbar sticky-top position-relative z-3">
-        <div class="container-fluid">
-            <a class="navbar-brand fw-bolder text-white" href="#" @click.prevent="triggerZaWarudo()" style="font-size: 2rem; letter-spacing: -2px;">Hz</a>
+        <div class="container-fluid px-3 px-md-4 px-xl-5">
+            <a class="navbar-brand fw-bolder text-white" href="#" @click.prevent="triggerZaWarudo()" style="font-size: 2.15rem; letter-spacing: -2px;">Hz</a>
             <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
             </button>
             
             <div class="collapse navbar-collapse" id="navbarNav">
-                <form class="d-flex mt-3 mt-lg-0 ms-lg-3 position-relative w-100" style="max-width: 340px;" @submit.prevent @click.outside="buscadorActivo = false">
+                <form class="d-flex mt-3 mt-lg-0 ms-lg-3 position-relative w-100" style="max-width: 380px;" @submit.prevent @click.outside="buscadorActivo = false">
                     <input class="form-control me-2 quantum-input" type="search" placeholder="> Ir a página, canción o usuario..." 
                            x-model="busquedaNav" 
                            @focus="buscadorActivo = true"
@@ -422,26 +618,26 @@
                     </div>
                 </form>
 
-                <ul class="navbar-nav ms-auto fw-bold text-uppercase gap-2 font-monospace align-items-lg-center mt-3 mt-lg-0" style="font-size: 0.85rem;">
+                <ul class="navbar-nav ms-auto fw-bold text-uppercase gap-3 font-monospace align-items-lg-center mt-3 mt-lg-0" style="font-size: 0.9rem;">
                     <li class="nav-item"><a class="nav-link nav-active text-white" href="Index_logged.html">Inicio</a></li>
                     <li class="nav-item"><a class="nav-link text-white" href="playlist.html">Playlist</a></li>
                     <li class="nav-item"><a class="nav-link text-white" href="catalogo.html">Catálogo</a></li>
                     <li class="nav-item"><a class="nav-link text-white" href="perfil.html" id="userName">Perfil</a></li>
                     <li class="nav-item"><a class="nav-link text-danger" href="#" onclick="cerrarSesion(event)">Salir</a></li>
                     <li class="nav-item ms-lg-2 mt-2 mt-lg-0">
-                        <button class="quantum-btn btn-sm w-100" type="button" data-bs-toggle="offcanvas" data-bs-target="#reproductorLateral">🎵 REPRODUCTOR</button>
+                        <button class="quantum-btn btn-sm w-100 px-3 py-2" type="button" data-bs-toggle="offcanvas" data-bs-target="#reproductorLateral">🎵 REPRODUCTOR</button>
                     </li>
                 </ul>
             </div>
         </div>
     </nav>
 
-    <main class="container py-4 py-lg-5 flex-grow-1 position-relative z-2">
+    <main class="container-fluid px-3 px-md-4 px-xl-5 py-4 flex-grow-1 position-relative z-2" style="max-width: 1920px;">
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-3">
             <div>
                 <span class="quantum-badge mb-2">SYS.AUTHENTICATED // ACCESS_GRANTED</span>
-                <h1 class="quantum-title" x-text="saludo()"></h1>
-                <p class="text-secondary font-monospace mb-0">> Bienvenido, <span class="text-cyan" x-text="usuario?.nombre || 'Operador'"></span>.</p>
+                <h1 class="quantum-title mb-1" style="font-size: clamp(2.1rem, 3.2vw, 3.25rem);" x-text="saludo()"></h1>
+                <p class="text-secondary font-monospace mb-0 fs-6">> Bienvenido, <span class="text-cyan" x-text="usuario?.nombre || 'Operador'"></span>.</p>
             </div>
             <div class="text-md-end">
                 <div class="hit-counter d-inline-block">VISITOR #000,133,7</div>
@@ -450,20 +646,21 @@
         </div>
 
         <div class="row g-4">
+            <!-- COLUMNA IZQUIERDA -->
             <div class="col-12 col-lg-3">
                 <section class="mb-4">
                     <h4 class="fw-bold font-monospace text-cyan mb-3 fs-6">TUS PLAYLISTS</h4>
-                    <div class="d-flex flex-column gap-2 quantum-scroll pe-1" style="max-height: 540px;">
+                    <div class="d-flex flex-column gap-2 quantum-scroll pe-1" style="max-height: 580px;">
                         <template x-for="pl in playlists" :key="pl.id">
-                            <div class="quantum-card p-3 flex-shrink-0" style="background: rgba(10, 10, 15, 0.7); border: 1px solid rgba(255,255,255,0.05);">
+                            <div class="quantum-card p-3 flex-shrink-0" style="background: rgba(10, 10, 15, 0.78); border: 1px solid rgba(255,255,255,0.08);">
                                 <div class="d-flex align-items-center justify-content-between" style="cursor: pointer;" @click="expandirPlaylist(pl.id)">
                                     <div class="d-flex align-items-center gap-3 overflow-hidden">
                                         <template x-if="pl.imagen">
-                                            <img :src="pl.imagen" :alt="pl.nombre" @error="pl.imagen = ''" class="rounded flex-shrink-0" style="width: 40px; height: 40px; object-fit: cover;">
+                                            <img :src="pl.imagen" :alt="pl.nombre" @error="pl.imagen = ''" class="rounded flex-shrink-0" style="width: 48px; height: 48px; object-fit: cover;">
                                         </template>
                                         <template x-if="!pl.imagen">
-                                            <div class="rounded d-flex align-items-center justify-content-center flex-shrink-0" :style="`width: 40px; height: 40px; background: ${colorPlaylist(pl.nombre)};`">
-                                                <span class="fw-bold text-dark" x-text="(pl.nombre || '?').charAt(0)"></span>
+                                            <div class="rounded d-flex align-items-center justify-content-center flex-shrink-0" :style="`width: 48px; height: 48px; background: ${colorPlaylist(pl.nombre)};`">
+                                                <span class="fw-bold text-dark fs-5" x-text="(pl.nombre || '?').charAt(0)"></span>
                                             </div>
                                         </template>
                                         <div class="overflow-hidden">
@@ -471,17 +668,17 @@
                                             <small class="text-secondary font-monospace" x-text="`${totalCanciones(pl)} pistas`"></small>
                                         </div>
                                     </div>
-                                    <button class="btn btn-sm btn-outline-info border-0" @click.stop="reproducirPlaylist(pl)">▶</button>
+                                    <button class="btn btn-sm btn-outline-info border-0 fs-6" @click.stop="reproducirPlaylist(pl)">▶</button>
                                 </div>
                                 
                                 <div x-show="playlistExpandida === pl.id" x-cloak class="mt-3 border-top border-secondary pt-2">
                                     <template x-if="pl.canciones && pl.canciones.length > 0">
-                                        <div class="d-flex flex-column gap-1 quantum-scroll pe-1" style="max-height: 255px;">
+                                        <div class="d-flex flex-column gap-1 quantum-scroll pe-1" style="max-height: 260px;">
                                             <template x-for="(c, idx) in pl.canciones" :key="c.id || idx">
                                                 <div class="d-flex justify-content-between align-items-center p-1 rounded hover-bg-dark flex-shrink-0" style="cursor:pointer;" @click="buscarYReproducir(c)">
                                                     <div class="text-truncate">
                                                         <div class="text-white small text-truncate" x-text="`${idx + 1}. ${c.titulo}`"></div>
-                                                        <div class="text-secondary" style="font-size: 0.65rem;" x-text="c.artista"></div>
+                                                        <div class="text-secondary" style="font-size: 0.68rem;" x-text="c.artista"></div>
                                                     </div>
                                                     <span class="text-cyan small ms-2">▶</span>
                                                 </div>
@@ -491,7 +688,7 @@
                                     <template x-if="!pl.canciones || pl.canciones.length === 0">
                                         <div class="text-secondary small text-center py-2">Playlist vacía</div>
                                     </template>
-                                    <a href="playlist.html" class="btn btn-sm btn-outline-secondary w-100 mt-2" style="font-size: 0.7rem;">ADMINISTRAR PLAYLIST</a>
+                                    <a href="playlist.html" class="btn btn-sm btn-outline-secondary w-100 mt-2" style="font-size: 0.72rem;">ADMINISTRAR PLAYLIST</a>
                                 </div>
                             </div>
                         </template>
@@ -500,10 +697,38 @@
                     </div>
                 </section>
 
+                <!-- PUBLICIDAD INTERCAMBIADA AL LUGAR DE MYSPACE TOP 8 -->
+                <section class="mb-4">
+                    <div class="udp-ad-card">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <span class="udp-ad-badge">SPONSORED // CYBERCATÉ DESARROLLO WEB</span>
+                            <span class="badge bg-dark text-info border border-info" style="font-size: 0.62rem;">AD</span>
+                        </div>
+                        <a href="http://18.213.223.195/" target="_blank" rel="noopener noreferrer" class="d-block mb-2">
+                            <img src="../img/escudoUDP.jpg" alt="Universidad Diego Portales" class="udp-ad-img" loading="lazy">
+                        </a>
+                        <div class="fw-bold text-white mb-1">CyberCaté</div>
+                        <p class="text-secondary mb-3" style="font-size: 0.78rem; line-height: 1.4;">
+                            Explora la mejor y más confiable página para jugar videojuegos, rentar un computador y tomar un cafecito con gatitos.
+                        </p>
+                        <a href="http://18.213.223.195/" target="_blank" rel="noopener noreferrer" class="btn udp-ad-cta w-100 py-2">
+                            VISITAR SITIO →
+                        </a>
+                    </div>
+                </section>
+
+                <section class="mb-4">
+                    <div class="d-flex gap-2">
+                        <div class="retro-badge-btn" style="color:#f0f;">BEST VIEWED<br>ON NETSCAPE</div>
+                        <div class="retro-badge-btn" style="color:#ff0;">POWERED BY<br>JAVASCRIPT</div>
+                    </div>
+                </section>
+
+                <!-- MYSPACE TOP 8 INTERCAMBIADO AL LUGAR DE LA PUBLICIDAD -->
                 <section class="mb-4">
                     <h4 class="fw-bold font-monospace text-cyan mb-2 fs-6">MYSPACE TOP 8</h4>
                     <div class="myspace-top8">
-                        <div class="d-flex flex-wrap">
+                        <div class="myspace-grid">
                             <img src="../img/Trollface.png" onerror="this.src='https://upload.wikimedia.org/wikipedia/en/9/9a/Trollface_non-free.png'" alt="Friend 1" loading="lazy">
                             <img src="../img/doge.jpeg" onerror="this.src='https://upload.wikimedia.org/wikipedia/en/5/56/Doge.png'" alt="Friend 2" loading="lazy">
                             <img src="../img/pepethefrog.jpg" onerror="this.src='https://upload.wikimedia.org/wikipedia/en/6/64/Pepe_the_Frog.png'" alt="Friend 3" loading="lazy">
@@ -515,35 +740,11 @@
                         </div>
                     </div>
                 </section>
-
-                <section class="mb-4">
-                    <div class="d-flex flex-wrap gap-2 justify-content-center justify-content-lg-start">
-                        <div class="p-1 border border-dark text-center" style="width:88px; height:31px; background:#111; color:#f0f; font-size:8px; font-weight:bold;">BEST VIEWED<br>ON NETSCAPE</div>
-                        <div class="p-1 border border-dark text-center" style="width:88px; height:31px; background:#111; color:#ff0; font-size:8px; font-weight:bold;">POWERED BY<br>JAVASCRIPT</div>
-                    </div>
-                </section>
-                <section class="mb-4">
-                    <div class="udp-ad-card">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <span class="udp-ad-badge">SPONSORED // CYBERCATÉ DESARROLLO WEB</span>
-                            <span class="badge bg-dark text-info border border-info" style="font-size: 0.6rem;">AD</span>
-                        </div>
-                        <a href="http://18.213.223.195/" target="_blank" rel="noopener noreferrer" class="d-block mb-2">
-                            <img src="../img/escudoUDP.jpg" alt="Universidad Diego Portales" class="udp-ad-img" loading="lazy">
-                        </a>
-                        <div class="fw-bold text-white small mb-1">CyberCaté</div>
-                        <p class="text-secondary mb-3" style="font-size: 0.75rem; line-height: 1.35;">
-                            Explora la mejor y más confiable página para jugar videojuegos, rentar un computador y tomar un cafecito con gatitos.
-                        </p>
-                        <a href="http://18.213.223.195/" target="_blank" rel="noopener noreferrer" class="btn udp-ad-cta w-100 py-2">
-                            VISITAR SITIO →
-                        </a>
-                    </div>
-                </section>
             </div>
 
+            <!-- COLUMNA CENTRAL -->
             <div class="col-12 col-lg-6">
-                <section class="mb-5">
+                <section class="mb-4">
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <h4 class="fw-bold font-monospace text-cyan mb-0 fs-5">FRECUENCIAS RECOMENDADAS</h4>
                         <a href="catalogo.html" class="text-secondary font-monospace small text-decoration-none">VER TODO →</a>
@@ -562,103 +763,159 @@
                     </div>
                 </section>
 
-                <section class="mb-5">
-                    <h4 class="fw-bold font-monospace text-cyan mb-2 fs-6">/b/ - RANDOM ARCHIVE</h4>
-                    <div class="yotsuba-board">
-                        <div class="yotsuba-title">/b/ - Random</div>
-                        <div class="yotsuba-post">
-                            <div class="yotsuba-info">Anonymous 11/29/26(Sun)03:14:15 No. 12345678</div>
-                            <div class="mt-2">
-                                <img src="../img/Trollface.png" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/4/4e/Trollface.svg'" class="yotsuba-img" style="background:#fff;" loading="lazy">
-                                <div class="yotsuba-greentext">
-                                    >be me<br>>coding a music app for school<br>>accidentally adds Nyan Cat and Doom<br>>teacher asks why there's a 4chan board<br>>just web 1.0 things.jpg
-                                </div>
-                            </div>
-                            <div class="clearfix"></div>
+                <!-- ECUALIZADOR INTERACTIVO REAL EN TIEMPO REAL -->
+                <section class="mb-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <h4 class="fw-bold font-monospace text-cyan mb-0 fs-5">SYS.EQUALIZER // REAL-TIME DSP</h4>
+                            <span class="badge font-monospace"
+                                  :class="reproduciendo ? 'bg-info text-dark' : 'bg-dark text-secondary border border-secondary'"
+                                  style="font-size: 0.65rem;"
+                                  x-text="reproduciendo ? '● LIVE FFT' : 'STANDBY'"></span>
                         </div>
-                        <div class="yotsuba-post">
-                            <div class="yotsuba-info">Anonymous 11/29/26(Sun)03:15:00 No. 12345679</div>
-                            <div class="mt-2">
-                                <span class="yotsuba-quote">>>12345678</span><br>Based and redpilled. Check the ZA WARUDO button.
-                            </div>
+                        <div class="d-flex flex-wrap align-items-center gap-1">
+                            <template x-for="pName in ['FLAT', 'BASS', 'CYBER', 'VOCAL', 'CLUB']" :key="pName">
+                                <button type="button"
+                                        class="eq-preset-btn"
+                                        :class="{ 'active': eqPreset === pName && eqEnabled }"
+                                        @click="aplicarPresetEQ(pName)"
+                                        x-text="pName"></button>
+                            </template>
+                            <button type="button"
+                                    class="eq-preset-btn ms-1"
+                                    :class="eqEnabled ? 'active' : 'text-danger border-danger'"
+                                    @click="toggleEQ()"
+                                    x-text="eqEnabled ? 'DSP: ON' : 'BYPASS'"></button>
+                        </div>
+                    </div>
+
+                    <div class="quantum-eq-panel">
+                        <div class="eq-canvas-wrap">
+                            <canvas id="realtimeEqCanvas"></canvas>
+                        </div>
+
+                        <div class="eq-sliders-grid">
+                            <template x-for="(band, bIdx) in eqBands" :key="band.freq">
+                                <div class="eq-band-col">
+                                    <span class="eq-db-val" x-text="(band.gain > 0 ? '+' : '') + band.gain + 'dB'"></span>
+                                    <div class="eq-slider-slot">
+                                        <input type="range"
+                                               class="eq-v-range"
+                                               min="-12"
+                                               max="12"
+                                               step="1"
+                                               :value="band.gain"
+                                               @input="actualizarBandaEQ(bIdx, $event.target.value)">
+                                    </div>
+                                    <span class="eq-freq-lbl" x-text="band.label"></span>
+                                </div>
+                            </template>
                         </div>
                     </div>
                 </section>
 
                 <section>
-                    <button class="btn btn-danger w-100 fw-bold font-monospace" @click="bsodVisible = true">SIMULAR BSOD</button>
+                    <button class="btn btn-danger w-100 fw-bold font-monospace py-2 fs-6" @click="bsodVisible = true">SIMULAR BSOD</button>
                 </section>
             </div>
 
+            <!-- COLUMNA DERECHA -->
             <div class="col-12 col-lg-3">
                 <section class="mb-4">
                     <h4 class="fw-bold font-monospace text-cyan mb-3 fs-6">NOW PLAYING</h4>
                     <div class="retro-box text-center">
-                        <p class="mb-1 text-warning" style="font-size:0.8rem;">Currently listening to:</p>
-                        <p class="mb-0 text-white fw-bold" x-text="cancionActual ? cancionActual.titulo : 'Nada por ahora'"></p>
-                        <small class="text-secondary" x-text="cancionActual ? cancionActual.artista : '- - -'"></small>
+                        <p class="mb-1 text-warning" style="font-size:0.85rem;">Currently listening to:</p>
+                        <p class="mb-1 text-white fw-bold fs-6 text-truncate" x-text="cancionActual ? cancionActual.titulo : 'Nada por ahora'"></p>
+                        <small class="text-secondary d-block text-truncate" x-text="cancionActual ? cancionActual.artista : '- - -'"></small>
                     </div>
                 </section>
 
                 <section class="mb-4">
                     <h4 class="fw-bold font-monospace text-cyan mb-2 fs-6">WINAMP PLAYER</h4>
                     <div class="winamp-player" @click="togglePlay()" style="cursor: pointer;">
-                        <div class="d-flex justify-content-between">
-                            <span class="text-truncate" style="max-width: 150px;" x-text="cancionActual ? cancionActual.titulo : 'SYS_AUDIO.mp3'"></span>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-truncate fw-bold" style="max-width: 190px; font-size: 0.85rem;" x-text="cancionActual ? cancionActual.titulo : 'SYS_AUDIO.mp3'"></span>
                             <span x-show="reproduciendo" class="blink">▶</span>
                             <span x-show="!reproduciendo">■</span>
                         </div>
                         <div class="winamp-progress-bg"><div class="winamp-progress-fill" :style="`width: ${progreso}%;`"></div></div>
-                        <div class="d-flex justify-content-between text-secondary" style="font-size: 0.7rem;">
+                        <div class="d-flex justify-content-between text-secondary" style="font-size: 0.75rem;">
                             <span x-text="formatearTiempo(tiempoActual)"></span>
                             <span x-text="formatearTiempo(duracion)"></span>
                         </div>
                     </div>
                 </section>
 
+                <!-- /b/ - RANDOM ARCHIVE COMPACTO -->
                 <section class="mb-4">
-                    <h4 class="fw-bold font-monospace text-cyan mb-2 fs-6">POLL</h4>
-                    <div class="poll-box">
-                        <p class="mb-2 fw-bold" style="font-size: 0.9rem;">¿Cuál es el mejor navegador?</p>
-                        
-                        <div x-show="!poll.voted">
-                            <template x-for="opt in poll.options" :key="opt.id">
-                                <div class="form-check mb-1">
-                                    <input class="form-check-input" type="radio" :name="'poll_'+opt.id" :id="opt.id" @click="poll.selected = opt.id">
-                                    <label class="form-check-label" :for="opt.id" style="font-size: 0.8rem;" x-text="opt.name"></label>
+                    <h4 class="fw-bold font-monospace text-cyan mb-2 fs-6">/b/ - RANDOM ARCHIVE</h4>
+                    <div class="yotsuba-board">
+                        <div class="yotsuba-title">/b/ - Random</div>
+                        <div class="yotsuba-post">
+                            <div class="yotsuba-info">Anonymous 11/29/26(Sun)03:14 No. 12345678</div>
+                            <div class="mt-1">
+                                <img src="../img/Trollface.png" onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/4/4e/Trollface.svg'" class="yotsuba-img" style="background:#fff;" loading="lazy">
+                                <div class="yotsuba-greentext">
+                                    >be me<br>>coding a music app for school<br>>adds Nyan Cat, Doom &amp; live DSP EQ<br>>just web 1.0 things.jpg
                                 </div>
-                            </template>
-                            <button class="btn btn-sm btn-secondary w-100 mt-2" style="font-size: 0.7rem;" @click="votar()" :disabled="!poll.selected">VOTAR</button>
+                            </div>
+                            <div class="clearfix"></div>
                         </div>
-
-                        <div x-show="poll.voted" x-transition>
-                            <template x-for="opt in poll.options" :key="opt.id">
-                                <div class="mb-1">
-                                    <div class="d-flex justify-content-between" style="font-size: 0.75rem;">
-                                        <span x-text="opt.name"></span>
-                                        <span x-text="`${calcularPorcentaje(opt.votes)}%`"></span>
-                                    </div>
-                                    <div class="progress" style="height: 5px;">
-                                        <div class="progress-bar bg-success" role="progressbar" :style="`width: ${calcularPorcentaje(opt.votes)}%`"></div>
-                                    </div>
-                                </div>
-                            </template>
-                            <p class="text-success mt-2 mb-0 fw-bold" style="font-size: 0.7rem;">¡Gracias por votar!</p>
+                        <div class="yotsuba-post">
+                            <div class="yotsuba-info">Anonymous 11/29/26(Sun)03:15 No. 12345679</div>
+                            <div class="mt-1">
+                                <span class="yotsuba-quote">>>12345678</span> Based &amp; redpilled. Hit ZA WARUDO.
+                            </div>
                         </div>
                     </div>
                 </section>
 
+                <!-- LISTA DE USUARIOS ACTIVOS Y CONECTADOS EN TIEMPO REAL (REEMPLAZA AL GUESTBOOK) -->
                 <section class="mb-4">
-                    <h4 class="fw-bold font-monospace text-cyan mb-2 fs-6">GUESTBOOK</h4>
-                    <div class="retro-box">
-                        <template x-for="(entry, i) in guestbook" :key="i">
-                            <div class="mb-2 border-bottom border-secondary pb-1">
-                                <b class="text-warning" x-text="entry.name + ':'"></b> <br>
-                                <small x-text="entry.msg"></small>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h4 class="fw-bold font-monospace text-cyan mb-0 fs-6 d-flex align-items-center gap-2">
+                            <span class="online-pulse-dot"></span>
+                            <span>USUARIOS CONECTADOS</span>
+                        </h4>
+                        <span class="badge bg-dark text-success border border-success font-monospace"
+                              style="font-size: 0.65rem;"
+                              x-text="`${usuariosConectados.length} ONLINE`"></span>
+                    </div>
+
+                    <div class="online-users-box">
+                        <div class="d-flex justify-content-between align-items-center pb-2 mb-2 border-bottom border-secondary border-opacity-25" style="font-size: 0.68rem;">
+                            <span class="text-secondary">PRESENCE // LIVE_NODES</span>
+                            <span class="text-info" x-text="`SYNC ${ultimaSyncConectados}`"></span>
+                        </div>
+
+                        <div class="d-flex flex-column gap-2 quantum-scroll pe-1" style="max-height: 225px;">
+                            <template x-for="u in usuariosConectados" :key="u.key">
+                                <div class="online-user-row">
+                                    <div class="d-flex align-items-center gap-2 overflow-hidden"
+                                         :style="u._id ? 'cursor: pointer;' : ''"
+                                         @click="if (u._id) window.location.href = 'perfil.html?id=' + u._id">
+                                        <div class="online-avatar-wrap">
+                                            <img :src="u.avatar || '../img/usuario-sin-foto.jpg'"
+                                                 onerror="this.src='../img/usuario-sin-foto.jpg'"
+                                                 :alt="u.nombre">
+                                            <span class="online-avatar-status"></span>
+                                        </div>
+                                        <div class="overflow-hidden">
+                                            <div class="d-flex align-items-center gap-1">
+                                                <span class="text-white fw-bold text-truncate" style="font-size: 0.8rem;" x-text="u.nombre"></span>
+                                                <span x-show="u.esTu" class="badge bg-info text-dark" style="font-size: 0.56rem; padding: 2px 5px;">TÚ</span>
+                                            </div>
+                                            <div class="text-secondary text-truncate" style="font-size: 0.68rem;" x-text="u.estado"></div>
+                                        </div>
+                                    </div>
+                                    <span class="text-success flex-shrink-0" style="font-size: 0.65rem;">● ACTIVO</span>
+                                </div>
+                            </template>
+
+                            <div x-show="cargandoConectados && usuariosConectados.length === 0" class="text-center text-secondary py-2" style="font-size: 0.75rem;">
+                                Escaneando nodos activos...
                             </div>
-                        </template>
-                        <textarea class="w-100 bg-dark text-white border-secondary" rows="2" placeholder="Sign my guestbook..." x-model="newGuestMsg" style="font-size:0.7rem;"></textarea>
-                        <button class="btn btn-sm btn-outline-success w-100 mt-1" style="font-size:0.7rem;" @click="firmarGuestbook()">SUBMIT</button>
+                        </div>
                     </div>
                 </section>
             </div>
@@ -766,6 +1023,30 @@
     </div>
 
     <script>
+        // Compartir AudioContext y MediaElementSource de forma segura entre el EQ DSP y el visualizador 3D
+        (function() {
+            const NativeAudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (NativeAudioCtx && !window.__hourtzAudioCtxPatched) {
+                window.__hourtzAudioCtxPatched = true;
+                let sharedCtx = null;
+                const PatchedAudioContext = function(...args) {
+                    if (!sharedCtx) sharedCtx = new NativeAudioCtx(...args);
+                    return sharedCtx;
+                };
+                PatchedAudioContext.prototype = NativeAudioCtx.prototype;
+                window.AudioContext = PatchedAudioContext;
+                window.webkitAudioContext = PatchedAudioContext;
+
+                const origCreateSource = NativeAudioCtx.prototype.createMediaElementSource;
+                NativeAudioCtx.prototype.createMediaElementSource = function(mediaEl) {
+                    if (mediaEl && mediaEl._hourtzMediaSource) return mediaEl._hourtzMediaSource;
+                    const src = origCreateSource.call(this, mediaEl);
+                    if (mediaEl) mediaEl._hourtzMediaSource = src;
+                    return src;
+                };
+            }
+        })();
+
         function homeApp() {
             return {
                 catalogo: [], playlists: [], usuario: null, cargando: true,
@@ -784,22 +1065,30 @@
                 clicsSecretos: 0, ultimoClicTiempo: 0, doomAbierto: false, doomIniciado: false,
                 audioContext: null, analyser: null, dataArray: null, sourceNode: null, animationFrameId: null,
                 playlistExpandida: null,
-                
-                poll: {
-                    options: [
-                        { id: 'netscape', name: 'Netscape', votes: 42 },
-                        { id: 'ie', name: 'Internet Explorer 6', votes: 87 },
-                        { id: 'chrome', name: 'Google Chrome', votes: 12 }
-                    ],
-                    selected: null,
-                    voted: false
-                },
-                
-                guestbook: [
-                    { name: 'MetalFan99', msg: 'Esta página es la mejor!' },
-                    { name: 'Neo_Chile', msg: 'Me encanta el nuevo reproductor.' }
+
+                // Estado del Ecualizador Interactivo Real
+                eqEnabled: true,
+                eqPreset: 'FLAT',
+                eqBands: [
+                    { freq: 60,    label: '60Hz',  type: 'lowshelf',  gain: 0 },
+                    { freq: 170,   label: '170Hz', type: 'peaking',   gain: 0 },
+                    { freq: 350,   label: '350Hz', type: 'peaking',   gain: 0 },
+                    { freq: 1000,  label: '1kHz',  type: 'peaking',   gain: 0 },
+                    { freq: 3000,  label: '3kHz',  type: 'peaking',   gain: 0 },
+                    { freq: 6000,  label: '6kHz',  type: 'peaking',   gain: 0 },
+                    { freq: 12000, label: '12kHz', type: 'highshelf', gain: 0 }
                 ],
-                newGuestMsg: '',
+                eqFilters: [],
+                eqAnalyser: null,
+                eqFreqData: null,
+                eqPeaks: new Float32Array(42),
+
+                // Estado de Usuarios Activos y Conectados en Tiempo Real
+                usuariosConectados: [],
+                cargandoConectados: true,
+                ultimaSyncConectados: '--:--',
+                presenceChannel: null,
+                presenceTimer: null,
 
                 get paginasFiltradas() {
                     const t = this.busquedaNav.toLowerCase().trim();
@@ -871,7 +1160,10 @@
                     }
 
                     this.audio = new Audio();
+                    this.audio.crossOrigin = 'anonymous';
                     this.audio.volume = 0.25;
+                    this.initAudioEqualizer();
+
                     this.audio.addEventListener('timeupdate', () => {
                         this.tiempoActual = this.audio.currentTime;
                         this.duracion = this.audio.duration || 0;
@@ -880,9 +1172,16 @@
                     this.audio.addEventListener('ended', () => this.siguiente());
                     this.audio.addEventListener('play', () => {
                         this.reproduciendo = true;
+                        if (this.audioContext && this.audioContext.state === 'suspended') {
+                            this.audioContext.resume().catch(() => {});
+                        }
                         this.renderVisualizer();
+                        this.publicarPresenciaLocal();
                     });
-                    this.audio.addEventListener('pause', () => this.reproduciendo = false);
+                    this.audio.addEventListener('pause', () => {
+                        this.reproduciendo = false;
+                        this.publicarPresenciaLocal();
+                    });
                     this.audio.addEventListener('error', async () => {
                         const actual = this.cancionActual;
                         if (!actual) return;
@@ -919,6 +1218,382 @@
                     offcanvasEl.addEventListener('hide.bs.offcanvas', () => document.body.classList.remove('offcanvas-open'));
 
                     await setupPlayerPersistence(this);
+                    this.initUsuariosConectados();
+                },
+
+                /* === LISTA DE USUARIOS ACTIVOS Y CONECTADOS EN TIEMPO REAL === */
+                obtenerSesionLocal() {
+                    if (this.usuario) return this.usuario;
+                    try {
+                        const raw = sessionStorage.getItem('usuarioActivo');
+                        return raw ? JSON.parse(raw) : null;
+                    } catch {
+                        return null;
+                    }
+                },
+
+                publicarPresenciaLocal() {
+                    const yo = this.obtenerSesionLocal();
+                    if (!yo) return;
+                    const idKey = String(yo._id || yo.id || yo.usuario || 'local');
+                    const payload = {
+                        _id: yo._id || yo.id || '',
+                        nombre: yo.nombre || yo.usuario || 'Operador',
+                        usuario: yo.usuario || 'operador',
+                        avatar: yo.avatar || '../img/usuario-sin-foto.jpg',
+                        track: (this.reproduciendo && this.cancionActual) ? this.cancionActual.titulo : '',
+                        lastSeen: Date.now()
+                    };
+
+                    try {
+                        const mapa = JSON.parse(localStorage.getItem('hourtz_live_nodes') || '{}');
+                        mapa[idKey] = payload;
+                        const ahora = Date.now();
+                        Object.keys(mapa).forEach((k) => {
+                            if (ahora - (mapa[k]?.lastSeen || 0) > 60000) delete mapa[k];
+                        });
+                        localStorage.setItem('hourtz_live_nodes', JSON.stringify(mapa));
+                    } catch {}
+
+                    if (this.presenceChannel) {
+                        try { this.presenceChannel.postMessage({ type: 'HEARTBEAT', user: payload }); } catch {}
+                    }
+                },
+
+                async initUsuariosConectados() {
+                    if ('BroadcastChannel' in window) {
+                        this.presenceChannel = new BroadcastChannel('hourtz_online_presence');
+                        this.presenceChannel.onmessage = () => {
+                            this.sincronizarUsuariosConectados();
+                        };
+                    }
+
+                    window.addEventListener('storage', (e) => {
+                        if (e.key === 'hourtz_live_nodes') this.sincronizarUsuariosConectados();
+                    });
+
+                    window.addEventListener('beforeunload', () => {
+                        const yo = this.obtenerSesionLocal();
+                        if (!yo) return;
+                        const idKey = String(yo._id || yo.id || yo.usuario || 'local');
+                        try {
+                            const mapa = JSON.parse(localStorage.getItem('hourtz_live_nodes') || '{}');
+                            delete mapa[idKey];
+                            localStorage.setItem('hourtz_live_nodes', JSON.stringify(mapa));
+                        } catch {}
+                    });
+
+                    await this.sincronizarUsuariosConectados();
+                    this.presenceTimer = setInterval(() => this.sincronizarUsuariosConectados(), 15000);
+                },
+
+                async sincronizarUsuariosConectados() {
+                    this.publicarPresenciaLocal();
+
+                    const yo = this.obtenerSesionLocal();
+                    const miId = String(yo?._id || yo?.id || '');
+                    const miHandle = (yo?.usuario || '').toLowerCase();
+                    const listaMap = new Map();
+
+                    if (yo) {
+                        const keyYo = miId || miHandle || 'me';
+                        listaMap.set(keyYo, {
+                            key: keyYo,
+                            _id: miId,
+                            nombre: yo.nombre || yo.usuario || 'Operador',
+                            avatar: yo.avatar || '../img/usuario-sin-foto.jpg',
+                            estado: (this.reproduciendo && this.cancionActual)
+                                ? `♪ ${this.cancionActual.titulo}`
+                                : `@${yo.usuario || 'online'} · En línea`,
+                            esTu: true
+                        });
+                    }
+
+                    // Sesiones activas detectadas en el navegador
+                    try {
+                        const mapa = JSON.parse(localStorage.getItem('hourtz_live_nodes') || '{}');
+                        const ahora = Date.now();
+                        Object.entries(mapa).forEach(([k, u]) => {
+                            if (ahora - (u?.lastSeen || 0) <= 60000 && !listaMap.has(k)) {
+                                listaMap.set(k, {
+                                    key: k,
+                                    _id: u._id || '',
+                                    nombre: u.nombre || u.usuario || 'Usuario',
+                                    avatar: u.avatar || '../img/usuario-sin-foto.jpg',
+                                    estado: u.track ? `♪ ${u.track}` : `@${u.usuario || 'online'} · Conectado`,
+                                    esTu: false
+                                });
+                            }
+                        });
+                    } catch {}
+
+                    // Consultar usuarios conectados/registrados en la API
+                    const token = sessionStorage.getItem('token');
+                    const baseUrl = typeof API_URL !== 'undefined' ? API_URL : 'http://184.197.72.83/api/auth';
+                    if (token) {
+                        try {
+                            let usuariosApi = [];
+                            const resAll = await fetch(`${baseUrl}/usuarios?q=`, {
+                                headers: { "Authorization": `Bearer ${token}` }
+                            });
+                            if (resAll.ok) {
+                                const data = await resAll.json();
+                                if (Array.isArray(data)) usuariosApi = data;
+                            }
+
+                            if (usuariosApi.length === 0) {
+                                const [rA, rE] = await Promise.all([
+                                    fetch(`${baseUrl}/usuarios?q=a`, { headers: { "Authorization": `Bearer ${token}` } }).then(r => r.ok ? r.json() : []).catch(() => []),
+                                    fetch(`${baseUrl}/usuarios?q=e`, { headers: { "Authorization": `Bearer ${token}` } }).then(r => r.ok ? r.json() : []).catch(() => [])
+                                ]);
+                                usuariosApi = [...(Array.isArray(rA) ? rA : []), ...(Array.isArray(rE) ? rE : [])];
+                            }
+
+                            usuariosApi.forEach((u) => {
+                                const uid = String(u._id || '');
+                                const uHandle = (u.usuario || '').toLowerCase();
+                                const key = uid || uHandle;
+                                if (!key) return;
+                                const esYo = (miId && uid === miId) || (miHandle && uHandle === miHandle);
+                                if (!listaMap.has(key) && !esYo) {
+                                    listaMap.set(key, {
+                                        key,
+                                        _id: uid,
+                                        nombre: u.nombre || u.usuario || 'Usuario',
+                                        avatar: u.avatar || '../img/usuario-sin-foto.jpg',
+                                        estado: `@${u.usuario || 'operador'} · En Matrix`,
+                                        esTu: false
+                                    });
+                                }
+                            });
+                        } catch (e) {
+                            console.warn('No se pudo actualizar lista de usuarios:', e);
+                        }
+                    }
+
+                    this.usuariosConectados = Array.from(listaMap.values());
+                    this.cargandoConectados = false;
+                    const now = new Date();
+                    this.ultimaSyncConectados = now.toTimeString().slice(0, 8);
+                },
+
+                /* === MOTOR DSP REAL DEL ECUALIZADOR === */
+                initAudioEqualizer() {
+                    try {
+                        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                        if (!AudioCtx || !this.audio) return;
+
+                        this.audioContext = new AudioCtx();
+                        this.sourceNode = this.audioContext.createMediaElementSource(this.audio);
+
+                        this.eqFilters = this.eqBands.map((band) => {
+                            const filter = this.audioContext.createBiquadFilter();
+                            filter.type = band.type;
+                            filter.frequency.value = band.freq;
+                            filter.Q.value = 1.15;
+                            filter.gain.value = this.eqEnabled ? band.gain : 0;
+                            return filter;
+                        });
+
+                        this.eqAnalyser = this.audioContext.createAnalyser();
+                        this.eqAnalyser.fftSize = 256;
+                        this.eqAnalyser.smoothingTimeConstant = 0.78;
+                        this.eqFreqData = new Uint8Array(this.eqAnalyser.frequencyBinCount);
+
+                        let prevNode = this.sourceNode;
+                        for (const filter of this.eqFilters) {
+                            prevNode.connect(filter);
+                            prevNode = filter;
+                        }
+                        prevNode.connect(this.eqAnalyser);
+                        this.eqAnalyser.connect(this.audioContext.destination);
+                    } catch (e) {
+                        console.warn('No se pudo iniciar cadena Web Audio EQ:', e);
+                    }
+
+                    this.startEqualizerLoop();
+                },
+
+                actualizarBandaEQ(idx, rawVal) {
+                    const val = Math.max(-12, Math.min(12, Number(rawVal) || 0));
+                    this.eqBands[idx].gain = val;
+                    this.eqPreset = 'CUSTOM';
+
+                    if (this.audioContext && this.audioContext.state === 'suspended') {
+                        this.audioContext.resume().catch(() => {});
+                    }
+                    if (this.eqFilters[idx] && this.eqEnabled) {
+                        this.eqFilters[idx].gain.setTargetAtTime(val, this.audioContext.currentTime, 0.015);
+                    }
+                },
+
+                aplicarPresetEQ(nombre) {
+                    const presets = {
+                        FLAT:  [0, 0, 0, 0, 0, 0, 0],
+                        BASS:  [9, 7, 3, 0, -1, 1, 2],
+                        CYBER: [7, 4, -2, 1, 5, 7, 8],
+                        VOCAL: [-3, -2, 2, 5, 6, 3, 1],
+                        CLUB:  [8, 6, 1, -2, 2, 5, 7]
+                    };
+                    const vals = presets[nombre] || presets.FLAT;
+                    this.eqPreset = nombre;
+                    this.eqEnabled = true;
+
+                    if (this.audioContext && this.audioContext.state === 'suspended') {
+                        this.audioContext.resume().catch(() => {});
+                    }
+                    vals.forEach((g, i) => {
+                        this.eqBands[i].gain = g;
+                        if (this.eqFilters[i]) {
+                            this.eqFilters[i].gain.setTargetAtTime(g, this.audioContext.currentTime, 0.02);
+                        }
+                    });
+                },
+
+                toggleEQ() {
+                    this.eqEnabled = !this.eqEnabled;
+                    if (this.audioContext && this.audioContext.state === 'suspended') {
+                        this.audioContext.resume().catch(() => {});
+                    }
+                    this.eqBands.forEach((band, i) => {
+                        if (this.eqFilters[i]) {
+                            const target = this.eqEnabled ? band.gain : 0;
+                            this.eqFilters[i].gain.setTargetAtTime(target, this.audioContext.currentTime, 0.02);
+                        }
+                    });
+                },
+
+                startEqualizerLoop() {
+                    const canvas = document.getElementById('realtimeEqCanvas');
+                    if (!canvas) return;
+                    const ctx = canvas.getContext('2d');
+                    let draggingCanvas = false;
+
+                    const interactCanvas = (clientX, clientY) => {
+                        const rect = canvas.getBoundingClientRect();
+                        const nx = Math.max(0, Math.min(0.999, (clientX - rect.left) / rect.width));
+                        const ny = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+                        const bandIdx = Math.floor(nx * this.eqBands.length);
+                        const gainVal = Math.round((0.5 - ny) * 24);
+                        this.actualizarBandaEQ(bandIdx, gainVal);
+                    };
+
+                    canvas.addEventListener('pointerdown', (e) => {
+                        draggingCanvas = true;
+                        interactCanvas(e.clientX, e.clientY);
+                    });
+                    window.addEventListener('pointermove', (e) => {
+                        if (draggingCanvas) interactCanvas(e.clientX, e.clientY);
+                    });
+                    window.addEventListener('pointerup', () => { draggingCanvas = false; });
+
+                    const numBars = this.eqPeaks.length;
+
+                    const renderEQ = () => {
+                        requestAnimationFrame(renderEQ);
+
+                        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                        const w = canvas.clientWidth;
+                        const h = canvas.clientHeight;
+                        if (!w || !h) return;
+                        if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+                            canvas.width = Math.floor(w * dpr);
+                            canvas.height = Math.floor(h * dpr);
+                        }
+
+                        ctx.save();
+                        ctx.scale(dpr, dpr);
+                        ctx.clearRect(0, 0, w, h);
+
+                        ctx.strokeStyle = 'rgba(0, 240, 255, 0.08)';
+                        ctx.lineWidth = 1;
+                        [0.2, 0.5, 0.8].forEach((ry) => {
+                            ctx.beginPath();
+                            ctx.moveTo(0, h * ry);
+                            ctx.lineTo(w, h * ry);
+                            ctx.stroke();
+                        });
+
+                        let hasRealAudio = false;
+                        if (this.eqAnalyser && this.eqFreqData && this.reproduciendo && !this.isTimeStopped) {
+                            this.eqAnalyser.getByteFrequencyData(this.eqFreqData);
+                            for (let k = 0; k < 48; k++) {
+                                if (this.eqFreqData[k] > 0) { hasRealAudio = true; break; }
+                            }
+                        }
+
+                        const barW = (w / numBars) - 2;
+                        const grad = ctx.createLinearGradient(0, h, 0, 0);
+                        grad.addColorStop(0, 'rgba(0, 140, 180, 0.45)');
+                        grad.addColorStop(0.65, 'rgba(0, 240, 255, 0.88)');
+                        grad.addColorStop(1, '#ffffff');
+
+                        for (let i = 0; i < numBars; i++) {
+                            let norm = 0.03;
+                            if (this.reproduciendo && !this.isTimeStopped) {
+                                if (hasRealAudio) {
+                                    const binIdx = Math.min(95, Math.floor(Math.pow(i / numBars, 1.35) * 90));
+                                    norm = (this.eqFreqData[binIdx] || 0) / 255;
+                                } else {
+                                    const t = (this.audio?.currentTime || 0) * 5.5;
+                                    const bandInfluence = 1 + (this.eqEnabled ? this.eqBands[Math.min(6, Math.floor((i / numBars) * 7))].gain / 24 : 0);
+                                    norm = Math.min(1, Math.abs(Math.sin(t + i * 0.32) * Math.cos(t * 0.65 - i * 0.18)) * 0.72 * bandInfluence);
+                                }
+                            }
+
+                            if (norm > this.eqPeaks[i]) {
+                                this.eqPeaks[i] = norm;
+                            } else {
+                                this.eqPeaks[i] = Math.max(0.02, this.eqPeaks[i] - 0.012);
+                            }
+
+                            const barH = Math.max(3, norm * (h - 14));
+                            const x = i * (w / numBars) + 1;
+                            const y = h - barH;
+
+                            ctx.fillStyle = grad;
+                            ctx.fillRect(x, y, Math.max(2, barW), barH);
+
+                            const peakY = h - Math.max(5, this.eqPeaks[i] * (h - 14)) - 2;
+                            ctx.fillStyle = 'rgba(224, 252, 255, 0.9)';
+                            ctx.fillRect(x, peakY, Math.max(2, barW), 2);
+                        }
+
+                        ctx.beginPath();
+                        const pts = this.eqBands.map((b, idx) => {
+                            const px = ((idx + 0.5) / this.eqBands.length) * w;
+                            const effectiveGain = this.eqEnabled ? b.gain : 0;
+                            const py = (h * 0.5) - (effectiveGain / 12) * (h * 0.38);
+                            return { x: px, y: py };
+                        });
+
+                        ctx.moveTo(0, pts[0].y);
+                        for (let i = 0; i < pts.length - 1; i++) {
+                            const xc = (pts[i].x + pts[i + 1].x) / 2;
+                            const yc = (pts[i].y + pts[i + 1].y) / 2;
+                            ctx.quadraticCurveTo(pts[i].x, pts[i].y, xc, yc);
+                        }
+                        const lastPt = pts[pts.length - 1];
+                        ctx.quadraticCurveTo(lastPt.x, lastPt.y, w, lastPt.y);
+
+                        ctx.strokeStyle = this.eqEnabled ? '#00f0ff' : 'rgba(148, 163, 184, 0.45)';
+                        ctx.lineWidth = 2;
+                        ctx.shadowColor = '#00f0ff';
+                        ctx.shadowBlur = this.eqEnabled ? 8 : 0;
+                        ctx.stroke();
+                        ctx.shadowBlur = 0;
+
+                        pts.forEach((pt) => {
+                            ctx.fillStyle = this.eqEnabled ? '#ffffff' : '#64748b';
+                            ctx.beginPath();
+                            ctx.arc(pt.x, pt.y, 3.2, 0, Math.PI * 2);
+                            ctx.fill();
+                        });
+
+                        ctx.restore();
+                    };
+
+                    requestAnimationFrame(renderEQ);
                 },
 
                 async buscarCancionesAudius(q) {
@@ -972,25 +1647,6 @@
                         });
                         if (res.ok) { alert('Cambio guardado'); this.buscarUsuarios(this.busquedaNav); }
                     } catch(e) { console.error(e); }
-                },
-
-                votar() {
-                    if (!this.poll.selected) return;
-                    const opt = this.poll.options.find(o => o.id === this.poll.selected);
-                    if (opt) opt.votes++;
-                    this.poll.voted = true;
-                },
-
-                calcularPorcentaje(votes) {
-                    const total = this.poll.options.reduce((acc, curr) => acc + curr.votes, 0);
-                    return Math.round((votes / total) * 100);
-                },
-
-                firmarGuestbook() {
-                    if (!this.newGuestMsg.trim()) return;
-                    const nombre = this.usuario?.nombre || 'Anónimo';
-                    this.guestbook.push({ name: nombre, msg: this.newGuestMsg });
-                    this.newGuestMsg = '';
                 },
 
                 initNyanCat() {
@@ -1140,6 +1796,7 @@
                     this.audio.src = srcAudio;
                     this.audio.load();
                     this.audio.play().catch(e => console.error('Error al reproducir:', e));
+                    this.sincronizarUsuariosConectados();
                     if (abrir) this.abrirOffcanvas();
                 },
                 reproducirCancion(cancion, abrir = false) {
@@ -1172,14 +1829,19 @@
                     if (this.audio.paused) {
                         if (window.__hourtzPlayer) window.__hourtzPlayer._pendingResume = false;
                         if (typeof window.__hourtzSafePlay === 'function') {
-                            window.__hourtzSafePlay(this.audio, this.cancionActual).then(() => this.renderVisualizer());
+                            window.__hourtzSafePlay(this.audio, this.cancionActual).then(() => {
+                                this.renderVisualizer();
+                                this.sincronizarUsuariosConectados();
+                            });
                         } else {
                             this.audio.play().catch(() => {});
                             this.renderVisualizer();
+                            this.sincronizarUsuariosConectados();
                         }
                     } else {
                         if (window.__hourtzPlayer) window.__hourtzPlayer._pendingResume = false;
                         this.audio.pause();
+                        this.sincronizarUsuariosConectados();
                     }
                 },
                 siguiente() {
@@ -1199,6 +1861,7 @@
                         this.duracion = 0;
                         this.progreso = 0;
                         cancelAnimationFrame(this.animationFrameId);
+                        this.sincronizarUsuariosConectados();
                         return;
                     }
 
@@ -1224,6 +1887,7 @@
                         this.duracion = 0;
                         this.progreso = 0;
                         cancelAnimationFrame(this.animationFrameId);
+                        this.sincronizarUsuariosConectados();
                         return;
                     }
 
