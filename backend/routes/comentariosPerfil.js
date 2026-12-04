@@ -19,10 +19,8 @@ const storage = multer.diskStorage({
     }
 });
 
-const upload = multer({
-    storage,
-    limits: { fileSize: 25 * 1024 * 1024, files: 6 }
-});
+// Sin límite de tamaño de archivo
+const upload = multer({ storage });
 
 function autenticar(req, res, next) {
     const authHeader = req.headers.authorization || '';
@@ -56,7 +54,7 @@ router.get('/perfil/:id/comentarios', autenticar, async (req, res) => {
     }
 });
 
-router.post('/perfil/:id/comentarios', autenticar, upload.array('archivos', 6), async (req, res) => {
+router.post('/perfil/:id/comentarios', autenticar, upload.array('archivos'), async (req, res) => {
     try {
         const perfilId = req.params.id;
         if (!mongoose.Types.ObjectId.isValid(perfilId)) {
