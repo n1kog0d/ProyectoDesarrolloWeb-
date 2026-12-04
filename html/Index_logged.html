@@ -134,6 +134,16 @@
             background: #22c55e;
             border: 1.5px solid #050910;
         }
+        .online-page-pill {
+            display: inline-block;
+            font-size: 0.6rem;
+            padding: 1px 6px;
+            border-radius: 4px;
+            background: rgba(0, 240, 255, 0.12);
+            color: #67e8f9;
+            border: 1px solid rgba(0, 240, 255, 0.28);
+            white-space: nowrap;
+        }
 
         .myspace-top8 { background: #fff; border: 2px solid #000; padding: 12px; }
         .myspace-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
@@ -208,6 +218,22 @@
             color: #00f0ff;
             border-color: #00f0ff;
             box-shadow: 0 0 10px rgba(0, 240, 255, 0.28);
+        }
+        .eq-reset-btn {
+            background: rgba(245, 158, 11, 0.14);
+            border: 1px solid rgba(245, 158, 11, 0.55);
+            color: #fbbf24;
+            font-family: monospace;
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 3px 9px;
+            border-radius: 5px;
+            transition: all 0.18s ease;
+        }
+        .eq-reset-btn:hover {
+            background: rgba(245, 158, 11, 0.28);
+            color: #fff;
+            border-color: #fbbf24;
         }
         .eq-visualizer-row {
             display: grid;
@@ -878,9 +904,9 @@
                                     @click="eqVizMode = 'MIRROR'"
                                     title="Analizador simétrico">MIRROR</button>
                             <button type="button"
-                                    class="eq-preset-btn ms-1"
+                                    class="eq-reset-btn ms-1"
                                     @click="resetearEQ()"
-                                    title="Dejar todas las bandas en 0 dB">0dB</button>
+                                    title="Volver canción a sonido normal (0 dB Flat)">↺ REINICIAR (DEFAULT)</button>
                             <button type="button"
                                     class="eq-preset-btn"
                                     :class="eqEnabled ? 'active' : 'text-danger border-danger'"
@@ -932,9 +958,9 @@
                                     <span class="text-cyan fw-bold" x-text="(eqPreamp > 0 ? '+' : '') + eqPreamp.toFixed(1) + ' dB'"></span>
                                 </div>
                                 <input type="range" class="eq-h-range" min="-12" max="12" step="0.5"
-                                       :value="eqPreamp"
+                                       x-model.number="eqPreamp"
                                        @dblclick="actualizarPreamp(0)"
-                                       @input="actualizarPreamp($event.target.value)">
+                                       @input="actualizarPreamp(eqPreamp)">
                             </div>
 
                             <div>
@@ -974,8 +1000,8 @@
                                                min="-12"
                                                max="12"
                                                step="0.5"
-                                               :value="band.gain"
-                                               @input="actualizarBandaEQ(bIdx, $event.target.value)">
+                                               x-model.number="band.gain"
+                                               @input="actualizarBandaEQ(bIdx, band.gain)">
                                     </div>
                                     <span class="eq-freq-lbl" x-text="band.label"></span>
                                 </div>
@@ -1036,7 +1062,7 @@
                     </div>
                 </section>
 
-                <!-- LISTA DE USUARIOS ACTIVOS Y CONECTADOS EN TIEMPO REAL (SONDEO 2s ANTI-SUSPENSIÓN) -->
+                <!-- LISTA DE USUARIOS ACTIVOS Y CONECTADOS EN TIEMPO REAL + PÁGINA VISITADA -->
                 <section class="mb-4">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <h4 class="fw-bold font-monospace text-cyan mb-0 fs-6 d-flex align-items-center gap-2">
@@ -1054,7 +1080,7 @@
                             <span class="text-info" x-text="`SYNC ${ultimaSyncConectados}`"></span>
                         </div>
 
-                        <div class="d-flex flex-column gap-2 quantum-scroll pe-1" style="max-height: 225px;">
+                        <div class="d-flex flex-column gap-2 quantum-scroll pe-1" style="max-height: 240px;">
                             <template x-for="u in usuariosConectados" :key="u.key">
                                 <div class="online-user-row">
                                     <div class="d-flex align-items-center gap-2 overflow-hidden"
@@ -1067,14 +1093,15 @@
                                             <span class="online-avatar-status"></span>
                                         </div>
                                         <div class="overflow-hidden">
-                                            <div class="d-flex align-items-center gap-1">
+                                            <div class="d-flex align-items-center gap-1 flex-wrap">
                                                 <span class="text-white fw-bold text-truncate" style="font-size: 0.8rem;" x-text="u.nombre"></span>
                                                 <span x-show="u.esTu" class="badge bg-info text-dark" style="font-size: 0.56rem; padding: 2px 5px;">TÚ</span>
+                                                <span class="online-page-pill" x-text="`📍 ${u.pagina}`"></span>
                                             </div>
-                                            <div class="text-secondary text-truncate" style="font-size: 0.68rem;" x-text="u.estado"></div>
+                                            <div class="text-secondary text-truncate mt-1" style="font-size: 0.67rem;" x-text="u.estado"></div>
                                         </div>
                                     </div>
-                                    <span class="text-success flex-shrink-0" style="font-size: 0.65rem;">● EN LÍNEA</span>
+                                    <span class="text-success flex-shrink-0" style="font-size: 0.63rem;">● LIVE</span>
                                 </div>
                             </template>
                         </div>
@@ -1185,6 +1212,9 @@
     </div>
 
     <script>
+        // Marcar que Index_logged gestiona su propia instancia de presencia
+        window.__hourtzIndexPresenceActive = true;
+
         // Compartir AudioContext y MediaElementSource de forma segura entre el EQ DSP y el visualizador 3D
         (function() {
             const NativeAudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1259,10 +1289,10 @@
                 eqTimeData: null,
                 eqPeaks: new Float32Array(50),
 
-                // Estado de Usuarios Activos y Conectados en Tiempo Real (Sondeo 2s con Web Worker)
+                // Estado de Usuarios Activos y Conectados en Tiempo Real (Sondeo 2s + Página Visitada)
                 usuariosConectados: [],
                 ultimaSyncConectados: '--:--:--',
-                presenceBackendMode: 'auto', // 'auto' -> 'api' o 'mqtt'
+                presenceBackendMode: 'auto',
                 presenceWorker: null,
                 presenceFallbackTimer: null,
                 mqttClient: null,
@@ -1320,9 +1350,9 @@
                     this.initDvdLogo();
                     this.initNyanCat();
                     this.listenKonamiCode();
-                    this.cargarAjustesEQ();
+                    // Limpiar residuos de ecualización previa para arrancar siempre en FLAT (0 dB normal)
+                    try { localStorage.removeItem('hourtz_pro_eq_v1'); } catch {}
 
-                    // Mostrar inmediatamente tu nodo sin parpadeos
                     this.reconstruirListaConectados();
 
                     try {
@@ -1409,7 +1439,16 @@
                     this.initUsuariosConectados();
                 },
 
-                /* === PRESENCIA EN TIEMPO REAL CADA 2s (WEB WORKER ANTI-SUSPENSIÓN + SIN DESFASE DE RELOJ) === */
+                /* === PRESENCIA EN TIEMPO REAL CADA 2s + PÁGINA VISITADA === */
+                normalizarNombrePagina(rawPage) {
+                    const p = String(rawPage || '').toLowerCase();
+                    if (p.includes('playlist')) return 'Playlist';
+                    if (p.includes('perfil')) return 'Perfil';
+                    if (p.includes('catalogo') || p.includes('catálogo') || p.includes('categoria')) return 'Catálogo';
+                    if (p.includes('inicio') || p.includes('index_logged')) return 'Inicio';
+                    return rawPage || 'Inicio';
+                },
+
                 obtenerPerfilActualPresencia() {
                     let base = this.usuario;
                     if (!base) {
@@ -1431,6 +1470,7 @@
                         nombre: base?.nombre || handle,
                         usuario: handle,
                         avatar: base?.avatar || '../img/usuario-sin-foto.jpg',
+                        pagina: 'Inicio',
                         track: (this.reproduciendo && this.cancionActual) ? this.cancionActual.titulo : ''
                     };
                 },
@@ -1438,43 +1478,60 @@
                 reconstruirListaConectados(peersExternos = null) {
                     const yo = this.obtenerPerfilActualPresencia();
                     const mapa = new Map();
-
-                    // Siempre incluir tu sesión activa primero
-                    mapa.set(yo.key, {
-                        key: yo.key,
-                        _id: yo._id,
-                        nombre: yo.nombre,
-                        avatar: yo.avatar,
-                        estado: yo.track ? `♪ ${yo.track}` : `@${yo.usuario} · En línea`,
-                        esTu: true
-                    });
+                    const misOtrasPaginas = new Set();
 
                     const fuente = peersExternos || Array.from(this.mqttPeersMap.values());
                     const ahoraLocal = Date.now();
 
                     fuente.forEach((p) => {
                         if (!p) return;
-                        const k = String(p._id || p.id || p.usuario || p.key || '');
-                        if (!k || k === yo.key) return;
-                        // Expiración basada en el reloj local de recepción (7.5s = ~3.5 ciclos de 2s)
                         if (p.receivedAt && (ahoraLocal - p.receivedAt > 7500)) return;
+                        const k = String(p._id || p.id || p.usuario || p.key || '');
+                        if (!k) return;
 
-                        mapa.set(k, {
-                            key: k,
-                            _id: p._id || p.id || '',
-                            nombre: p.nombre || p.usuario || 'Operador',
-                            avatar: p.avatar || '../img/usuario-sin-foto.jpg',
-                            estado: p.track ? `♪ ${p.track}` : `@${p.usuario || 'online'} · Conectado`,
-                            esTu: false
-                        });
+                        const pag = this.normalizarNombrePagina(p.pagina);
+
+                        // Si tienes otra pestaña abierta (ej. Playlist o Perfil), mostrarla junto a Inicio
+                        if (k === yo.key) {
+                            if (p.tabId && p.tabId !== this.tabSessionId && pag !== 'Inicio') {
+                                misOtrasPaginas.add(pag);
+                            }
+                            return;
+                        }
+
+                        const prev = mapa.get(k);
+                        if (!prev || (p.receivedAt || 0) >= (prev._receivedAt || 0)) {
+                            mapa.set(k, {
+                                key: k,
+                                _id: p._id || p.id || '',
+                                nombre: p.nombre || p.usuario || 'Operador',
+                                avatar: p.avatar || '../img/usuario-sin-foto.jpg',
+                                pagina: pag,
+                                estado: p.track ? `♪ ${p.track}` : `@${p.usuario || 'online'} · En ${pag}`,
+                                esTu: false,
+                                _receivedAt: p.receivedAt || ahoraLocal
+                            });
+                        }
                     });
 
-                    const nuevaLista = Array.from(mapa.values());
-                    const hash = nuevaLista.map(x => `${x.key}|${x.nombre}|${x.estado}`).join(';;');
+                    const paginasYo = ['Inicio', ...Array.from(misOtrasPaginas)].join(' + ');
+                    const listaFinal = [
+                        {
+                            key: yo.key,
+                            _id: yo._id,
+                            nombre: yo.nombre,
+                            avatar: yo.avatar,
+                            pagina: paginasYo,
+                            estado: yo.track ? `♪ ${yo.track}` : `@${yo.usuario} · En línea`,
+                            esTu: true
+                        },
+                        ...Array.from(mapa.values())
+                    ];
 
+                    const hash = listaFinal.map(x => `${x.key}|${x.nombre}|${x.pagina}|${x.estado}`).join(';;');
                     if (hash !== this._lastPresenceHash) {
                         this._lastPresenceHash = hash;
-                        this.usuariosConectados = nuevaLista;
+                        this.usuariosConectados = listaFinal;
                     }
                     this.ultimaSyncConectados = new Date().toTimeString().slice(0, 8);
                 },
@@ -1522,7 +1579,6 @@
 
                     await this.emitirLatidoPresencia();
 
-                    // Temporizador en Web Worker cada 2 segundos (inmune a throttling al cambiar de pestaña)
                     this.presenceWorker = this.crearWorkerSondeo(2000);
                     if (this.presenceWorker) {
                         this.presenceWorker.onmessage = () => {
@@ -1551,7 +1607,6 @@
                 },
 
                 async emitirLatidoPresencia() {
-                    // Watchdog: si una petición anterior lleva > 2.4s colgada al cambiar de pestaña, desbloquear
                     if (this._syncInFlight && (Date.now() - this._syncStartedAt < 2400)) return;
                     this._syncInFlight = true;
                     this._syncStartedAt = Date.now();
@@ -1685,7 +1740,8 @@
                         const partes = topic.split('/');
                         const peerTab = decodeURIComponent(partes[partes.length - 1] || '');
                         const peerKey = decodeURIComponent(partes[partes.length - 2] || '');
-                        if (!peerKey || peerKey === yo.key) return;
+                        if (!peerKey) return;
+                        if (peerKey === yo.key && peerTab === this.tabSessionId) return;
 
                         const mapKey = `${peerKey}::${peerTab}`;
                         const raw = message ? message.toString() : '';
@@ -1701,6 +1757,7 @@
                                 this.mqttPeersMap.set(mapKey, {
                                     ...data,
                                     key: peerKey,
+                                    tabId: peerTab,
                                     receivedAt: Date.now()
                                 });
                                 this.reconstruirListaConectados();
@@ -1712,7 +1769,6 @@
                 publicarMqttPresencia(yo) {
                     if (!this.mqttClient || !this.mqttClient.connected) return;
                     const miTopic = `hourtz/matrix/184_197_72_83/presence/${encodeURIComponent(yo.key)}/${this.tabSessionId}`;
-                    // retain: false evita usuarios fantasma; el sondeo cada 2s mantiene la lista viva en tiempo real
                     this.mqttClient.publish(miTopic, JSON.stringify(yo), {
                         qos: 0,
                         retain: false
@@ -1743,36 +1799,6 @@
                 },
 
                 /* === MOTOR DSP PROFESIONAL DEL ECUALIZADOR (10 BANDAS + PREAMP + LIMITER + VU) === */
-                cargarAjustesEQ() {
-                    try {
-                        const saved = JSON.parse(localStorage.getItem('hourtz_pro_eq_v1') || 'null');
-                        if (!saved) return;
-                        if (typeof saved.eqEnabled === 'boolean') this.eqEnabled = saved.eqEnabled;
-                        if (typeof saved.eqPreset === 'string') this.eqPreset = saved.eqPreset;
-                        if (typeof saved.eqPreamp === 'number') this.eqPreamp = saved.eqPreamp;
-                        if (typeof saved.eqQFactor === 'number') this.eqQFactor = saved.eqQFactor;
-                        if (typeof saved.eqLimiterOn === 'boolean') this.eqLimiterOn = saved.eqLimiterOn;
-                        if (Array.isArray(saved.gains) && saved.gains.length === this.eqBands.length) {
-                            saved.gains.forEach((g, i) => {
-                                this.eqBands[i].gain = Math.max(-12, Math.min(12, Number(g) || 0));
-                            });
-                        }
-                    } catch {}
-                },
-
-                guardarAjustesEQ() {
-                    try {
-                        localStorage.setItem('hourtz_pro_eq_v1', JSON.stringify({
-                            eqEnabled: this.eqEnabled,
-                            eqPreset: this.eqPreset,
-                            eqPreamp: this.eqPreamp,
-                            eqQFactor: this.eqQFactor,
-                            eqLimiterOn: this.eqLimiterOn,
-                            gains: this.eqBands.map(b => b.gain)
-                        }));
-                    } catch {}
-                },
-
                 dbToLinear(db) {
                     return Math.pow(10, db / 20);
                 },
@@ -1785,15 +1811,17 @@
                         this.audioContext = new AudioCtx();
                         this.sourceNode = this.audioContext.createMediaElementSource(this.audio);
 
+                        // Siempre iniciar completamente plano (0 dB normal)
                         this.preampNode = this.audioContext.createGain();
-                        this.preampNode.gain.value = this.eqEnabled ? this.dbToLinear(this.eqPreamp) : 1;
+                        this.preampNode.gain.value = 1;
 
                         this.eqFilters = this.eqBands.map((band) => {
+                            band.gain = 0;
                             const filter = this.audioContext.createBiquadFilter();
                             filter.type = band.type;
                             filter.frequency.value = band.freq;
                             filter.Q.value = this.eqQFactor;
-                            filter.gain.value = this.eqEnabled ? band.gain : 0;
+                            filter.gain.value = 0;
                             return filter;
                         });
 
@@ -1829,15 +1857,16 @@
                 actualizarBandaEQ(idx, rawVal) {
                     const val = Math.max(-12, Math.min(12, Math.round((Number(rawVal) || 0) * 2) / 2));
                     this.eqBands[idx].gain = val;
-                    this.eqPreset = 'CUSTOM';
+                    this.eqPreset = val === 0 && this.eqBands.every(b => b.gain === 0) ? 'FLAT' : 'CUSTOM';
 
                     if (this.audioContext && this.audioContext.state === 'suspended') {
                         this.audioContext.resume().catch(() => {});
                     }
-                    if (this.eqFilters[idx] && this.eqEnabled) {
-                        this.eqFilters[idx].gain.setTargetAtTime(val, this.audioContext.currentTime, 0.015);
+                    if (this.eqFilters[idx]) {
+                        const target = this.eqEnabled ? val : 0;
+                        this.eqFilters[idx].gain.cancelScheduledValues(this.audioContext.currentTime);
+                        this.eqFilters[idx].gain.value = target;
                     }
-                    this.guardarAjustesEQ();
                 },
 
                 actualizarPreamp(rawVal) {
@@ -1848,9 +1877,9 @@
                     }
                     if (this.preampNode) {
                         const targetLinear = this.eqEnabled ? this.dbToLinear(val) : 1;
-                        this.preampNode.gain.setTargetAtTime(targetLinear, this.audioContext.currentTime, 0.015);
+                        this.preampNode.gain.cancelScheduledValues(this.audioContext.currentTime);
+                        this.preampNode.gain.value = targetLinear;
                     }
-                    this.guardarAjustesEQ();
                 },
 
                 cambiarFactorQ(qVal) {
@@ -1858,25 +1887,45 @@
                     if (this.audioContext) {
                         this.eqFilters.forEach((f) => {
                             if (f.type === 'peaking') {
-                                f.Q.setTargetAtTime(qVal, this.audioContext.currentTime, 0.02);
+                                f.Q.cancelScheduledValues(this.audioContext.currentTime);
+                                f.Q.value = qVal;
                             }
                         });
                     }
-                    this.guardarAjustesEQ();
                 },
 
                 toggleLimiter() {
                     this.eqLimiterOn = !this.eqLimiterOn;
                     if (this.limiterNode && this.audioContext) {
-                        this.limiterNode.threshold.setTargetAtTime(this.eqLimiterOn ? -2.0 : 0.0, this.audioContext.currentTime, 0.02);
-                        this.limiterNode.ratio.setTargetAtTime(this.eqLimiterOn ? 14.0 : 1.0, this.audioContext.currentTime, 0.02);
+                        this.limiterNode.threshold.value = this.eqLimiterOn ? -2.0 : 0.0;
+                        this.limiterNode.ratio.value = this.eqLimiterOn ? 14.0 : 1.0;
                     }
-                    this.guardarAjustesEQ();
                 },
 
                 resetearEQ() {
-                    this.aplicarPresetEQ('FLAT');
-                    this.actualizarPreamp(0);
+                    this.eqEnabled = true;
+                    this.eqPreset = 'FLAT';
+                    this.eqPreamp = 0;
+                    this.eqQFactor = 1.4;
+
+                    if (this.audioContext && this.audioContext.state === 'suspended') {
+                        this.audioContext.resume().catch(() => {});
+                    }
+                    if (this.preampNode) {
+                        this.preampNode.gain.cancelScheduledValues(this.audioContext.currentTime);
+                        this.preampNode.gain.value = 1;
+                    }
+                    this.eqBands.forEach((band, i) => {
+                        band.gain = 0;
+                        if (this.eqFilters[i]) {
+                            this.eqFilters[i].gain.cancelScheduledValues(this.audioContext.currentTime);
+                            this.eqFilters[i].gain.value = 0;
+                            if (this.eqFilters[i].type === 'peaking') {
+                                this.eqFilters[i].Q.value = 1.4;
+                            }
+                        }
+                    });
+                    try { localStorage.removeItem('hourtz_pro_eq_v1'); } catch {}
                 },
 
                 aplicarPresetEQ(nombre) {
@@ -1899,15 +1948,16 @@
                         this.audioContext.resume().catch(() => {});
                     }
                     if (this.preampNode) {
-                        this.preampNode.gain.setTargetAtTime(this.dbToLinear(this.eqPreamp), this.audioContext.currentTime, 0.02);
+                        this.preampNode.gain.cancelScheduledValues(this.audioContext.currentTime);
+                        this.preampNode.gain.value = this.dbToLinear(this.eqPreamp);
                     }
                     vals.forEach((g, i) => {
                         this.eqBands[i].gain = g;
                         if (this.eqFilters[i]) {
-                            this.eqFilters[i].gain.setTargetAtTime(g, this.audioContext.currentTime, 0.02);
+                            this.eqFilters[i].gain.cancelScheduledValues(this.audioContext.currentTime);
+                            this.eqFilters[i].gain.value = g;
                         }
                     });
-                    this.guardarAjustesEQ();
                 },
 
                 toggleEQ() {
@@ -1916,15 +1966,15 @@
                         this.audioContext.resume().catch(() => {});
                     }
                     if (this.preampNode) {
-                        this.preampNode.gain.setTargetAtTime(this.eqEnabled ? this.dbToLinear(this.eqPreamp) : 1, this.audioContext.currentTime, 0.02);
+                        this.preampNode.gain.cancelScheduledValues(this.audioContext.currentTime);
+                        this.preampNode.gain.value = this.eqEnabled ? this.dbToLinear(this.eqPreamp) : 1;
                     }
                     this.eqBands.forEach((band, i) => {
                         if (this.eqFilters[i]) {
-                            const target = this.eqEnabled ? band.gain : 0;
-                            this.eqFilters[i].gain.setTargetAtTime(target, this.audioContext.currentTime, 0.02);
+                            this.eqFilters[i].gain.cancelScheduledValues(this.audioContext.currentTime);
+                            this.eqFilters[i].gain.value = this.eqEnabled ? band.gain : 0;
                         }
                     });
-                    this.guardarAjustesEQ();
                 },
 
                 startEqualizerLoop() {

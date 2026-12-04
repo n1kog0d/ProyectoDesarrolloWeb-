@@ -2061,3 +2061,238 @@ async function setupPlayerPersistence(player) {
         bootThreeHourtz();
     }
 })();
+
+/* ============================================================================
+   SONDA ONLINE MULTI-PÁGINA (Playlist, Perfil, Catálogo) — Sondeo cada 2s
+   ============================================================================ */
+(function iniciarSondaOnlineGlobal() {
+    // Si ya estamos en Index_logged.html, su controlador principal maneja la presencia
+    if (window.__hourtzIndexPresenceActive) return;
+
+    function iniciarSonda() {
+        if (window.__hourtzIndexPresenceActive || window.__hourtzSondaIniciada) return;
+        const token = sessionStorage.getItem('token');
+        const rawUser = sessionStorage.getItem('usuarioActivo');
+        if (!token || !rawUser) return;
+
+        window.__hourtzSondaIniciada = true;
+
+        const tabSessionId = Math.random().toString(36).slice(2, 8);
+        let presenceSeq = 0;
+        let mode = 'auto'; // 'auto' -> 'api' o 'mqtt'
+        let mqttClient = null;
+        let syncInFlight = false;
+        let syncStartedAt = 0;
+
+        function detectarPaginaActual() {
+            const path = (window.location.pathname || '').toLowerCase();
+            if (path.includes('playlist')) return 'Playlist';
+            if (path.includes('perfil')) return 'Perfil';
+            if (path.includes('catalogo') || path.includes('catálogo') || path.includes('categoria')) return 'Catálogo';
+            if (path.includes('index_logged')) return 'Inicio';
+            return 'Hourtz';
+        }
+
+        function detectarCancionSonando() {
+            try {
+                // 1. Revisar instancia global del reproductor persistente si existe
+                const player = window.__hourtzPlayer;
+                if (player && player.audio && !player.audio.paused && player.cancionActual?.titulo) {
+                    return player.cancionActual.titulo;
+                }
+                // 2. Revisar estado guardado en sessionStorage por setupPlayerPersistence
+                const stateRaw = sessionStorage.getItem('hourtz_player_state') || sessionStorage.getItem('playerState');
+                if (stateRaw) {
+                    const st = JSON.parse(stateRaw);
+                    if (st && st.reproduciendo && st.cancionActual?.titulo) {
+                        return st.cancionActual.titulo;
+                    }
+                }
+            } catch {}
+            return '';
+        }
+
+        function obtenerPayload() {
+            let userObj = {};
+            try {
+                userObj = JSON.parse(sessionStorage.getItem('usuarioActivo') || '{}') || {};
+            } catch {}
+            const id = String(userObj._id || userObj.id || userObj.usuario || 'guest');
+            const handle = userObj.usuario || 'operador';
+            presenceSeq++;
+
+            return {
+                _id: userObj._id || userObj.id || '',
+                key: id,
+                tabId: tabSessionId,
+                seq: presenceSeq,
+                nombre: userObj.nombre || handle,
+                usuario: handle,
+                avatar: userObj.avatar || '../img/usuario-sin-foto.jpg',
+                pagina: detectarPaginaActual(),
+                track: detectarCancionSonando()
+            };
+        }
+
+        function cargarMqtt() {
+            return new Promise((resolve) => {
+                if (window.mqtt) return resolve(true);
+                const urls = [
+                    'https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js',
+                    'https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js'
+                ];
+                let i = 0;
+                const next = () => {
+                    if (i >= urls.length) return resolve(false);
+                    const s = document.createElement('script');
+                    s.src = urls[i++];
+                    s.async = true;
+                    s.onload = () => resolve(Boolean(window.mqtt));
+                    s.onerror = next;
+                    document.head.appendChild(s);
+                };
+                next();
+            });
+        }
+
+        async function conectarMqtt() {
+            if (mqttClient) {
+                if (!mqttClient.connected) {
+                    try { mqttClient.reconnect(); } catch {}
+                }
+                publicarMqtt(obtenerPayload());
+                return;
+            }
+            const ok = await cargarMqtt();
+            if (!ok || !window.mqtt) return;
+
+            const yo = obtenerPayload();
+            const topic = `hourtz/matrix/184_197_72_83/presence/${encodeURIComponent(yo.key)}/${tabSessionId}`;
+
+            mqttClient = window.mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
+                clientId: `hz_${yo.key}_${tabSessionId}`,
+                clean: true,
+                keepalive: 10,
+                reconnectPeriod: 1500,
+                will: { topic, payload: '', qos: 0, retain: false }
+            });
+
+            mqttClient.on('connect', () => {
+                publicarMqtt(obtenerPayload());
+            });
+        }
+
+        function publicarMqtt(payload) {
+            if (!mqttClient || !mqttClient.connected) return;
+            const topic = `hourtz/matrix/184_197_72_83/presence/${encodeURIComponent(payload.key)}/${tabSessionId}`;
+            mqttClient.publish(topic, JSON.stringify(payload), { qos: 0, retain: false });
+        }
+
+        async function emitirPulso() {
+            if (syncInFlight && (Date.now() - syncStartedAt < 2400)) return;
+            syncInFlight = true;
+            syncStartedAt = Date.now();
+
+            try {
+                const payload = obtenerPayload();
+
+                if (mode === 'mqtt') {
+                    if (!mqttClient) await conectarMqtt();
+                    else {
+                        if (!mqttClient.connected) {
+                            try { mqttClient.reconnect(); } catch {}
+                        }
+                        publicarMqtt(payload);
+                    }
+                    return;
+                }
+
+                const baseUrl = typeof API_URL !== 'undefined' ? API_URL : 'http://184.197.72.83/api/auth';
+                const controller = new AbortController();
+                const tId = setTimeout(() => controller.abort(), 2200);
+
+                const res = await fetch(`${baseUrl}/presencia`, {
+                    method: 'POST',
+                    signal: controller.signal,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify(payload)
+                });
+                clearTimeout(tId);
+
+                if (res.ok) {
+                    mode = 'api';
+                } else if (res.status === 404 || res.status === 405) {
+                    mode = 'mqtt';
+                    await conectarMqtt();
+                }
+            } catch {
+                if (mode === 'auto') {
+                    mode = 'mqtt';
+                    await conectarMqtt();
+                }
+            } finally {
+                syncInFlight = false;
+            }
+        }
+
+        function notificarSalida() {
+            const payload = obtenerPayload();
+            if (mode === 'api') {
+                const baseUrl = typeof API_URL !== 'undefined' ? API_URL : 'http://184.197.72.83/api/auth';
+                fetch(`${baseUrl}/presencia/salir`, {
+                    method: 'POST',
+                    keepalive: true,
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ _id: payload._id || payload.key })
+                }).catch(() => {});
+            }
+            if (mqttClient && mqttClient.connected) {
+                const topic = `hourtz/matrix/184_197_72_83/presence/${encodeURIComponent(payload.key)}/${tabSessionId}`;
+                mqttClient.publish(topic, '', { qos: 0, retain: false });
+            }
+        }
+
+        const reanudar = () => {
+            if (document.visibilityState === 'hidden') return;
+            syncInFlight = false;
+            if (mqttClient && !mqttClient.connected) {
+                try { mqttClient.reconnect(); } catch {}
+            }
+            emitirPulso();
+        };
+
+        document.addEventListener('visibilitychange', reanudar);
+        window.addEventListener('focus', reanudar);
+        window.addEventListener('online', reanudar);
+        window.addEventListener('pageshow', reanudar);
+        window.addEventListener('pagehide', notificarSalida);
+        window.addEventListener('beforeunload', notificarSalida);
+
+        emitirPulso();
+
+        // Web Worker dedicado cada 2 segundos para evitar suspensión en pestañas de fondo
+        try {
+            const blob = new Blob([
+                `setInterval(() => self.postMessage('tick'), 2000);`
+            ], { type: 'application/javascript' });
+            const url = URL.createObjectURL(blob);
+            const worker = new Worker(url);
+            URL.revokeObjectURL(url);
+            worker.onmessage = () => emitirPulso();
+        } catch {
+            setInterval(() => emitirPulso(), 2000);
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', iniciarSonda);
+    } else {
+        iniciarSonda();
+    }
+})();
