@@ -1,166 +1,145 @@
 const express = require('express');
 const router = express.Router();
-const path = require('path');
 const fs = require('fs');
+const path = require('path');
 const multer = require('multer');
 const jwt = require('jsonwebtoken');
+const mongoose = require('mongoose');
 const ComentarioPerfil = require('../models/ComentarioPerfil');
-const Usuario = require('../models/Usuario'); // Ajusta si tu modelo se llama User
 
-// Asegurar carpeta de subidas
 const uploadDir = path.join(__dirname, '..', 'uploads', 'comentarios');
-if (!fs.existsSync(uploadDir)) {
-    fs.mkdirSync(uploadDir, { recursive: true });
-}
+fs.mkdirSync(uploadDir, { recursive: true });
 
-// Configuración Multer: totalmente libre (imágenes, docs, audio, zip, etc. hasta 25 MB por archivo)
 const storage = multer.diskStorage({
-    destination: (_req, _file, cb) => cb(null, uploadDir),
-    filename: (_req, file, cb) => {
+    destination: (req, file, cb) => cb(null, uploadDir),
+    filename: (req, file, cb) => {
         const ext = path.extname(file.originalname);
-        const base = path.basename(file.originalname, ext)
-            .replace(/[^a-zA-Z0-9_-]/g, '_')
-            .slice(0, 40);
-        cb(null, `${Date.now()}_${Math.round(Math.random() * 1e6)}_${base}${ext}`);
+        const limpio = path.basename(file.originalname, ext).replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 40);
+        cb(null, `${Date.now()}-${limpio}${ext}`);
     }
 });
 
 const upload = multer({
     storage,
-    limits: {
-        fileSize: 25 * 1024 * 1024, // 25 MB máximo por archivo
-        files: 6                    // Hasta 6 archivos por comentario
-    }
+    limits: { fileSize: 25 * 1024 * 1024, files: 6 }
 });
 
-// Middleware de autenticación Bearer Token
-function verificarToken(req, res, next) {
+function autenticar(req, res, next) {
     const authHeader = req.headers.authorization || '';
     const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7) : null;
-    if (!token) return res.status(401).json({ mensaje: 'Token no proporcionado' });
+    if (!token) return res.status(401).json({ mensaje: 'Token requerido' });
 
     try {
-        const decoded = jwt.verify(token, process.env.JWT_SECRET || 'secreto_hourtz');
-        req.userId = decoded.id || decoded._id || decoded.userId;
+        const secret = process.env.JWT_SECRET || 'secreto_hourtz';
+        const decoded = jwt.verify(token, secret);
+        req.usuarioJwt = decoded;
+        req.miUsuarioId = String(decoded.id || decoded._id || '');
         next();
-    } catch (err) {
+    } catch (e) {
         return res.status(401).json({ mensaje: 'Token inválido o expirado' });
     }
 }
 
-// 1. OBTENER COMENTARIOS DE UN PERFIL
-router.get('/perfil/:perfilId/comentarios', verificarToken, async (req, res) => {
+router.get('/perfil/:id/comentarios', autenticar, async (req, res) => {
     try {
-        const { perfilId } = req.params;
-        const comentarios = await ComentarioPerfil.find({ perfilId })
+        const { id } = req.params;
+        if (!mongoose.Types.ObjectId.isValid(id)) return res.json([]);
+
+        const comentarios = await ComentarioPerfil.find({ perfilId: id })
             .sort({ createdAt: -1 })
-            .limit(100)
-            .lean();
+            .limit(100);
 
         res.json(comentarios);
     } catch (error) {
-        console.error('Error al listar comentarios:', error);
-        res.status(500).json({ mensaje: 'Error al obtener comentarios del perfil' });
+        console.error('Error listando comentarios:', error);
+        res.status(500).json({ mensaje: 'Error al cargar comentarios' });
     }
 });
 
-// 2. PUBLICAR UN NUEVO COMENTARIO (Texto <= 500 + GIF + Imágenes + Archivos)
-router.post('/perfil/:perfilId/comentarios', verificarToken, upload.array('archivos', 6), async (req, res) => {
+router.post('/perfil/:id/comentarios', autenticar, upload.array('archivos', 6), async (req, res) => {
     try {
-        const { perfilId } = req.params;
-        const texto = String(req.body.texto || '').trim();
+        const perfilId = req.params.id;
+        if (!mongoose.Types.ObjectId.isValid(perfilId)) {
+            return res.status(400).json({ mensaje: 'ID de perfil inválido' });
+        }
+
+        const texto = String(req.body.texto || '').trim().slice(0, 500);
         const gifUrl = String(req.body.gifUrl || '').trim();
         const files = req.files || [];
 
-        if (texto.length > 500) {
-            return res.status(400).json({ mensaje: 'El comentario supera el límite de 500 caracteres.' });
-        }
-
         if (!texto && !gifUrl && files.length === 0) {
-            return res.status(400).json({ mensaje: 'Debes escribir un mensaje, elegir un GIF o adjuntar un archivo.' });
+            return res.status(400).json({ mensaje: 'El comentario no puede estar vacío' });
         }
 
-        const autor = await Usuario.findById(req.userId).lean();
-        if (!autor) {
-            return res.status(404).json({ mensaje: 'Usuario autor no encontrado' });
-        }
+        const ModeloUsuario =
+            mongoose.models.Usuario ||
+            mongoose.models.User ||
+            Object.values(mongoose.models).find(m => m.schema?.path('usuario') || m.schema?.path('email'));
 
-        const hostBase = `${req.protocol}://${req.get('host')}`;
-        const adjuntos = files.map((f) => ({
+        const autorDb = ModeloUsuario
+            ? await ModeloUsuario.findById(req.miUsuarioId).select('nombre usuario avatar')
+            : null;
+
+        const adjuntos = files.map(f => ({
+            url: `/uploads/comentarios/${f.filename}`,
             nombreOriginal: f.originalname,
-            url: `${hostBase}/uploads/comentarios/${f.filename}`,
-            mimeType: f.mimetype || 'application/octet-stream',
-            tamano: f.size || 0,
-            esImagen: (f.mimetype || '').startsWith('image/')
+            mimeType: f.mimetype,
+            tamano: f.size,
+            esImagen: f.mimetype.startsWith('image/')
         }));
 
-        const nuevoComentario = await ComentarioPerfil.create({
+        const nuevo = await ComentarioPerfil.create({
             perfilId,
-            autorId: autor._id,
-            autorNombre: autor.nombre || autor.usuario || 'Operador',
-            autorUsuario: autor.usuario || 'operador',
-            autorAvatar: autor.avatar || '../img/usuario-sin-foto.jpg',
+            autorId: req.miUsuarioId,
+            autorNombre: autorDb?.nombre || req.usuarioJwt?.nombre || 'Usuario',
+            autorUsuario: autorDb?.usuario || req.usuarioJwt?.usuario || 'usuario',
+            autorAvatar: autorDb?.avatar || '',
             texto,
             gifUrl,
             adjuntos,
             likes: []
         });
 
-        res.status(201).json(nuevoComentario);
+        res.status(201).json(nuevo);
     } catch (error) {
-        console.error('Error al crear comentario:', error);
-        res.status(500).json({ mensaje: error.message || 'Error al publicar comentario' });
+        console.error('Error creando comentario:', error);
+        res.status(500).json({ mensaje: 'Error al publicar comentario' });
     }
 });
 
-// 3. DAR / QUITAR LIKE A UN COMENTARIO
-router.post('/comentarios/:comentarioId/like', verificarToken, async (req, res) => {
+router.post('/comentarios/:id/like', autenticar, async (req, res) => {
     try {
-        const comentario = await ComentarioPerfil.findById(req.params.comentarioId);
-        if (!comentario) return res.status(404).json({ mensaje: 'Comentario no encontrado' });
+        const com = await ComentarioPerfil.findById(req.params.id);
+        if (!com) return res.status(404).json({ mensaje: 'Comentario no encontrado' });
 
-        const uid = String(req.userId);
-        const idx = comentario.likes.findIndex((id) => String(id) === uid);
-
-        if (idx === -1) {
-            comentario.likes.push(req.userId);
+        const yaTieneLike = com.likes.some(id => String(id) === req.miUsuarioId);
+        if (yaTieneLike) {
+            com.likes = com.likes.filter(id => String(id) !== req.miUsuarioId);
         } else {
-            comentario.likes.splice(idx, 1);
+            com.likes.push(req.miUsuarioId);
         }
 
-        await comentario.save();
-        res.json({ likes: comentario.likes });
+        await com.save();
+        res.json({ likes: com.likes });
     } catch (error) {
-        res.status(500).json({ mensaje: 'Error al actualizar like' });
+        console.error('Error en like de comentario:', error);
+        res.status(500).json({ mensaje: 'Error al dar like' });
     }
 });
 
-// 4. ELIMINAR COMENTARIO (Autor o Dueño del Perfil)
-router.delete('/comentarios/:comentarioId', verificarToken, async (req, res) => {
+router.delete('/comentarios/:id', autenticar, async (req, res) => {
     try {
-        const comentario = await ComentarioPerfil.findById(req.params.comentarioId);
-        if (!comentario) return res.status(404).json({ mensaje: 'Comentario no encontrado' });
+        const com = await ComentarioPerfil.findById(req.params.id);
+        if (!com) return res.status(404).json({ mensaje: 'Comentario no encontrado' });
 
-        const uid = String(req.userId);
-        const esAutor = String(comentario.autorId) === uid;
-        const esDuenoPerfil = String(comentario.perfilId) === uid;
-
-        if (!esAutor && !esDuenoPerfil) {
+        if (String(com.autorId) !== req.miUsuarioId && String(com.perfilId) !== req.miUsuarioId) {
             return res.status(403).json({ mensaje: 'No tienes permiso para eliminar este comentario' });
         }
 
-        // Borrar archivos físicos adjuntos si existen
-        for (const adj of comentario.adjuntos || []) {
-            try {
-                const fileName = path.basename(adj.url);
-                const fullPath = path.join(uploadDir, fileName);
-                if (fs.existsSync(fullPath)) fs.unlinkSync(fullPath);
-            } catch {}
-        }
-
-        await comentario.deleteOne();
-        res.json({ ok: true, id: req.params.comentarioId });
+        await com.deleteOne();
+        res.json({ mensaje: 'Comentario eliminado' });
     } catch (error) {
+        console.error('Error eliminando comentario:', error);
         res.status(500).json({ mensaje: 'Error al eliminar comentario' });
     }
 });
