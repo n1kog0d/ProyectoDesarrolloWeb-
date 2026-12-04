@@ -98,7 +98,7 @@
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
             gap: 8px;
-            max-height: 240px;
+            max-height: 260px;
             overflow-y: auto;
             padding-right: 4px;
         }
@@ -421,7 +421,7 @@
                                           @paste="pegarDesdePortapapeles($event)"
                                           :placeholder="`Escribe un comentario en el muro de ${perfilData?.nombre || 'este usuario'}, pega un link o arrastra imágenes/archivos...`"></textarea>
 
-                                <!-- PREVIEW DE GIF SELECCIONADO (sin d-inline-block para no chocar con x-show) -->
+                                <!-- PREVIEW DE GIF SELECCIONADO -->
                                 <div class="position-relative mt-2" style="width: fit-content;" x-show="gifSeleccionado" x-cloak>
                                     <img :src="gifSeleccionado" class="rounded border border-info" style="max-height: 150px;">
                                     <button type="button"
@@ -430,7 +430,7 @@
                                     <span class="badge bg-dark text-info border border-info position-absolute bottom-0 start-0 m-1 font-monospace" style="font-size: 0.62rem;">GIF</span>
                                 </div>
 
-                                <!-- PREVIEW DE ARCHIVOS E IMÁGENES ADJUNTAS (sin d-flex para no chocar con x-show) -->
+                                <!-- PREVIEW DE ARCHIVOS E IMÁGENES ADJUNTAS -->
                                 <div class="flex-wrap gap-2 mt-2" style="display: flex;" x-show="archivosSeleccionados.length > 0" x-cloak>
                                     <template x-for="(item, idx) in archivosSeleccionados" :key="idx">
                                         <div class="position-relative border border-secondary rounded p-1 bg-dark d-flex align-items-center gap-2" style="max-width: 220px;">
@@ -459,7 +459,7 @@
                                             <input type="file" accept="image/*" multiple hidden @change="agregarArchivos($event)">
                                         </label>
 
-                                        <label class="wall-tool-btn mb-0" style="cursor: pointer;" title="Adjuntar cualquier archivo (PDF, ZIP, MP3, código, etc.)">
+                                        <label class="wall-tool-btn mb-0" style="cursor: pointer;" title="Adjuntar cualquier archivo sin límite de tamaño">
                                             📎 Archivo
                                             <input type="file" multiple hidden @change="agregarArchivos($event)">
                                         </label>
@@ -498,9 +498,10 @@
                                     <div class="d-flex gap-2 mb-2">
                                         <input type="search"
                                                class="form-control form-control-sm quantum-input"
-                                               placeholder="Buscar GIFs (ej: cat, music, anime, gg, dance, cyber)..."
+                                               placeholder="Buscar GIFs (ej: kof, anime, cat, cyber, gg, music, dance)..."
                                                x-model="busquedaGif"
                                                @input.debounce.350ms="buscarGifs(busquedaGif)">
+                                        <button type="button" class="btn btn-sm btn-outline-info font-monospace text-nowrap" @click="pegarUrlGifDirecto()" title="Pegar URL de cualquier GIF">+ URL</button>
                                         <button type="button" class="btn btn-sm btn-outline-secondary" @click="gifDrawerAbierto = false">✕</button>
                                     </div>
 
@@ -515,8 +516,9 @@
                                             </div>
                                         </template>
                                     </div>
-                                    <div class="text-end mt-1">
-                                        <small class="text-secondary font-monospace" style="font-size: 0.62rem;">POWERED BY GIPHY API</small>
+                                    <div class="d-flex justify-content-between align-items-center mt-1">
+                                        <small class="text-secondary font-monospace" style="font-size: 0.62rem;" x-text="usandoGiphyReal ? 'GIPHY API ACTIVA (MILLONES DE GIFS)' : 'CATÁLOGO INTEGRADO · CONFIGURA GIPHY_API_KEY PARA BÚSQUEDA INFINITA'"></small>
+                                        <small class="text-secondary font-monospace" style="font-size: 0.62rem;">POWERED BY GIPHY</small>
                                     </div>
                                 </div>
                             </div>
@@ -610,7 +612,7 @@
         </div>
     </main>
 
-    <!-- MODAL LIGERO PARA AMPLIAR IMÁGENES (con template x-if para evitar el d-flex !important de Bootstrap) -->
+    <!-- MODAL LIGERO PARA AMPLIAR IMÁGENES -->
     <template x-if="imagenAmpliada">
         <div @click="imagenAmpliada = ''"
              class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center p-3"
@@ -807,7 +809,9 @@
                 arrastrandoArchivo: false,
                 imagenAmpliada: '',
 
-                GIPHY_API_KEY: 'TU_API_KEY_DE_GIPHY_AQUI',
+                // Pega aquí tu API key gratuita de developers.giphy.com para búsqueda ilimitada de GIFs:
+                GIPHY_API_KEY: 'sHMxHrh6L7IDoksCRcJQxhjBtkfVyr8E',
+                usandoGiphyReal: false,
                 gifDrawerAbierto: false,
                 busquedaGif: '',
                 resultadosGifs: [],
@@ -1017,14 +1021,6 @@
 
                 procesarNuevosArchivos(files) {
                     for (const file of files) {
-                        if (this.archivosSeleccionados.length >= 6) {
-                            alert('Máximo 6 archivos por comentario.');
-                            break;
-                        }
-                        if (file.size > 25 * 1024 * 1024) {
-                            alert(`El archivo "${file.name}" supera el límite de 25 MB.`);
-                            continue;
-                        }
                         const previewUrl = file.type.startsWith('image/') ? URL.createObjectURL(file) : null;
                         this.archivosSeleccionados.push({ file, previewUrl });
                     }
@@ -1047,6 +1043,12 @@
                         return;
                     }
                     this.nuevoComentarioTexto = combinado;
+                },
+
+                pegarUrlGifDirecto() {
+                    const url = prompt('Pega el enlace directo del GIF (https://... .gif):');
+                    if (!url) return;
+                    this.seleccionarGif(url.trim());
                 },
 
                 async publicarComentario() {
@@ -1087,7 +1089,7 @@
                         try { data = rawText ? JSON.parse(rawText) : {}; } catch {}
 
                         if (!res.ok) {
-                            alert(data.mensaje || `No se pudo publicar (HTTP ${res.status}). Verifica que la ruta del backend esté activa.`);
+                            alert(data.mensaje || `No se pudo publicar (HTTP ${res.status}). Verifica Nginx o el backend.`);
                             return;
                         }
 
@@ -1165,8 +1167,8 @@
                     if (tieneKeyReal) {
                         try {
                             const endpoint = q
-                                ? `https://api.giphy.com/v1/gifs/search?api_key=${encodeURIComponent(this.GIPHY_API_KEY)}&q=${encodeURIComponent(q)}&limit=24&rating=pg-13`
-                                : `https://api.giphy.com/v1/gifs/trending?api_key=${encodeURIComponent(this.GIPHY_API_KEY)}&limit=24&rating=pg-13`;
+                                ? `https://api.giphy.com/v1/gifs/search?api_key=${encodeURIComponent(this.GIPHY_API_KEY)}&q=${encodeURIComponent(q)}&limit=36&rating=pg-13`
+                                : `https://api.giphy.com/v1/gifs/trending?api_key=${encodeURIComponent(this.GIPHY_API_KEY)}&limit=36&rating=pg-13`;
 
                             const res = await fetch(endpoint);
                             if (res.ok) {
@@ -1176,6 +1178,7 @@
                                     preview: item.images?.fixed_width_small?.url || item.images?.fixed_width?.url,
                                     url: item.images?.downsized_medium?.url || item.images?.original?.url
                                 }));
+                                this.usandoGiphyReal = true;
                                 this.cargandoGifs = false;
                                 return;
                             }
@@ -1184,6 +1187,7 @@
                         }
                     }
 
+                    this.usandoGiphyReal = false;
                     const catalogoFallback = [
                         { id: '1', tags: 'cat nyan music meme', url: 'https://media.giphy.com/media/sIIhZliB2McAo/giphy.gif' },
                         { id: '2', tags: 'cat vibing music dance', url: 'https://media.giphy.com/media/GeimqsH0TLDt4tScGw/giphy.gif' },
@@ -1196,7 +1200,25 @@
                         { id: '9', tags: 'synthwave retro neon cyber', url: 'https://media.giphy.com/media/26tn33aiTi1jkl6H6/giphy.gif' },
                         { id: '10', tags: 'dj headphones bass music', url: 'https://media.giphy.com/media/tjpOYwb6P27Cc/giphy.gif' },
                         { id: '11', tags: 'mind blown explosion', url: 'https://media.giphy.com/media/xT0xeJpnrWC4XWblEk/giphy.gif' },
-                        { id: '12', tags: 'this is fine fire coffee', url: 'https://media.giphy.com/media/QMHoU66sBXqqLqYvGO/giphy.gif' }
+                        { id: '12', tags: 'this is fine fire coffee', url: 'https://media.giphy.com/media/QMHoU66sBXqqLqYvGO/giphy.gif' },
+                        { id: '13', tags: 'kof fighting game arcade hadouken', url: 'https://media.giphy.com/media/12mRllHWXpt4M8/giphy.gif' },
+                        { id: '14', tags: 'gaming controller rage pc', url: 'https://media.giphy.com/media/13HgwGsXF0aiGY/giphy.gif' },
+                        { id: '15', tags: 'anime guitar rock music bocchi', url: 'https://media.giphy.com/media/a6pzK009rlCak/giphy.gif' },
+                        { id: '16', tags: 'cat typing fast computer work', url: 'https://media.giphy.com/media/JIX9t2j0ZTN9S/giphy.gif' },
+                        { id: '17', tags: 'rickroll dance music troll', url: 'https://media.giphy.com/media/Vuw9m5wXviFIQ/giphy.gif' },
+                        { id: '18', tags: 'stonks meme money', url: 'https://media.giphy.com/media/YnkMcHgNIMW4Yfmjxr/giphy.gif' },
+                        { id: '19', tags: 'gigachad sigma yes', url: 'https://media.giphy.com/media/CAYVZA5NRb529kKQUc/giphy.gif' },
+                        { id: '20', tags: 'naruto sasuke anime fight', url: 'https://media.giphy.com/media/JRlqKEzTDKci5JPcaL/giphy.gif' },
+                        { id: '21', tags: 'goku super saiyan dragon ball', url: 'https://media.giphy.com/media/zKRlxWqdP4NTok3Ppl/giphy.gif' },
+                        { id: '22', tags: 'evangelion shinji anime', url: 'https://media.giphy.com/media/xtkoA3zqsEaDXcNbTM/giphy.gif' },
+                        { id: '23', tags: 'cyberpunk edgerunners neon', url: 'https://media.giphy.com/media/GzW4nr7dl9xCdNtk2h/giphy.gif' },
+                        { id: '24', tags: 'skeleton dancing spooky meme', url: 'https://media.giphy.com/media/qTD9unlYOdIdy/giphy.gif' },
+                        { id: '25', tags: 'penguin club dance party', url: 'https://media.giphy.com/media/13k4VSc3ngLPUY/giphy.gif' },
+                        { id: '26', tags: 'shrek thumbs up ok', url: 'https://media.giphy.com/media/BmpAqXKEeMSwvQWTkR/giphy.gif' },
+                        { id: '27', tags: 'spongebob rainbow imagination', url: 'https://media.giphy.com/media/BQUITFiYVtNte/giphy.gif' },
+                        { id: '28', tags: 'homer simpson bush hide', url: 'https://media.giphy.com/media/jUwpNzg9IcyrK/giphy.gif' },
+                        { id: '29', tags: 'walter white breaking bad', url: 'https://media.giphy.com/media/3oFzm9r8nz1CmqYtmU/giphy.gif' },
+                        { id: '30', tags: 'pedro raccoon dance', url: 'https://media.giphy.com/media/tHIRLHtNwxpjIFqPdV/giphy.gif' }
                     ];
 
                     this.resultadosGifs = q
