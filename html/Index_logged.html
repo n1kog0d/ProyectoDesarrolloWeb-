@@ -92,11 +92,11 @@
             background: #22c55e;
             box-shadow: 0 0 8px #22c55e;
             display: inline-block;
-            animation: onlinePulse 1.6s infinite ease-in-out;
+            animation: onlinePulse 1.4s infinite ease-in-out;
         }
         @keyframes onlinePulse {
             0%, 100% { transform: scale(0.92); opacity: 0.75; }
-            50% { transform: scale(1.2); opacity: 1; }
+            50% { transform: scale(1.22); opacity: 1; }
         }
         .online-user-row {
             display: flex;
@@ -890,7 +890,6 @@
                     </div>
 
                     <div class="quantum-eq-panel">
-                        <!-- Barra de Presets de Estudio -->
                         <div class="eq-toolbar">
                             <div class="d-flex flex-wrap align-items-center gap-1">
                                 <span class="text-secondary font-monospace me-1" style="font-size: 0.68rem;">PRESET:</span>
@@ -907,7 +906,6 @@
                             </span>
                         </div>
 
-                        <!-- Pantalla FFT / Osciloscopio + Vúmetro Pico -->
                         <div class="eq-visualizer-row">
                             <div class="eq-canvas-wrap">
                                 <canvas id="realtimeEqCanvas"></canvas>
@@ -927,7 +925,6 @@
                             </div>
                         </div>
 
-                        <!-- Controles Master: Preamp, Factor Q y Limitador -->
                         <div class="eq-master-strip">
                             <div>
                                 <div class="d-flex justify-content-between align-items-center mb-1" style="font-size: 0.68rem;">
@@ -967,7 +964,6 @@
                             </div>
                         </div>
 
-                        <!-- 10 Faders ISO Profesionales -->
                         <div class="eq-sliders-grid">
                             <template x-for="(band, bIdx) in eqBands" :key="band.freq">
                                 <div class="eq-band-col" @dblclick="actualizarBandaEQ(bIdx, 0)">
@@ -1040,7 +1036,7 @@
                     </div>
                 </section>
 
-                <!-- LISTA DE USUARIOS ACTIVOS Y CONECTADOS EN TIEMPO REAL -->
+                <!-- LISTA DE USUARIOS ACTIVOS Y CONECTADOS EN TIEMPO REAL (SONDEO 2s ANTI-SUSPENSIÓN) -->
                 <section class="mb-4">
                     <div class="d-flex justify-content-between align-items-center mb-2">
                         <h4 class="fw-bold font-monospace text-cyan mb-0 fs-6 d-flex align-items-center gap-2">
@@ -1054,7 +1050,7 @@
 
                     <div class="online-users-box">
                         <div class="d-flex justify-content-between align-items-center pb-2 mb-2 border-bottom border-secondary border-opacity-25" style="font-size: 0.68rem;">
-                            <span class="text-secondary" x-text="presenceBackendMode === 'mqtt' ? 'LIVE_RELAY // CROSS-IP' : 'SERVER_SYNC // LIVE'"></span>
+                            <span class="text-secondary" x-text="presenceBackendMode === 'mqtt' ? 'LIVE_RELAY // 2s' : 'SERVER_SYNC // 2s'"></span>
                             <span class="text-info" x-text="`SYNC ${ultimaSyncConectados}`"></span>
                         </div>
 
@@ -1235,7 +1231,7 @@
                 // Estado del Ecualizador Profesional de Estudio (10 Bandas ISO + Preamp + Limiter + VU)
                 eqEnabled: true,
                 eqPreset: 'FLAT',
-                eqVizMode: 'HYBRID', // 'HYBRID' | 'SCOPE' | 'MIRROR'
+                eqVizMode: 'HYBRID',
                 eqPreamp: 0,
                 eqQFactor: 1.4,
                 eqLimiterOn: true,
@@ -1263,14 +1259,18 @@
                 eqTimeData: null,
                 eqPeaks: new Float32Array(50),
 
-                // Estado de Usuarios Activos y Conectados en Tiempo Real (Cross-PC / Cross-IP)
+                // Estado de Usuarios Activos y Conectados en Tiempo Real (Sondeo 2s con Web Worker)
                 usuariosConectados: [],
                 ultimaSyncConectados: '--:--:--',
-                presenceBackendMode: 'auto', // 'auto' -> 'api' o 'mqtt' (cross-IP)
-                presenceTimer: null,
+                presenceBackendMode: 'auto', // 'auto' -> 'api' o 'mqtt'
+                presenceWorker: null,
+                presenceFallbackTimer: null,
                 mqttClient: null,
                 mqttPeersMap: new Map(),
+                tabSessionId: Math.random().toString(36).slice(2, 8),
+                presenceSeq: 0,
                 _syncInFlight: false,
+                _syncStartedAt: 0,
                 _lastPresenceHash: '',
 
                 get paginasFiltradas() {
@@ -1409,7 +1409,7 @@
                     this.initUsuariosConectados();
                 },
 
-                /* === PRESENCIA EN TIEMPO REAL ENTRE DISTINTOS PC E IPS (SIN PARPADEO) === */
+                /* === PRESENCIA EN TIEMPO REAL CADA 2s (WEB WORKER ANTI-SUSPENSIÓN + SIN DESFASE DE RELOJ) === */
                 obtenerPerfilActualPresencia() {
                     let base = this.usuario;
                     if (!base) {
@@ -1422,14 +1422,16 @@
                     }
                     const id = String(base?._id || base?.id || base?.usuario || 'guest');
                     const handle = base?.usuario || 'operador';
+                    this.presenceSeq++;
                     return {
                         _id: base?._id || base?.id || '',
                         key: id,
+                        tabId: this.tabSessionId,
+                        seq: this.presenceSeq,
                         nombre: base?.nombre || handle,
                         usuario: handle,
                         avatar: base?.avatar || '../img/usuario-sin-foto.jpg',
-                        track: (this.reproduciendo && this.cancionActual) ? this.cancionActual.titulo : '',
-                        ts: Date.now()
+                        track: (this.reproduciendo && this.cancionActual) ? this.cancionActual.titulo : ''
                     };
                 },
 
@@ -1437,6 +1439,7 @@
                     const yo = this.obtenerPerfilActualPresencia();
                     const mapa = new Map();
 
+                    // Siempre incluir tu sesión activa primero
                     mapa.set(yo.key, {
                         key: yo.key,
                         _id: yo._id,
@@ -1447,13 +1450,14 @@
                     });
 
                     const fuente = peersExternos || Array.from(this.mqttPeersMap.values());
-                    const ahora = Date.now();
+                    const ahoraLocal = Date.now();
 
                     fuente.forEach((p) => {
                         if (!p) return;
                         const k = String(p._id || p.id || p.usuario || p.key || '');
                         if (!k || k === yo.key) return;
-                        if (p.ts && (ahora - p.ts > 26000)) return;
+                        // Expiración basada en el reloj local de recepción (7.5s = ~3.5 ciclos de 2s)
+                        if (p.receivedAt && (ahoraLocal - p.receivedAt > 7500)) return;
 
                         mapa.set(k, {
                             key: k,
@@ -1475,25 +1479,95 @@
                     this.ultimaSyncConectados = new Date().toTimeString().slice(0, 8);
                 },
 
+                crearWorkerSondeo(intervaloMs = 2000) {
+                    try {
+                        const code = `
+                            let timer = null;
+                            self.onmessage = function(e) {
+                                if (e.data === 'start') {
+                                    if (timer) clearInterval(timer);
+                                    timer = setInterval(() => self.postMessage('tick'), ${intervaloMs});
+                                } else if (e.data === 'stop') {
+                                    if (timer) clearInterval(timer);
+                                    timer = null;
+                                }
+                            };
+                        `;
+                        const blob = new Blob([code], { type: 'application/javascript' });
+                        const url = URL.createObjectURL(blob);
+                        const worker = new Worker(url);
+                        URL.revokeObjectURL(url);
+                        return worker;
+                    } catch {
+                        return null;
+                    }
+                },
+
                 async initUsuariosConectados() {
+                    const reanudarAlVolver = () => {
+                        if (document.visibilityState === 'hidden') return;
+                        this._syncInFlight = false;
+                        if (this.mqttClient && !this.mqttClient.connected) {
+                            try { this.mqttClient.reconnect(); } catch {}
+                        }
+                        this.emitirLatidoPresencia();
+                    };
+
+                    document.addEventListener('visibilitychange', reanudarAlVolver);
+                    window.addEventListener('focus', reanudarAlVolver);
+                    window.addEventListener('online', reanudarAlVolver);
+                    window.addEventListener('pageshow', reanudarAlVolver);
+                    window.addEventListener('pagehide', () => this.notificarSalidaPresencia());
                     window.addEventListener('beforeunload', () => this.notificarSalidaPresencia());
-                    document.addEventListener('visibilitychange', () => {
-                        if (document.visibilityState === 'visible') this.emitirLatidoPresencia();
-                    });
 
                     await this.emitirLatidoPresencia();
-                    this.presenceTimer = setInterval(() => this.emitirLatidoPresencia(), 8000);
+
+                    // Temporizador en Web Worker cada 2 segundos (inmune a throttling al cambiar de pestaña)
+                    this.presenceWorker = this.crearWorkerSondeo(2000);
+                    if (this.presenceWorker) {
+                        this.presenceWorker.onmessage = () => {
+                            this.limpiarPeersExpirados();
+                            this.emitirLatidoPresencia();
+                        };
+                        this.presenceWorker.postMessage('start');
+                    } else {
+                        this.presenceFallbackTimer = setInterval(() => {
+                            this.limpiarPeersExpirados();
+                            this.emitirLatidoPresencia();
+                        }, 2000);
+                    }
+                },
+
+                limpiarPeersExpirados() {
+                    const ahora = Date.now();
+                    let huboCambios = false;
+                    for (const [k, peer] of this.mqttPeersMap.entries()) {
+                        if (ahora - (peer.receivedAt || 0) > 7500) {
+                            this.mqttPeersMap.delete(k);
+                            huboCambios = true;
+                        }
+                    }
+                    if (huboCambios) this.reconstruirListaConectados();
                 },
 
                 async emitirLatidoPresencia() {
-                    if (this._syncInFlight) return;
+                    // Watchdog: si una petición anterior lleva > 2.4s colgada al cambiar de pestaña, desbloquear
+                    if (this._syncInFlight && (Date.now() - this._syncStartedAt < 2400)) return;
                     this._syncInFlight = true;
+                    this._syncStartedAt = Date.now();
 
                     try {
                         const yo = this.obtenerPerfilActualPresencia();
 
                         if (this.presenceBackendMode === 'mqtt') {
-                            this.publicarMqttPresencia(yo);
+                            if (!this.mqttClient) {
+                                await this.iniciarMqttPresencia();
+                            } else {
+                                if (!this.mqttClient.connected) {
+                                    try { this.mqttClient.reconnect(); } catch {}
+                                }
+                                this.publicarMqttPresencia(yo);
+                            }
                             this.reconstruirListaConectados();
                             return;
                         }
@@ -1507,19 +1581,25 @@
                             return;
                         }
 
+                        const controller = new AbortController();
+                        const timeoutId = setTimeout(() => controller.abort(), 2200);
+
                         const res = await fetch(`${baseUrl}/presencia`, {
                             method: 'POST',
+                            signal: controller.signal,
                             headers: {
                                 'Content-Type': 'application/json',
                                 'Authorization': `Bearer ${token}`
                             },
                             body: JSON.stringify(yo)
                         });
+                        clearTimeout(timeoutId);
 
                         if (res.ok) {
                             this.presenceBackendMode = 'api';
                             const data = await res.json();
-                            const lista = Array.isArray(data) ? data : (Array.isArray(data?.online) ? data.online : []);
+                            const lista = (Array.isArray(data) ? data : (Array.isArray(data?.online) ? data.online : []))
+                                .map(item => ({ ...item, receivedAt: Date.now() }));
                             this.reconstruirListaConectados(lista);
                         } else if (res.status === 404 || res.status === 405) {
                             this.presenceBackendMode = 'mqtt';
@@ -1562,6 +1642,9 @@
 
                 async iniciarMqttPresencia() {
                     if (this.mqttClient) {
+                        if (!this.mqttClient.connected) {
+                            try { this.mqttClient.reconnect(); } catch {}
+                        }
                         this.publicarMqttPresencia(this.obtenerPerfilActualPresencia());
                         return;
                     }
@@ -1574,55 +1657,65 @@
 
                     const yo = this.obtenerPerfilActualPresencia();
                     const topicBase = 'hourtz/matrix/184_197_72_83/presence';
-                    const miTopic = `${topicBase}/${encodeURIComponent(yo.key)}`;
+                    const miTopic = `${topicBase}/${encodeURIComponent(yo.key)}/${this.tabSessionId}`;
 
                     this.mqttClient = window.mqtt.connect('wss://broker.emqx.io:8084/mqtt', {
-                        clientId: `hz_${yo.key}_${Math.random().toString(36).slice(2, 7)}`,
+                        clientId: `hz_${yo.key}_${this.tabSessionId}`,
                         clean: true,
-                        keepalive: 15,
-                        reconnectPeriod: 3000,
+                        keepalive: 10,
+                        reconnectPeriod: 1500,
                         will: {
                             topic: miTopic,
                             payload: '',
                             qos: 0,
-                            retain: true
+                            retain: false
                         }
                     });
 
                     this.mqttClient.on('connect', () => {
-                        this.mqttClient.subscribe(`${topicBase}/+`, { qos: 0 });
+                        this.mqttClient.subscribe(`${topicBase}/#`, { qos: 0 });
                         this.publicarMqttPresencia(this.obtenerPerfilActualPresencia());
                     });
 
+                    this.mqttClient.on('reconnect', () => {
+                        this.mqttClient.subscribe(`${topicBase}/#`, { qos: 0 });
+                    });
+
                     this.mqttClient.on('message', (topic, message) => {
-                        const peerKey = decodeURIComponent(topic.split('/').pop() || '');
+                        const partes = topic.split('/');
+                        const peerTab = decodeURIComponent(partes[partes.length - 1] || '');
+                        const peerKey = decodeURIComponent(partes[partes.length - 2] || '');
                         if (!peerKey || peerKey === yo.key) return;
 
+                        const mapKey = `${peerKey}::${peerTab}`;
                         const raw = message ? message.toString() : '';
                         if (!raw) {
-                            this.mqttPeersMap.delete(peerKey);
+                            this.mqttPeersMap.delete(mapKey);
                             this.reconstruirListaConectados();
                             return;
                         }
 
                         try {
                             const data = JSON.parse(raw);
-                            if (data && (Date.now() - (data.ts || 0) <= 26000)) {
-                                this.mqttPeersMap.set(peerKey, { ...data, key: peerKey });
-                            } else {
-                                this.mqttPeersMap.delete(peerKey);
+                            if (data) {
+                                this.mqttPeersMap.set(mapKey, {
+                                    ...data,
+                                    key: peerKey,
+                                    receivedAt: Date.now()
+                                });
+                                this.reconstruirListaConectados();
                             }
-                            this.reconstruirListaConectados();
                         } catch {}
                     });
                 },
 
                 publicarMqttPresencia(yo) {
                     if (!this.mqttClient || !this.mqttClient.connected) return;
-                    const miTopic = `hourtz/matrix/184_197_72_83/presence/${encodeURIComponent(yo.key)}`;
-                    this.mqttClient.publish(miTopic, JSON.stringify({ ...yo, ts: Date.now() }), {
+                    const miTopic = `hourtz/matrix/184_197_72_83/presence/${encodeURIComponent(yo.key)}/${this.tabSessionId}`;
+                    // retain: false evita usuarios fantasma; el sondeo cada 2s mantiene la lista viva en tiempo real
+                    this.mqttClient.publish(miTopic, JSON.stringify(yo), {
                         qos: 0,
-                        retain: true
+                        retain: false
                     });
                 },
 
@@ -1644,9 +1737,8 @@
                         }
                     }
                     if (this.mqttClient && this.mqttClient.connected) {
-                        const miTopic = `hourtz/matrix/184_197_72_83/presence/${encodeURIComponent(yo.key)}`;
-                        this.mqttClient.publish(miTopic, '', { qos: 0, retain: true });
-                        this.mqttClient.end(true);
+                        const miTopic = `hourtz/matrix/184_197_72_83/presence/${encodeURIComponent(yo.key)}/${this.tabSessionId}`;
+                        this.mqttClient.publish(miTopic, '', { qos: 0, retain: false });
                     }
                 },
 
@@ -1693,11 +1785,9 @@
                         this.audioContext = new AudioCtx();
                         this.sourceNode = this.audioContext.createMediaElementSource(this.audio);
 
-                        // 1. Preamplificador de entrada
                         this.preampNode = this.audioContext.createGain();
                         this.preampNode.gain.value = this.eqEnabled ? this.dbToLinear(this.eqPreamp) : 1;
 
-                        // 2. Cadena de 10 filtros Biquad ISO
                         this.eqFilters = this.eqBands.map((band) => {
                             const filter = this.audioContext.createBiquadFilter();
                             filter.type = band.type;
@@ -1707,7 +1797,6 @@
                             return filter;
                         });
 
-                        // 3. Limitador Master Anti-Clipping
                         this.limiterNode = this.audioContext.createDynamicsCompressor();
                         this.limiterNode.threshold.value = this.eqLimiterOn ? -2.0 : 0.0;
                         this.limiterNode.knee.value = 3.0;
@@ -1715,14 +1804,12 @@
                         this.limiterNode.attack.value = 0.003;
                         this.limiterNode.release.value = 0.14;
 
-                        // 4. Analizador FFT + Osciloscopio
                         this.eqAnalyser = this.audioContext.createAnalyser();
                         this.eqAnalyser.fftSize = 512;
                         this.eqAnalyser.smoothingTimeConstant = 0.78;
                         this.eqFreqData = new Uint8Array(this.eqAnalyser.frequencyBinCount);
                         this.eqTimeData = new Uint8Array(this.eqAnalyser.fftSize);
 
-                        // Conectar: source -> preamp -> 10 bandas -> limiter -> analyser -> destination
                         this.sourceNode.connect(this.preampNode);
                         let prevNode = this.preampNode;
                         for (const filter of this.eqFilters) {
@@ -1882,7 +1969,6 @@
                         ctx.scale(dpr, dpr);
                         ctx.clearRect(0, 0, w, h);
 
-                        // Grilla dB de estudio (+6dB, 0dB, -6dB)
                         ctx.font = '9px monospace';
                         ctx.fillStyle = 'rgba(148, 163, 184, 0.55)';
                         [
@@ -1908,7 +1994,6 @@
                             }
                         }
 
-                        // Actualizar reducción de ganancia del limitador
                         if (this.limiterNode && this.eqLimiterOn && this.reproduciendo) {
                             const red = Math.min(0, this.limiterNode.reduction || 0);
                             this.limiterGrDb = red.toFixed(1);
@@ -1919,7 +2004,6 @@
                         let energySum = 0;
 
                         if (this.eqVizMode === 'SCOPE') {
-                            // Modo Osciloscopio en Tiempo Real
                             ctx.beginPath();
                             const slices = 128;
                             const t = (this.audio?.currentTime || 0) * 8;
@@ -1946,7 +2030,6 @@
                             ctx.stroke();
                             ctx.shadowBlur = 0;
                         } else {
-                            // Modo HYBRID o MIRROR (Espectro Logarítmico 50 bandas + Peak Hold)
                             const barW = (w / numBars) - 1.5;
                             const grad = ctx.createLinearGradient(0, h, 0, 0);
                             grad.addColorStop(0, 'rgba(0, 125, 175, 0.35)');
@@ -1995,7 +2078,6 @@
                             energySum = energySum / numBars;
                         }
 
-                        // Actualizar Vúmetro Estéreo + lectura dBFS
                         if (this.reproduciendo && !this.isTimeStopped) {
                             const avgLevel = this.eqVizMode === 'SCOPE' ? (energySum / 128) * 1.8 : energySum * 1.35;
                             const clamped = Math.max(0.03, Math.min(1, avgLevel));
@@ -2010,7 +2092,6 @@
                             this.vuDbText = '-∞dB';
                         }
 
-                        // Curva Spline Suavizada de Respuesta EQ (10 nodos arrastrables)
                         ctx.beginPath();
                         const pts = this.eqBands.map((b, idx) => {
                             const px = ((idx + 0.5) / this.eqBands.length) * w;
