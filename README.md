@@ -1,96 +1,118 @@
-# Hourtz — Plataforma Web de Música (Tarea 2)
+# Hourtz — Plataforma Web de Música (Tarea 3: Full-Stack + JWT + MongoDB)
 
-## 1. Integrantes del Equipo y Repositorio
-* **Desarrolladores:** Rafael Garrido, Alberto Arriagada y Nicolás Zambrano.
-* **Proyecto seleccionado:** Plataforma web de música (*Hourtz*).
-* **Repositorio del proyecto:** [https://github.com/n1kog0d/ProyectoDesarrolloWeb-/tree/main](https://github.com/n1kog0d/ProyectoDesarrolloWeb-/tree/main)
+## 1. Integrantes, Repositorio y Despliegue
+- **Integrantes:** Rafael Garrido, Alberto Arriagada y Nicolás Zambrano.
+- **Proyecto seleccionado:** Plataforma web de música (*Hourtz*).
+- **Repositorio GitHub:** [https://github.com/n1kog0d/ProyectoDesarrolloWeb-](https://github.com/n1kog0d/ProyectoDesarrolloWeb-)
+- **Elastic IP (AWS EC2):** `184.197.72.83`
+- **URL Pública de la Aplicación:** [http://184.197.72.83/html/index_notLogged.html](http://184.197.72.83/html/index_notLogged.html)
+  
+---
 
-## 2. Despliegue en AWS (EC2 + Elastic IP)
-* **Dirección Elastic IP utilizada:** `34.198.31.152`
-* **Enlace público al sitio web desplegado:** [http://34.198.31.152](http://34.198.31.152) 
-* **Enlace público al archivo JSON de datos:** [http://34.198.31.152/Json/datos.json](http://34.198.31.152/Json/datos.json)
-* **Enlace público al archivo JSON de usuarios:** [http://34.198.31.152/Json/users.json](http://34.198.31.152/Json/users.json)
+## 2. Arquitectura y Estructura del Proyecto
+La aplicación evoluciona de archivos estáticos (`localStorage`/`users.json`) a una arquitectura **Cliente-Servidor persistente**:
+- **Frontend:** HTML5, Bootstrap 5.3, CSS personalizado, JavaScript y **Alpine.js 3.14.1** consumiendo la API mediante `fetch()` con cabecera `Authorization: Bearer <token>`.
+- **Proxy Inverso & Servidor Web:** **Nginx** sirve las vistas estáticas y redirige `/api/` y `/uploads/` hacia Node.js en el puerto `5000`.
+- **Backend & Procesos:** **Node.js + Express** administrado por **PM2** (`hourtz-api`), utilizando `bcryptjs` para hashing de contraseñas, `jsonwebtoken` para autenticación/autorización y `multer` para subida de archivos en el muro de perfiles.
+- **Base de Datos:** **MongoDB** local en EC2 (`127.0.0.1:27017`, sin exposición pública a Internet).
 
-## 3. Descripción del Proyecto
-**Hourtz** es una aplicación web frontend interactiva orientada al descubrimiento y reproducción de música en línea. Permite a los usuarios explorar un catálogo de géneros y canciones, escuchar pistas de audio directamente en el navegador, armar una cola de reproducción interactiva en un reproductor lateral deslizante, gestionar playlists personalizadas y editar su perfil de usuario.
-En esta segunda etapa, el proyecto separa los datos estáticos en archivos JSON (`datos.json` y `users.json`), los carga asincrónicamente mediante `fetch()` e incorpora **Alpine.js** para gestionar de forma reactiva el estado de la interfaz, los listados dinámicos, el filtrado en tiempo real, la visualización condicional y la validación de formularios sin recargar la página.
-
-La aplicación está construida bajo una arquitectura Cliente-Servidor:
-*   **Frontend:** HTML, CSS, JavaScript (Vanilla y Alpine.js). Servido mediante **Nginx**.
-*   **Backend:** Node.js con Express. Administrado por **PM2**.
-*   **Base de Datos:** MongoDB (local en la instancia EC2).
-*   **Autenticación:** JSON Web Tokens (JWT) y encriptación de contraseñas con Bcrypt.
-  ```html
-  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
-  ```
-  Se utiliza definiendo funciones de componente (`catalogoApp()`, `homeApp()`, `perfilApp()`) vinculadas con `x-data` y `x-init="init()"` en la etiqueta `<body>`.
-
-### Estructura de carpetas
 ```text
 ProyectoDesarrolloWeb-/
-├── backend/                 # Servidor Express
-│   ├── controllers/         # Lógica de rutas (authController.js)
-│   ├── middleware/          # Verificación de JWT (authMiddleware.js)
-│   ├── models/              # Esquema de MongoDB (User.js)
-│   ├── routes/              # Definición de endpoints (authRoutes.js)
-│   ├── server.js            # Punto de entrada de Express
-│   └── .env                 # Variables de entorno (No incluido en el repo)
-├── css/                     # Estilos globales
-├── html/                    # Vistas (index, catalogo, login, etc.)
-├── javascript/              # Lógica frontend (funciones.js)
-└── Json/                    # Archivos estáticos (datos.json)
+├── backend/
+│   ├── controllers/
+│   │   └── authController.js         # Registro, login, perfiles, playlists, búsqueda y seguimiento
+│   ├── middleware/
+│   │   └── authMiddleware.js         # Validación de token JWT (HTTP 401 si falta o es inválido)
+│   ├── models/
+│   │   ├── User.js                   # Esquema de usuarios, playlists, seguidores y seguidos
+│   │   └── ComentarioPerfil.js       # Esquema de comentarios, likes, GIFs y archivos adjuntos
+│   ├── routes/
+│   │   ├── authRoutes.js             # Rutas públicas y protegidas de autenticación y usuario
+│   │   └── comentariosPerfil.js      # Rutas protegidas del muro de comentarios (SYS.WALL)
+│   ├── uploads/comentarios/          # Archivos e imágenes adjuntas subidas por usuarios
+│   ├── server.js                     # Servidor Express principal
+│   └── .env                          # Variables de entorno (excluido del repositorio)
+├── css/estilos.css                   # Estilos globales y tema Quantum/Cyber
+├── html/                             # Vistas (index_notLogged, login, register, Index_logged, catalogo, playlist, perfil)
+├── javascript/funciones.js           # Helpers de sesión, API_URL y persistencia del reproductor
+└── Json/datos.json                   # Catálogo base de géneros y pistas de respaldo
 ```
 
-## 6. Funcionalidades Agregadas en la Tarea 2
-1. **Catálogo Reactivo con Alpine.js (`catalogo.html`):** Carga asincrónica de los 12 géneros musicales desde `Json/datos.json` con `fetch()`, renderizado dinámico con `x-for` y `:key`, filtrado instantáneo con `x-model="busqueda"`, reproducción de audio reactiva y manejo visual de estados de carga (`cargando`), error (`error`) y búsqueda sin resultados.
-2. **Dashboard Principal Logueado y Reproductor Deslizante (`Index_logged.html`):**
-   * Saludo dinámico según la hora del sistema y el nombre del usuario activo.
-   * Sección de ayuda desplegable mediante `x-show="mostrarAyuda"`.
-   * Listado dinámico de canciones recomendadas y playlists del usuario mediante `x-for`.
-   * Buscador superior reactivo (`x-model="busquedaNav"`) que permite reproducir canciones al instante o sumarlas a la cola (`+ Cola`).
-   * **Reproductor Lateral (`Offcanvas`):** Gestionado con Alpine.js; incluye cola de reproducción dinámica (inicia vacía, permite agregar canciones una a una, quitar canciones individuales o vaciar toda la cola), reproducción de playlists completas, controles de Anterior, Play/Pausa, Siguiente, Modo Aleatorio (`🔀`), barra de progreso y control de volumen con botón de silencio (`Mute`).
-3. **Formulario Interactivo de Edición de Perfil (`perfil.html`):** Modal controlado con Alpine.js mediante `@submit.prevent="guardarCambios()"` y vinculación de campos con `x-model` (`form.nombre`, `form.sobreMi`). Valida campos obligatorios y longitudes mínimas mostrando mensajes de error o confirmación con `x-show` sin recargar la página.
+3. Flujo de Autenticación JWT y Seguridad
+Registro (POST /api/auth/registro): Valida los datos, cifra la contraseña con bcryptjs (nunca se almacena ni retorna en texto plano) y crea el documento en MongoDB.
 
+Inicio de Sesión (POST /api/auth/login): Verifica el hash de la contraseña y firma un JWT con vencimiento definido usando process.env.JWT_SECRET.
 
-## 7. Ubicación y Estructura del Archivo JSON
-Los datos de prueba principales se encuentran en `Json/datos.json`, estructurados en dos colecciones (`canciones` y `generos`), cada una con más de 10 registros e identificador único (`id`):
+Almacenamiento y Envío: El cliente guarda el token y los datos públicos del usuario en sessionStorage y envía Authorization: Bearer <token> en cada petición fetch().
 
-```json
-{
-  "canciones": [
-    {
-      "id": 1,
-      "titulo": "Bohemian Rhapsody",
-      "artista": "Queen",
-      "genero": "Rock",
-      "audio": "../audios/rock.mp3",
-      "imagen": "../img/queen.jpg"
-    }
-  ],
-  "generos": [
-    {
-      "id": 1,
-      "nombre": "Rock",
-      "descripcion": "Las mejores canciones de rock.",
-      "audio": "../audios/rock.mp3",
-      "imagen": "../img/queen.jpg"
-    }
-  ]
-}
-Adicionalmente, `Json/users.json` almacena usuarios de prueba para demostrar la carga de perfiles y playlists preexistentes.
+Autorización en Servidor: El middleware decodifica el token y extrae el id del usuario autenticado (req.usuario), restringiendo ediciones de perfil (PUT /api/auth/perfil), modificación de playlists y eliminación de comentarios (DELETE) exclusivamente a su propietario autorizado.
 
-## 9. Instrucciones de Prueba
+4. Rutas de la API y Colecciones de MongoDB
+Endpoints (Prefijo: /api/auth)
+Método	Ruta	Acceso	Descripción
+POST	/api/auth/registro	Pública	Crea una cuenta nueva con contraseña hasheada.
+POST	/api/auth/login	Pública	Valida credenciales y retorna el JWT firmado.
+GET	/api/auth/perfil	Protegida (JWT)	Obtiene los datos del usuario autenticado (sin password).
+PUT	/api/auth/perfil	Protegida (JWT)	Actualiza nombre, sobreMi y avatar del usuario dueño del token.
+GET	/api/auth/perfil/:id	Protegida (JWT)	Consulta el perfil público, playlists y conexiones de otro usuario.
+GET	/api/auth/usuarios?q=	Protegida (JWT)	Busca usuarios registrados por nombre o arroba.
+POST	/api/auth/seguir/:id	Protegida (JWT)	Alterna seguir / dejar de seguir a otro usuario.
+GET/POST	/api/auth/perfil/:id/comentarios	Protegida (JWT)	Lista o publica comentarios en el muro (texto, GIFs y archivos).
+POST	/api/auth/comentarios/:id/like	Protegida (JWT)	Da o quita "Me gusta" a un comentario del muro.
+DELETE	/api/auth/comentarios/:id	Protegida (JWT)	Elimina un comentario (solo autor del comentario o dueño del muro).
+Colecciones en MongoDB
+users (User.js): Almacena _id, nombre, usuario, email, password (hash Bcrypt), sobreMi, avatar, generos, playlists (array de listas y canciones asociadas al usuario), seguidores y seguidos.
 
-### A. Probar datos del users.json (`x-model` y `@submit.prevent`)
-1. Iniciar sesión en `html/login.html` (por ejemplo, con el usuario de prueba `jonathanfz@gmail.com` / contraseña `JuanDu4rt3_<3`, o registrando una cuenta nueva en `register.html`).
+comentarioperfils (ComentarioPerfil.js): Almacena perfilId, autorId, autorNombre, autorUsuario, autorAvatar, texto (máx. 500 caracteres), gifUrl, adjuntos (metadatos y URLs en /uploads/comentarios/) y likes.
 
-### B. Búsquedas
-1. Se puede hacer búsqueda de canciones en la barra de búsqueda de la Navbar, en el apartado de Playlist y se puede filtrar por género en el apartado de Catálogo. 
+5. Variables de Entorno y Administración con PM2
+Variables de entorno requeridas (backend/.env)
+Fragmento de código
+PORT=5000
+MONGO_URI=mongodb://127.0.0.1:27017/hourtz
+JWT_SECRET=<clave_secreta_de_firma_jwt>
+(Por seguridad, .env está en .gitignore y MongoDB escucha únicamente en 127.0.0.1).
 
-## 10. Easter Egg Doom
-1. Una vez con la sesión iniciada (ya sea por una cuenta de users.json o por una cuenta recien creada en el registro) y estemos en la pagina de inicio, en la esquina inferior derecha hacer click 3 veces rápido (3 clicks en menos de 1,5 segundos) y se abrirá una pestaña con un emulador del DOOM. **Solo funciona en el "index_logged.html", así que si o si tener una cuenta es necesario. 
+Comandos de operación en el servidor (PM2)
+Bash
+# Iniciar la API
+cd /var/www/html/ProyectoDesarrolloWeb-/backend
+pm2 start server.js --name hourtz-api
 
-## 11. Limitaciones
-* **Sin Backend ni Base de Datos real:** El archivo `Json/datos.json` es un recurso estático de solo lectura; `fetch()` no permite escribir cambios en el servidor.
-* **Qué se pierde al recargar la página:** La cola de reproducción activa en el reproductor lateral, la canción en curso, el progreso del audio y los filtros de búsqueda escritos en los inputs viven únicamente en la memoria de Alpine.js y se reinician al refrescar la pestaña (`F5`).
-* **Uso de `sessionStorage` y `localStorage`:** La sesión activa (`usuarioActivo`) se guarda en `sessionStorage` (se cierra al cerrar el navegador o cerrar sesión). Las cuentas creadas desde el formulario de registro y las ediciones del perfil/playlists se guardan localmente en el `localStorage` de ese navegador específico para mejorar la experiencia de prueba, pero **no se almacenan en el servidor** ni constituyen un sistema de autenticación o seguridad real.
+# Ver estado y logs en tiempo real
+pm2 status
+pm2 logs hourtz-api
+
+# Reiniciar o detener la API
+pm2 restart hourtz-api
+pm2 stop hourtz-api
+6. Pruebas Reproducibles y Verificación de Requisitos
+Registro e inicio de sesión (datos válidos e inválidos):
+
+Ingresar a http://184.197.72.83/html/register.html, crear un usuario y verificar redirección/mensaje de éxito. Intentar registrar el mismo correo o dejar campos vacíos muestra alerta de error.
+
+Iniciar sesión en html/login.html con credenciales incorrectas muestra mensaje de error sin emitir token; con credenciales válidas guarda el JWT en sessionStorage y redirige a Index_logged.html.
+
+Rechazo de rutas internas sin JWT (HTTP 401):
+
+Bash
+curl -i [http://184.197.72.83/api/auth/perfil](http://184.197.72.83/api/auth/perfil)
+# Resultado esperado: HTTP/1.1 401 Unauthorized
+Rechazo de token inválido o vencido (HTTP 401):
+
+Bash
+curl -i -H "Authorization: Bearer token_falso_123" [http://184.197.72.83/api/auth/perfil](http://184.197.72.83/api/auth/perfil)
+# Resultado esperado: HTTP/1.1 401 Unauthorized
+Autorización entre usuarios (aislamiento de datos privados):
+
+Al visitar el perfil de otro usuario (perfil.html?id=<otro_id>), el botón EDITAR PERFIL no está disponible y cualquier petición PUT /api/auth/perfil modifica únicamente el documento vinculado al id dentro del JWT del solicitante.
+
+Al intentar eliminar un comentario ajeno (DELETE /api/auth/comentarios/:id), el servidor valida autorId y perfilId y responde con HTTP 403 Forbidden.
+
+Persistencia en MongoDB tras reiniciar la API:
+
+Editar el perfil, crear una playlist o publicar un comentario en SYS.WALL, ejecutar pm2 restart hourtz-api en EC2 y recargar el navegador (F5): todos los cambios permanecen intactos desde MongoDB.
+
+Comunicación Frontend → Nginx → Express:
+
+Todas las vistas se sirven desde http://184.197.72.83/html/... y las peticiones a /api/auth/... y /uploads/... son enrutadas de forma transparente por Nginx hacia Express (localhost:5000).
