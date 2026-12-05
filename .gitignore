@@ -1,0 +1,5 @@
+
+# Variables de entorno y archivos sensibles
+.env
+backend/.env
+*.env
